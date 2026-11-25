@@ -3,6 +3,7 @@ import { startOfDay, addDays } from '@/utils/formatDate';
 import * as demo from '@/data/demoData';
 import { uid } from '@/utils/helpers';
 import { programStore } from './contentApi';
+import { bankStore } from './banksApi';
 import { mock } from './coreApi';
 import { seeded } from './dashboardApi';
 import { entityStore, subEntityStore } from './financeMastersApi';
@@ -262,11 +263,60 @@ function kycDetailsFor(f) {
   };
 }
 
+/** What the facilitator really sent from the KYC form (if they did) over the generated demo details; code stays theirs */
+const withSubmitted = (generated, form, f) =>
+  form ? { ...generated, ...structuredClone(form), code: generated.code, personal: { ...generated.personal, ...structuredClone(form.personal), signature: f.name } } : generated;
+
 export const facilitatorsApi = {
   /** A facilitator with what they filled in on the KYC form ({ ...facilitator, kyc }), for the Verify page; null if not found */
   kyc(id) {
     const f = facilitatorStore.find((x) => x.id === id);
-    return mock(f ? { ...structuredClone(f), kyc: kycDetailsFor(f) } : null);
+    return mock(f ? { ...structuredClone(f), kyc: withSubmitted(kycDetailsFor(f), f.kycForm, f) } : null);
+  },
+
+  /**
+   * The public KYC form's invite (/kyc/:id, opened from the emailed link — no sign-in): who it's for and where it stands.
+   * state: 'open' (to fill in) | 'submitted' (waiting for the Training Partner) | 'done' (approved). null = not a valid link.
+   */
+  kycInvite(id) {
+    const f = facilitatorStore.find((x) => x.id === id);
+    if (!f) return mock(null);
+    const state = f.status === 'kyc' ? (f.kycSubmittedAt ? 'submitted' : 'open') : 'done';
+    // invitedBy: the entity they're onboarded for (shown on the form's welcome page)
+    const invitedBy = entityStore.find((e) => e.id === f.entities[0])?.name ?? null;
+    return mock({ id: f.id, code: kycDetailsFor(f).code, name: f.name, email: f.email, mobile: f.mobile, type: f.type, address: structuredClone(f.address), state, invitedBy, returned: f.kycReturned ?? null });
+  },
+
+  /** Options for the KYC form: industries, banks (enabled in the Bank master), geo, active entities, sub-entities and programs */
+  kycLookups: () => ({
+    industries: demo.crmIndustries.map((x) => x.name),
+    banks: bankStore.filter((b) => b.enabled).map((b) => b.name).sort((a, b) => a.localeCompare(b)),
+    geo: demo.clientLookups.geo,
+    entities: entityStore.filter((e) => e.status === 'active').map((e) => ({ id: e.id, name: e.name })),
+    subEntities: subEntityStore.filter((s) => s.status !== 'inactive').map((s) => ({ id: s.id, name: s.name, entity: s.entity })),
+    programs: programStore.map((p) => ({ id: p.id, name: p.name, entity: p.entity })),
+  }),
+
+  /** The facilitator sends their filled-in KYC for approval; what it brings in is copied onto their record */
+  async submitKyc(id, form) {
+    const f = facilitatorStore.find((x) => x.id === id);
+    if (!f) throw new Error('This KYC link is no longer valid.');
+    if (f.status !== 'kyc') throw new Error('Your KYC has already been approved.');
+    if (f.kycSubmittedAt) throw new Error('Your KYC is already submitted and waiting for review.');
+    const { current } = form.address;
+    Object.assign(f, {
+      kycForm: structuredClone(form),
+      kycSubmittedAt: new Date().toISOString(),
+      kycReturned: null,
+      mobile: form.personal.mobile,
+      address: { line1: current.line1, line2: current.line2, country: current.country, state: current.state, city: current.city },
+      industries: [...new Set(form.experience.map((e) => e.industry))],
+      experience: Math.max(0, ...form.experience.map((e) => e.years)),
+      certifications: form.qualifications.filter((q) => q.type === 'Certification' || q.type.startsWith('Accreditation')).map((q) => q.course),
+      entities: form.certifications.length ? [...new Set(form.certifications.map((c) => c.entityId))] : f.entities,
+      documents: { ...(f.documents ?? {}), pan: form.tax.pan },
+    });
+    return mock(true, 900);
   },
 
   /**

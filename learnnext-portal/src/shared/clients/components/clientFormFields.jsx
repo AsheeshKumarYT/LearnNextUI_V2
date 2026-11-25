@@ -228,17 +228,22 @@ const DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
  * Supporting document upload — a small drop zone (icon, what to upload, accepted files, Browse)
  * that becomes a file row (type tile, the name as a link that opens it, type · size · source badge, Replace / Remove).
  * `label` names the document, e.g. "Govt. ID proof" or "GST certificate".
+ * `imagesOnly` = JPG / PNG only (e.g. a signature); `maxMb` = size limit (default 5); `disabled` = not uploadable yet
+ * (e.g. a GST certificate before the GST number is entered) — `disabledHint` says why.
  */
-export function DocUpload({ value, onChange, label = 'supporting document', required, error, onError }) {
+export function DocUpload({ value, onChange, label = 'supporting document', required, error, onError, imagesOnly, maxMb, disabled, disabledHint }) {
   const id = useId();
   const [over, setOver] = useState(false);
   const [localError, setLocalError] = useState('');
   const [preview, setPreview] = useState(false);
+  const types = imagesOnly ? DOC_TYPES.slice(1) : DOC_TYPES;
+  const max = maxMb ? maxMb * 1024 * 1024 : DOC_MAX;
+  const hint = `${imagesOnly ? 'JPG or PNG' : 'PDF, JPG or PNG'} · max ${maxMb ?? 5} MB`;
 
   const take = (f) => {
-    if (!f) return;
-    if (!DOC_TYPES.includes(f.type)) return fail('Use a PDF, JPG or PNG file.');
-    if (f.size > DOC_MAX) return fail('File must be under 5 MB.');
+    if (!f || disabled) return;
+    if (!types.includes(f.type)) return fail(imagesOnly ? 'Use a JPG or PNG image.' : 'Use a PDF, JPG or PNG file.');
+    if (f.size > max) return fail(`File must be under ${maxMb ?? 5} MB.`);
     setLocalError('');
     // url: an in-memory link to the file so it can be previewed full size
     onChange({ name: f.name, size: f.size, type: f.type, url: URL.createObjectURL(f) });
@@ -251,7 +256,8 @@ export function DocUpload({ value, onChange, label = 'supporting document', requ
     <input
       id={id}
       type="file"
-      accept=".pdf,.jpg,.jpeg,.png"
+      accept={imagesOnly ? '.jpg,.jpeg,.png' : '.pdf,.jpg,.jpeg,.png'}
+      disabled={disabled}
       className="sr-only"
       onChange={(e) => {
         take(e.target.files?.[0]);
@@ -327,6 +333,20 @@ export function DocUpload({ value, onChange, label = 'supporting document', requ
   }
 
   const message = localError || error;
+  if (disabled) {
+    // Not uploadable yet: the same row, faded, saying what unlocks it
+    return (
+      <div className="mt-2 flex cursor-not-allowed items-center gap-3 rounded-xl border border-dashed border-border-strong bg-surface-sunken/50 px-3 py-2.5 opacity-70" aria-disabled="true">
+        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-sunken text-text-muted">
+          <UploadCloud className="size-[18px]" aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-medium text-text-secondary">Upload {label}</span>
+          <span className="block text-xs text-text-muted">{disabledHint ?? hint}</span>
+        </span>
+      </div>
+    );
+  }
   return (
     <label
       htmlFor={id}
@@ -358,7 +378,7 @@ export function DocUpload({ value, onChange, label = 'supporting document', requ
           Upload {label}
           {required && <span className="ml-0.5 text-danger">*</span>}
         </span>
-        <span className={cn('block text-xs', message ? 'text-danger' : 'text-text-muted')}>{message || 'PDF, JPG or PNG · max 5 MB'}</span>
+        <span className={cn('block text-xs', message ? 'text-danger' : 'text-text-muted')}>{message || hint}</span>
       </span>
       <span className="shrink-0 rounded-md border border-border-strong bg-surface px-2.5 py-1 text-xs font-semibold text-text-secondary shadow-xs group-hover:text-primary-text">Browse</span>
       {input}

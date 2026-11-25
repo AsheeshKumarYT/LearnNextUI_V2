@@ -36,7 +36,8 @@ export function Stepper({ steps = [], current = 0, reachable = current, onStepCl
               {/* The line to the next step: blue once this step is done */}
               {horizontal && !last && <span className={cn('mx-2 h-0.5 flex-1 rounded-full', i < current ? 'bg-primary' : 'bg-border-strong')} aria-hidden="true" />}
             </div>
-            <div className={cn('min-w-0', horizontal && !last && 'pr-3')}>
+            {/* Vertical: the name centred on its circle (a description, if any, runs on below) */}
+            <div className={cn('min-w-0', horizontal ? !last && 'pr-3' : 'flex min-h-7 flex-col justify-center')}>
               <p className={cn('text-xs font-medium leading-snug sm:text-[13px]', state === 'upcoming' ? 'text-text-secondary' : 'text-text')}>{s.label}</p>
               {s.description && <p className="mt-0.5 hidden text-xs text-text-muted sm:block">{s.description}</p>}
             </div>

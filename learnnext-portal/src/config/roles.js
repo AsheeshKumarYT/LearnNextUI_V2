@@ -43,8 +43,9 @@ export const PORTAL_ROLES = {
     description: 'Your learning journey',
     icon: GraduationCap,
     tint: 'bg-[#f3eefe] text-[#6d4fc2] dark:bg-[#6d4fc2]/20 dark:text-[#c4b2f5]',
-    ready: false,
-    coming: 'Your programs, modules, assessments and progress — step by step.',
+    ready: true,
+    home: '/dashboard',
+    allow: ['/dashboard', '/my-learnings', '/profile'],
   },
   spoc: {
     label: 'Client SPOC',

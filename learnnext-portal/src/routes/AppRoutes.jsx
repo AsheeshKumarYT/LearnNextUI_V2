@@ -51,6 +51,11 @@ const Placeholder = lazy(() => import('@/portals/training-partner/placeholder/Pl
 const SuperClients = lazy(() => import('@/portals/super-admin/SuperClients'));
 const SuperClientForm = lazy(() => import('@/portals/super-admin/SuperClientForm'));
 const SuperClientDetail = lazy(() => import('@/portals/super-admin/SuperClientDetail'));
+// Participant's pages (its portal lives in src/portals/participant) — empty for now
+const ParticipantPage = lazy(() => import('@/portals/participant/EmptyPage'));
+
+// The facilitator's KYC form, opened from the emailed link — public (no sign-in), outside the app shell
+const FacilitatorKyc = lazy(() => import('@/portals/facilitator/kyc/FacilitatorKyc'));
 
 // Full-screen system pages
 const NotFound = lazy(() => import('@/pages/errors/NotFound'));
@@ -98,7 +103,8 @@ export function AppRoutes() {
 
             <Route element={<ProtectedRoute />}>
               <Route element={<AdminLayout />}>
-                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/dashboard" element={<ByRole byRole={{ participant: <ParticipantPage /> }}><Dashboard /></ByRole>} />
+                <Route path="/my-learnings" element={<ByRole byRole={{ participant: <ParticipantPage /> }}><Navigate to="/dashboard" replace /></ByRole>} />
                 <Route path="/profile" element={<Profile />} />
                 {/* Super Admin sees its own clients (training partners) here; every other role the Training Partner pages */}
                 <Route path="/clients" element={<ByRole byRole={{ 'super-admin': <SuperClients /> }}><Clients /></ByRole>} />
@@ -128,6 +134,9 @@ export function AppRoutes() {
                 <Route key={key} path={`/preview/${key}`} element={<PreviewFrame>{page}</PreviewFrame>} />
               ))}
             </Route>
+
+            {/* Public: a facilitator fills in their KYC from the link (signed in or not) */}
+            <Route path="/kyc/:id" element={<FacilitatorKyc />} />
 
             {/* Real system pages — navigate here from API error handling (500 / 503 / 401) */}
             <Route path="/error" element={<ServerError />} />

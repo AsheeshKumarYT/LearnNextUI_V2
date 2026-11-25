@@ -12,10 +12,12 @@
  */
 import { trainingPartnerPortal } from './training-partner/portal';
 import { superAdminPortal } from './super-admin/portal';
+import { participantPortal } from './participant/portal';
 
 export const PORTALS = {
   admin: trainingPartnerPortal,
   'super-admin': superAdminPortal,
+  participant: participantPortal,
 };
 
 /** The signed-in role's portal (Training Partner for anything without its own) */
