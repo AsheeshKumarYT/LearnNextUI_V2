@@ -8,7 +8,7 @@
  */
 import * as demo from '@/data/demoData';
 import { addDays, startOfDay } from '@/utils/formatDate';
-import { clientStore, projectsFor } from './clientsApi';
+import { clientStore, clientsApi, projectsFor } from './clientsApi';
 import { modulesApi, programStore, programsApi } from './contentApi';
 import { facilitatorStore } from './facilitatorsApi';
 import { entityStore, subEntityStore } from './financeMastersApi';
@@ -393,7 +393,7 @@ function seedWorkspace(project, pg, modules, library) {
     ...(r(2) ? [{ type: 'feedback', name: '360 feedback', module: mod('post'), date: addDays(end, 14), minutes: 20, closesAfter: 7 }] : []),
   ].map((s, k) => ({ items: [], ekit: [], time: null, ...s, id: `${pg.id}-j${k + 1}`, date: iso(s.date) }));
 
-  return {
+  const base = {
     flags: {
       basics: !upcoming || r(5) > 0,
       sessions: !upcoming || pg.readiness >= 50 || r(2) === 0,
@@ -417,10 +417,143 @@ function seedWorkspace(project, pg, modules, library) {
     },
     journey,
   };
+  return { ...base, ...seedSteps(project, pg, base, setup, r) };
 }
 
+/* ---- The later setup steps (Assessments → Attendance and debrief), from docs/program-workspace-reimagined-spec.md ---- */
+export const LOGISTICS_DESK = 'Priya Nair';
+export const COMMS = [
+  ['welcome', 'Welcome and login details'],
+  ['prework', 'Pre-work reminder'],
+  ['venue', 'Reminder with venue and timing'],
+  ['link', 'Joining link'],
+  ['feedback', 'Feedback request'],
+  ['certificate', 'Certificate'],
+];
+export const ALERT_ROLES = ['You', 'Facilitator', 'Client', 'Logistics', 'Brand head'];
+export const ALERT_EVENTS = [
+  ['Program created', ['You', 'Brand head']],
+  ['Participants added or removed', ['You', 'Client']],
+  ['Learning journey ready', ['You', 'Facilitator', 'Client']],
+  ['Facilitator assigned or changed', ['You', 'Facilitator', 'Client']],
+  ['Travel, stay or venue updated', ['You', 'Facilitator', 'Logistics']],
+  ['Workbooks dispatched', ['You', 'Logistics', 'Facilitator']],
+  ['Feedback submitted', ['You', 'Facilitator']],
+  ['Program finished', ['You', 'Brand head', 'Client', 'Facilitator']],
+];
+const SOURCES = {
+  calendar: (r) => `From their Google Calendar, synced ${1 + r(5)} hours ago`,
+  marked: (r) => `Marked by them in the trainer portal, ${2 + r(20)} days ago`,
+  noted: (r) => `Noted by you after a call, ${1 + r(9)} days ago`,
+  none: () => 'Hasn’t shared availability yet',
+};
+const PREFERS = ['Prefers morning sessions', 'Prefers weekdays', 'Prefers in-person days', 'Prefers virtual sessions', null, null];
+const newTravel = (start) => ({ stage: 0, arrive: iso(addDays(start, -1)), ret: iso(start), hotel: true, budget: '₹5,000 to ₹8,000 a night', cancel: 'BYLD', checkIn: '14:00', checkOut: '11:00', booker: 'BYLD books everything', askedAt: null, prefs: null, booking: null });
+
+function seedSteps(project, pg, base, setup, r) {
+  const upcoming = pg.status === 'upcoming';
+  const t = today();
+  const ago = (d) => addDays(t, -d).toISOString();
+  const start = new Date(pg.start);
+  const client = clientStore.find((c) => c.id === project.client.id);
+  const pool = activeFacilitators();
+
+  // Facilitators: the assigned one is confirmed; otherwise maybe an open request, maybe not decided yet
+  const trainers = pg.facilitator ? [{ id: pg.facilitator.id, state: 'confirmed', at: ago(6 + r(20)) }] : [];
+  const who = pg.facilitator || !upcoming ? 'byld' : [null, 'byld', 'byld'][r(3)];
+  if (who === 'byld' && !pg.facilitator && r(2)) trainers.push({ id: pool[r(pool.length)].id, state: 'asked', at: ago(r(2)) });
+  // Their availability for this program's live days (a best guess until they say yes)
+  const availability = Object.fromEntries(
+    pool.map((f) => {
+      const kind = ['free', 'free', 'partial', 'busy', 'unknown'][r(5)];
+      const source = kind === 'unknown' ? 'none' : ['calendar', 'marked', 'noted'][r(3)];
+      return [f.id, { kind, source: SOURCES[source](r), prefers: PREFERS[r(PREFERS.length)], certified: r(3) > 0 }];
+    }),
+  );
+
+  // Participants: picked from the client's people (all of them once the list is complete)
+  const people = clientsApi.participants(project.client.id).map(({ id, name, email, mobile, department, designation, employeeCode }) => ({ id, name, email, mobile, department, designation, employeeCode }));
+  const complete = setup.participants || !upcoming;
+  const take = complete ? Math.min(base.basics.seats, people.length) : r(3) ? 0 : Math.min(people.length, Math.round(base.basics.seats * (0.2 + r(5) / 10)));
+
+  const venueSet = setup.logistics || !upcoming;
+  const venueAsked = !venueSet && base.contacts.length > 0 && r(3) === 0; // only if there's a contact to ask
+  const travelDone = base.flags.travel;
+
+  return {
+    assess: { answer: base.flags.assessments || !upcoming || r(2) ? 'yes' : null, done: base.flags.assessments },
+    facilitators: {
+      who,
+      count: 1,
+      co: false,
+      certifiedOnly: false,
+      shows: ['Personal details', 'Score', 'Experience'],
+      trainers,
+      brief: pg.facilitator && r(2) ? `Managers at ${project.client.name} avoid tough conversations with senior reports. Use real scenarios from their teams and keep the slides light.` : '',
+      availability,
+    },
+    participants: {
+      list: people.slice(0, take),
+      archived: [],
+      inviteTo: 'participants',
+      emailReq: true,
+      mobileReq: false,
+      complete,
+    },
+    venue: {
+      arranger: venueSet ? 'client' : venueAsked ? 'client' : null,
+      askedAt: venueAsked ? ago(1 + r(3)) : null,
+      details: venueSet
+        ? { name: `${project.client.name}, Tower B`, room: `Training room ${2 + r(6)}`, address: '4th Floor, Business Park', city: client?.city ?? 'Gurugram', pin: '122002', phone: '0124 455 2210', contact: 'Reception, Tower B', readyBy: '08:45' }
+        : null,
+      setup: { projector: true, sound: true, screen: false, mic: true, tables: true, flipcharts: true },
+    },
+    travel: Object.fromEntries(trainers.filter((x) => x.state === 'confirmed').map((x) => [x.id, travelDone ? { ...newTravel(start), stage: 4, prefs: true, booking: true } : newTravel(start)])),
+    workbooks: { need: base.flags.workbooks ? 'yes' : null, deliverTo: 'venue', spares: 2, status: base.flags.workbooks ? 'done' : 'todo', leftovers: 'office', returns: 'facilitator' },
+    invites: {
+      paused: false,
+      comms: Object.fromEntries(COMMS.map(([k]) => [k, true])),
+      subject: `Welcome to ${pg.program}`,
+      alerts: Object.fromEntries(ALERT_EVENTS.map(([e, roles]) => [e, roles])),
+      done: base.flags.invites,
+    },
+    feedback: { form: 'byld', rateFacs: true, comments: true, client: false, scale: '1 to 5', template: 'classic', fields: ['Certificate ID', 'Completion date', 'Facilitator signature', 'CHO signature'], afterAll: true, done: base.flags.feedback },
+    launched: !upcoming,
+    signOff: !upcoming || !base.basics.signOff ? 'done' : r(3) === 0 ? 'requested' : 'none',
+    debrief: {
+      answers:
+        pg.status === 'completed'
+          ? [
+              `Middle managers struggle to hold peers to account; it came up in almost every role play.`,
+              `The HR head asked about a coaching program for the senior team.`,
+              `Follow up with the L&D lead on a second cohort for the sales team next quarter.`,
+            ]
+          : null,
+      toCrm: true,
+      media: pg.status === 'completed' ? 3 + r(8) : 0,
+      closed: pg.status === 'completed' && daysBetween(new Date(pg.end), t) > 7,
+    },
+  };
+}
+
+/** Who is travelling: confirmed BYLD facilitators based outside the venue city (only if a session is in person) */
+function travellers(st, venueCity) {
+  const f = st.facilitators;
+  if (f.who !== 'byld' || !st.journey.some((s) => s.type === 'inperson')) return [];
+  return f.trainers.filter((x) => x.state === 'confirmed').map((x) => facilitatorStore.find((p) => p.id === x.id)).filter((p) => p && p.address.city !== venueCity);
+}
+/** Why travel isn't needed (null when it is) */
+function travelSkip(st, venueCity) {
+  if (!st.journey.some((s) => s.type === 'inperson')) return 'Every session is virtual or self-paced, so no one needs to travel.';
+  if (st.facilitators.who && st.facilitators.who !== 'byld') return 'There’s no BYLD facilitator for this program.';
+  const confirmed = st.facilitators.trainers.filter((x) => x.state === 'confirmed');
+  if (confirmed.length && !travellers(st, venueCity).length) return 'The facilitator is local to the venue, so there’s no travel or hotel to book.';
+  return null;
+}
+const firstName = (name = '') => name.split(' ')[0];
+
 /** A step's state and note: done | todo | due | overdue | locked */
-function stepState([key, , minutes, offset], chapterKey, pg, st, t) {
+function stepState([key, , minutes, offset], chapterKey, pg, st, t, venueCity) {
   const setup = Object.fromEntries(pg.setup.map((s) => [s.key, s.done]));
   const ag = st.agreement;
   const approved = ag.approvals.every((a) => a.status === 'approved');
@@ -429,13 +562,14 @@ function stepState([key, , minutes, offset], chapterKey, pg, st, t) {
     const d = daysBetween(t, dueDate);
     if (d < 0) return { state: 'overdue', note: `${-d} day${d === -1 ? '' : 's'} overdue`, due: iso(dueDate) };
     if (d <= 3) return { state: 'due', note: d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : `Due ${short(dueDate)}`, due: iso(dueDate) };
-    return { state: 'todo', note: todoNote ?? `About ${minutes} min`, due: iso(dueDate) };
+    return { state: 'todo', note: todoNote ?? `About ${minutes} min`, due: iso(dueDate), ...(todoNote && { custom: true }) };
   };
   const done = { state: 'done', note: 'Done', due: iso(dueDate) };
 
   if (key === 'debrief') {
-    if (pg.status === 'upcoming') return { state: 'locked', note: 'Opens after launch', due: iso(dueDate) };
-    if (pg.status === 'completed' && daysBetween(dueDate, t) > 7) return done;
+    if (pg.status === 'upcoming' && !st.launched) return { state: 'locked', note: 'Opens after launch', due: iso(dueDate) };
+    if (st.debrief.closed) return { state: 'done', note: 'Program closed', due: iso(dueDate) };
+    if (pg.status === 'upcoming') return { state: 'todo', note: 'After the last session', due: iso(dueDate), custom: true };
     return byDate();
   }
   if (pg.status !== 'upcoming') return done;
@@ -447,37 +581,99 @@ function stepState([key, , minutes, offset], chapterKey, pg, st, t) {
     return { state: 'todo', note: 'PO not uploaded', due: iso(dueDate) };
   }
   if (LOGISTICS.includes(key) && !approved) return { state: 'locked', note: 'Unlocks after agreement approval', due: iso(dueDate) };
+  const notNeeded = { state: 'done', note: 'Not needed', due: iso(dueDate) };
+  // Someone else holds it: a neutral state that names them
+  const waiting = (who) => ({ state: 'todo', note: `Waiting on ${who}`, due: iso(dueDate), waiting: who });
+  const hasInPerson = st.journey.some((s) => s.type === 'inperson');
+
+  switch (key) {
+    case 'assessments':
+      if (st.assess.answer === 'none') return notNeeded;
+      return st.assess.done ? done : byDate();
+    case 'facilitators': {
+      const f = st.facilitators;
+      if (f.who === 'client' || f.who === 'none') return notNeeded;
+      const confirmed = f.trainers.filter((x) => x.state === 'confirmed').length;
+      if (f.who === 'byld' && confirmed >= f.count + (f.co ? 1 : 0)) return done;
+      const asked = f.trainers.find((x) => x.state === 'asked');
+      if (asked) return waiting(firstName(facilitatorStore.find((p) => p.id === asked.id)?.name));
+      return byDate();
+    }
+    case 'participants': {
+      const p = st.participants;
+      if (p.complete) return done;
+      return byDate(p.list.length ? `${p.list.length} of ${st.basics.seats} added` : undefined);
+    }
+    case 'venue': {
+      const v = st.venue;
+      if (!hasInPerson) return notNeeded;
+      if (v.details) return done;
+      if (v.askedAt) {
+        const main = st.contacts.find((c) => c.main);
+        return waiting(main ? firstName(main.name) : 'the client');
+      }
+      return byDate();
+    }
+    case 'travel': {
+      if (travelSkip(st, venueCity)) return notNeeded;
+      const people = travellers(st, venueCity);
+      if (!people.length) return { state: 'todo', note: 'Starts when a facilitator confirms', due: iso(dueDate), custom: true };
+      const trips = people.map((p) => st.travel[p.id]);
+      if (trips.every((x) => x?.stage === 4)) return done;
+      if (trips.some((x) => x?.stage === 1)) return waiting(firstName(people[trips.findIndex((x) => x?.stage === 1)].name));
+      if (trips.some((x) => x?.stage === 2)) return waiting(`${LOGISTICS_DESK} (Logistics)`);
+      return byDate();
+    }
+    case 'workbooks': {
+      const w = st.workbooks;
+      if (w.need === 'no') return notNeeded;
+      if (w.status === 'done') return done;
+      if (w.status === 'waiting') return waiting(`${LOGISTICS_DESK} (Logistics)`);
+      return byDate();
+    }
+    case 'invites':
+      return st.invites.done ? done : byDate();
+    case 'feedback':
+      return st.feedback.done ? done : byDate();
+    case 'readiness':
+      return st.launched ? { state: 'done', note: 'Launched', due: iso(dueDate) } : byDate();
+    default:
+      break;
+  }
+  // Sessions: done once every live session has its start time (and a link if virtual); Content: once every session
+  // gives participants something. Program basics come from the CRM, so there's nothing to finish there.
+  const sessions = st.journey.filter((s) => ['self', 'virtual', 'inperson'].includes(s.type));
   const isDone = {
-    basics: st.flags.basics,
+    basics: true,
     contacts: st.contacts.length > 0,
-    sessions: st.flags.sessions,
-    content: setup.content,
-    assessments: st.flags.assessments,
-    facilitators: setup.facilitator,
-    participants: setup.participants,
-    venue: setup.logistics,
-    travel: st.flags.travel,
-    workbooks: st.flags.workbooks,
-    invites: st.flags.invites,
-    feedback: st.flags.feedback,
-    readiness: false,
+    sessions: st.flags.sessions || (sessions.length > 0 && sessions.every((s) => (s.type === 'self' || s.time) && (s.type !== 'virtual' || s.link))),
+    content: setup.content || (sessions.length > 0 && sessions.every((s) => s.items?.length > 0)),
   }[key];
-  if (isDone) return done;
-  return byDate(key === 'readiness' ? `${st.goLiveLeft} items left` : undefined);
+  return isDone ? done : byDate();
 }
 
 function compose(project, pg, st, modules, library) {
   const t = today();
   const start = new Date(pg.start);
   const end = new Date(pg.end);
+  const client = clientStore.find((c) => c.id === project.client.id);
+  const venueCity = st.venue.details?.city || client?.city || 'Gurugram';
   const chapters = CHAPTERS.map((c) => ({
     key: c.key,
     label: c.label,
-    steps: c.steps.map((s) => ({ key: s[0], label: s[1], minutes: s[2], ...stepState(s, c.key, pg, st, t) })),
+    steps: c.steps.map((s) => ({ key: s[0], label: s[1], minutes: s[2], ...stepState(s, c.key, pg, st, t, venueCity) })),
   }));
+  // Readiness check: every earlier step done (or not needed), plus the client's sign-off when it's asked for
+  const required = chapters.filter((c) => !['golive', 'after'].includes(c.key)).flatMap((c) => c.steps.map((s) => ({ ...s, chapter: c.key })));
+  const blockers = required.filter((s) => s.state !== 'done');
+  const signOffNeeded = st.basics.signOff && st.signOff !== 'done';
+  const left = blockers.length + (signOffNeeded ? 1 : 0);
+  const ready = chapters.find((c) => c.key === 'golive').steps[0];
+  if (!st.launched) Object.assign(ready, { note: left ? `${left} item${left === 1 ? '' : 's'} left` : 'Ready to launch', custom: true });
   const counted = chapters.filter((c) => c.key !== 'golive' && c.key !== 'after').flatMap((c) => c.steps);
   const doneCount = counted.filter((s) => s.state === 'done').length;
-  const open = chapters.filter((c) => c.key !== 'after').flatMap((c) => c.steps.map((s) => ({ ...s, chapter: { key: c.key, label: c.label } })));
+  // Up next skips steps someone else is holding
+  const open = chapters.filter((c) => c.key !== 'after').flatMap((c) => c.steps.filter((s) => !s.waiting).map((s) => ({ ...s, chapter: { key: c.key, label: c.label } })));
   const next = open.find((s) => s.state === 'overdue') ?? open.find((s) => s.state === 'due') ?? open.find((s) => s.state === 'todo') ?? null;
   const duration = Math.max(1, daysBetween(start, end));
   const timeline = [
@@ -503,7 +699,46 @@ function compose(project, pg, st, modules, library) {
     basics: { ...st.basics, spoc: main?.name ?? null },
     contacts: st.contacts,
     agreement: st.agreement,
+    // The later steps
+    venueCity,
+    assess: st.assess,
+    facilitators: {
+      ...st.facilitators,
+      trainers: st.facilitators.trainers.map((x) => ({ ...x, person: facilitatorCard(x.id, st) })),
+      pool: activeFacilitators().map((f) => facilitatorCard(f.id, st)),
+    },
+    participants: st.participants,
+    clientPeople: clientsApi.participants(project.client.id).filter((p) => !st.participants.list.some((x) => x.id === p.id) && !st.participants.archived.some((x) => x.id === p.id)),
+    venue: st.venue,
+    travel: travellers(st, venueCity).map((p) => ({ person: facilitatorCard(p.id, st), trip: st.travel[p.id] ?? newTravel(start) })),
+    travelSkip: travelSkip(st, venueCity),
+    workbooks: st.workbooks,
+    invites: st.invites,
+    feedback: st.feedback,
+    launched: st.launched,
+    signOff: st.signOff,
+    launch: { blockers, signOffNeeded, left },
+    debrief: st.debrief,
   });
+}
+
+/** A facilitator as the workspace shows them, with their availability for this program */
+function facilitatorCard(id, st) {
+  const f = facilitatorStore.find((p) => p.id === id);
+  if (!f) return null;
+  const a = st.facilitators.availability[id] ?? { kind: 'unknown', source: SOURCES.none(), prefers: null, certified: false };
+  return {
+    id: f.id,
+    name: f.name,
+    photo: f.photo,
+    city: f.address.city,
+    industry: f.industries[0] ?? null,
+    experience: f.experience,
+    rating: f.rating?.score ?? null,
+    mobile: f.mobile,
+    email: f.email,
+    ...a,
+  };
 }
 
 /** The project + program for a workspace call (null if either is gone) */
@@ -523,6 +758,21 @@ async function load(projectId, programId) {
   const library = content ? { programId: content.id, programName: content.name, stages: { pre: stages.pre ?? [], during: stages.during ?? [], post: stages.post ?? [] } } : null;
   if (!workspaces.has(pg.id)) workspaces.set(pg.id, seedWorkspace(project, pg, modules, library));
   return compose(project, pg, workspaces.get(pg.id), modules, library);
+}
+
+/** The project list's setup ticks follow the workspace: facilitator confirmed, participants complete, venue set */
+function syncSetup(projectId, programId, st) {
+  const raw = ensure()
+    .find((p) => p.id === projectId)
+    ?.programs.find((x) => x.id === programId);
+  if (!raw) return;
+  const f = st.facilitators;
+  const confirmed = f.trainers.find((x) => x.state === 'confirmed');
+  const person = confirmed && facilitatorStore.find((p) => p.id === confirmed.id);
+  raw.facilitator = person ? { id: person.id, name: person.name, photo: person.photo } : null;
+  raw.participants = st.participants.list.length;
+  const tick = { facilitator: f.who === 'client' || f.who === 'none' || Boolean(person), participants: st.participants.complete, logistics: Boolean(st.venue.details) || !st.journey.some((s) => s.type === 'inperson') };
+  raw.setup = raw.setup.map((s) => (s.key in tick ? { ...s, done: tick[s.key] } : s));
 }
 
 const stateOf = (programId) => {
@@ -579,6 +829,27 @@ export const programWorkspaceApi = {
   async removeJourneyStep(projectId, programId, stepId) {
     const st = stateOf(programId);
     st.journey = st.journey.filter((s) => s.id !== stepId);
+    return load(projectId, programId);
+  },
+
+  /**
+   * Saves one part of a later step — section: assess | facilitators | participants | venue | workbooks | invites |
+   * feedback | debrief (objects are merged with `patch`), or launched | signOff (replaced). Keeps the project list's
+   * own setup ticks (facilitator, participants, venue) in step.
+   */
+  async update(projectId, programId, section, patch) {
+    const st = stateOf(programId);
+    const cur = st[section];
+    st[section] = cur && typeof cur === 'object' && !Array.isArray(cur) ? { ...cur, ...patch } : patch;
+    syncSetup(projectId, programId, st);
+    return load(projectId, programId);
+  },
+
+  /** Saves a facilitator's trip (travel and stay) */
+  async updateTrip(projectId, programId, facilitatorId, patch) {
+    const st = stateOf(programId);
+    const found = find(projectId, programId);
+    st.travel[facilitatorId] = { ...(st.travel[facilitatorId] ?? newTravel(new Date(found.pg.start))), ...patch };
     return load(projectId, programId);
   },
 

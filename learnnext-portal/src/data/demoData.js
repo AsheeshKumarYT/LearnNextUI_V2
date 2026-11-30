@@ -707,6 +707,14 @@ export const projectCatalog = {
     ['Customer Service Excellence', 'Workshop'],
     ['High-Impact Presentations', 'Workshop'],
   ],
+  // Programs added by hand to a generated project, keyed 'CLIENTCODE:Project name'.
+  // [program, type, entity, sub-entity, start (days from today), length (days), opportunity id]
+  extraPrograms: {
+    'ICB014:Leadership Pipeline 2026': [
+      ['Situational Leadership® II', 'Workshop', 'Blanchard Research and Training India LLP', 'Blanchard', -2, 12, 4417],
+      ['Crucial Conversations® for Mastering Dialogue', 'Workshop', 'Crucial Learning India Pvt Ltd', 'Crucial Learning', 14, 6, 5283],
+    ],
+  },
   // How a project is run (shown on the Projects tab, filterable)
   projectTypes: ['Standard Program', 'Coaching'],
   // [entity, sub-entity]

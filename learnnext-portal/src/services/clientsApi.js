@@ -162,7 +162,7 @@ export const clientsApi = {
  * Exported for projectsApi, which builds the Projects module on the same projects (same ids, names and dates).
  */
 export function projectsFor(client) {
-  const { names, programs, entities, projectTypes } = demo.projectCatalog;
+  const { names, programs, entities, projectTypes, extraPrograms } = demo.projectCatalog;
   let s = [...client.code].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 2147483647, 11);
   const rnd = (n) => {
     s = (s * 48271) % 2147483647;
@@ -191,13 +191,20 @@ export function projectsFor(client) {
       const end = new Date(start.getTime() + (3 + rnd(28)) * DAY);
       return { oppId: 1000 + rnd(9000), program, type, entity, subEntity, start: iso(start), end: iso(end), status: statusOf(start, end) };
     });
+    // Hand-added programs (fixed values — they don't draw from rnd, so the rest of the data stays the same)
+    const name = names[(first + p) % names.length];
+    for (const [program, type, entity, subEntity, from, days, oppId] of extraPrograms?.[`${client.code}:${name}`] ?? []) {
+      const start = at(from);
+      const end = at(from + days);
+      list.push({ oppId, program, type, entity, subEntity, start: iso(start), end: iso(end), status: statusOf(start, end) });
+    }
     const start = new Date(Math.min(...list.map((x) => new Date(x.start))));
     const end = new Date(Math.max(...list.map((x) => new Date(x.end))));
     const created = at(anchor - 12 - rnd(20));
     created.setHours(9 + rnd(8), rnd(60));
     return {
       id: `${client.id}-pr${p + 1}`,
-      name: names[(first + p) % names.length],
+      name,
       type: list[0].type,
       // From the name's position (not the random sequence), so adding it didn't reshuffle the rest of the data
       projectType: projectTypes[(first + p * 3) % projectTypes.length],

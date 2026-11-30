@@ -32,7 +32,7 @@ export function IconButton({
       aria-label={label}
       disabled={props.disabled || loading}
       className={cn(
-        'relative inline-flex shrink-0 items-center justify-center rounded-control transition-colors duration-150',
+        'relative inline-flex shrink-0 items-center justify-center rounded-button transition-colors duration-150',
         'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus disabled:pointer-events-none disabled:opacity-50',
         buttonVariants[variant],
         sizes[size],

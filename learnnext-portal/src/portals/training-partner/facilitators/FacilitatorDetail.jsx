@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useHref, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowUpRight, BriefcaseBusiness, Building2, CalendarClock, GraduationCap, Landmark, LayoutDashboard, Pencil, Presentation, FileUser, SearchX, Star, UserRound } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { formatDate } from '@/utils/formatDate';
@@ -48,7 +48,8 @@ export default function FacilitatorDetail() {
   const openTab = (value) => setParams(value === 'overview' ? {} : { tab: value }, { replace: true });
   const back = () => navigate('/facilitators');
   // Their portfolio: its own full page, in a new tab (not designed yet — Coming soon)
-  const openPortfolio = () => window.open(`/facilitators/${id}/portfolio`, '_blank', 'noopener');
+  const portfolioHref = useHref(`/facilitators/${id}/portfolio`); // includes the portal prefix
+  const openPortfolio = () => window.open(portfolioHref, '_blank', 'noopener');
 
   if (loading && !f) return <DetailSkeleton />;
   if (!f || f.status !== 'active') {

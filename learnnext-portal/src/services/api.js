@@ -22,7 +22,7 @@ export { usersApi } from './usersApi';
 export { banksApi, houseBanksApi, bankInitials } from './banksApi';
 export { financialYearOf, facilitatorsApi } from './facilitatorsApi';
 export { clientsApi } from './clientsApi';
-export { projectsApi, programWorkspaceApi, PROGRAM_TYPES } from './projectsApi';
+export { projectsApi, programWorkspaceApi, PROGRAM_TYPES, COMMS, ALERT_EVENTS, ALERT_ROLES, LOGISTICS_DESK } from './projectsApi';
 export { scheduleApi, messagesApi, activityApi, analyticsApi, coachingApi, securityApi, dashboardApi, notificationsApi, lookupsApi } from './dashboardApi';
 export { searchAll } from './searchApi';
 export { partnersApi, DEFAULT_SETTINGS as PARTNER_DEFAULT_SETTINGS } from './partnersApi';

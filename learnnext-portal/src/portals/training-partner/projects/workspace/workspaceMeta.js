@@ -38,7 +38,7 @@ export const STATE_PILL = {
   locked: 'bg-surface-sunken text-text-muted',
 };
 /** A step's state in words (its pill and its line in the steps list): Done / Not started / its note */
-export const stateLine = (s) => (s.state === 'done' ? 'Done' : s.state === 'todo' ? 'Not started' : s.note);
+export const stateLine = (s) => (s.state === 'done' ? (s.note ?? 'Done') : s.state === 'todo' ? (s.waiting || s.custom ? s.note : 'Not started') : s.note);
 export const stateText = { due: 'text-warning', overdue: 'text-danger' };
 
 /** Every step of every chapter in order, each with its chapter */

@@ -1,4 +1,4 @@
-import { Building2, Check, ChevronRight, Plus, X } from 'lucide-react';
+import { Building2, ChevronRight, Plus, X } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { Avatar, Button, Drawer, StatusBadge } from '@/components/ui';
 import { ClientLogo } from '@/shared/clients/components/ClientLogo';
@@ -6,39 +6,24 @@ import { byStart, daysFromToday, longDate, personLabel, projectProgress, rangeLa
 
 const WASH = { 'in-setup': 'from-info-main/[0.10]', live: 'from-chart-1/[0.10]', completed: 'from-success-main/[0.10]' };
 
-/** How a program reads in the drawer: its node on the timeline and its pill */
+/** How a program reads in the drawer: its node on the timeline and its status words (plain coloured text, no pill) */
 function programLook(pg) {
-  if (pg.status === 'completed') return { node: 'done', pill: 'Delivered', pillClass: 'bg-success-soft text-success', line: 'bg-success-main/50' };
-  if (pg.status === 'in-progress') return { node: 'live', pill: 'Running', pillClass: 'bg-primary-soft text-primary-text', line: 'bg-chart-1/40' };
+  if (pg.status === 'completed') return { node: 'done', pill: 'Delivered', pillClass: 'text-success', line: 'bg-success-main/50' };
+  if (pg.status === 'in-progress') return { node: 'live', pill: 'Running', pillClass: 'text-primary-text', line: 'bg-chart-1/40' };
   const ready = `${readyCount(pg)}/4 ready`;
-  if (pg.needsAction) return { node: 'attention', pill: `Starts ${relDay(daysFromToday(pg.start))} · ${ready}`, pillClass: 'bg-warning-soft text-warning', line: 'bg-border-strong' };
-  return { node: 'upcoming', pill: ready, pillClass: 'bg-surface-sunken text-text-secondary', line: 'bg-border-strong' };
+  if (pg.needsAction) return { node: 'attention', pill: `Starts ${relDay(daysFromToday(pg.start))} · ${ready}`, pillClass: 'text-warning', line: 'bg-border-strong' };
+  return { node: 'upcoming', pill: ready, pillClass: 'text-text-muted', line: 'bg-border-strong' };
 }
 
-/** The timeline node (20px) */
+/** The timeline node: a small dot with a soft halo, like the status badges (picked from previews: "Halo dots") */
+const NODE = {
+  done: 'bg-success-main ring-success-soft',
+  live: 'bg-chart-1 ring-chart-1/15',
+  attention: 'bg-warning-main ring-warning-soft',
+  upcoming: 'bg-info-main ring-info-soft',
+};
 function Node({ kind }) {
-  if (kind === 'done') {
-    return (
-      <span className="relative inline-flex size-5 items-center justify-center rounded-full bg-success-main text-white">
-        <Check className="size-3" strokeWidth={3} aria-hidden="true" />
-      </span>
-    );
-  }
-  if (kind === 'live') {
-    return (
-      <span className="relative inline-flex size-5 items-center justify-center">
-        <span className="absolute inset-0 rounded-full bg-chart-1/25 motion-safe:animate-ping" aria-hidden="true" />
-        <span className="relative inline-flex size-5 items-center justify-center rounded-full bg-chart-1/15 ring-1 ring-chart-1/30">
-          <span className="size-2 rounded-full bg-chart-1" />
-        </span>
-      </span>
-    );
-  }
-  return (
-    <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
-      <circle cx="10" cy="10" r="7.5" fill="var(--color-surface)" stroke={kind === 'attention' ? 'var(--ln-warning-main)' : 'var(--ln-info-main)'} strokeWidth="2.5" />
-    </svg>
-  );
+  return <span className={cn('block size-2 rounded-full ring-4', NODE[kind])} aria-hidden="true" />;
 }
 
 /**
@@ -118,23 +103,27 @@ export function ProjectDrawer({ open, project: p, onClose, userName, onAddProgra
               const look = programLook(pg);
               const last = i === programs.length - 1;
               return (
-                <li key={pg.id} className="relative flex gap-3 pb-2 last:pb-0">
-                  <div className="relative flex w-5 shrink-0 justify-center pt-3.5">
+                <li key={pg.id} className="relative flex gap-3 pb-4 last:pb-0">
+                  {/* Dot centred on the date line; a hairline joins it to the next one */}
+                  <div className="relative flex w-3 shrink-0 justify-center pt-4">
                     <Node kind={look.node} />
-                    {!last && <span className={cn('absolute bottom-[-0.875rem] top-[2.375rem] w-0.5 rounded-full', look.line)} aria-hidden="true" />}
+                    {!last && <span className={cn('absolute -bottom-6 top-8 w-px', look.line)} aria-hidden="true" />}
                   </div>
+                  {/* Hover: a soft wash — no box or shadow */}
                   <button
                     type="button"
                     onClick={() => onOpenProgram(p, pg)}
-                    className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-transparent px-3.5 py-3 text-left transition-[background-color,border-color,box-shadow] hover:border-border-strong hover:bg-surface hover:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:hover:bg-surface-secondary"
+                    className="group flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3.5 py-3 text-left transition-colors hover:bg-surface-sunken/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus dark:hover:bg-white/[0.04]"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold text-text-secondary">{shortDate(pg.start)}</span>
-                        <span className={cn('rounded-full px-2 py-px text-[11px] font-semibold', look.pillClass)}>{look.pill}</span>
+                      {/* Date · status as one quiet line (no pill) */}
+                      <span className="block text-xs text-text-secondary">
+                        <span className="font-medium">{shortDate(pg.start)}</span>
+                        <span className="mx-1.5 text-text-muted" aria-hidden="true">·</span>
+                        <span className={cn('font-medium', look.pillClass)}>{look.pill}</span>
                       </span>
-                      <span className="mt-1 block text-sm font-semibold text-text transition-colors group-hover:text-primary-text">{pg.program}</span>
-                      <span className="mt-0.5 block truncate text-xs text-text-muted">
+                      <span className="mt-1.5 block text-sm font-medium leading-5 text-text transition-colors group-hover:text-primary-text">{pg.program}</span>
+                      <span className="mt-1 block truncate text-xs text-text-muted">
                         {pg.cohort} · {pg.type} · {pg.facilitator ? pg.facilitator.name : <em>No facilitator yet</em>}
                       </span>
                     </span>

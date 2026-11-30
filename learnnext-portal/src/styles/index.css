@@ -233,10 +233,17 @@
   --color-chart-5: var(--ln-chart-5);
   --color-chart-grid: var(--ln-chart-grid);
 
-  /* Radius scale: controls (inputs/buttons), cards, popovers */
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-pop: 12px;
+  /* Radius scale: controls (inputs), buttons, cards, popovers — a touch squarer than before (user asked, app-wide) */
+  --radius-control: 6px;
+  --radius-button: 6px;
+  --radius-card: 10px;
+  --radius-pop: 10px;
+  /* Tailwind's own steps (rounded-md / lg / xl…), each eased down a little to match; rounded-full stays round */
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 10px;
+  --radius-2xl: 13px;
+  --radius-3xl: 20px;
 
   /* Elevation — soft, borderless "Minimal" style shadows */
   --shadow-xs: 0 1px 2px rgb(var(--ln-shadow-color) / 0.16);

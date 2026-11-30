@@ -26,6 +26,7 @@ src/
     roles.js              Every role: label, ready, home, allow (pages a limited role may open).
   routes/
     AppRoutes.jsx         Route table (lazy pages).
+    RoleRouter.jsx        The router: portal pages live under the role's prefix (/training-partner/…).
     ProtectedRoute.jsx    Auth guard → /login.
     AuthRoutes.jsx        PublicOnlyRoute (signed-in users skip auth pages).
   layouts/
@@ -71,6 +72,11 @@ src/
 - `src/portals/<role>/portal.js` is what the shell shows for that role (menu, tabs, page names, search, footer card,
   notifications); `usePortal()` hands the shell the signed-in role's one. The shell (components/navigation, layouts)
   never imports a portal directly.
+- Portal addresses start with the role's `slug` (roles.js): `/training-partner/clients`, `/participant/dashboard`,
+  `/super-admin/clients`. `RoleRouter.jsx` sets it as the router's `basename`, so pages, menus and `navigate()` keep
+  writing plain paths (`/clients`) — never add the prefix by hand. For a full URL (copy link, `window.open`) use
+  `useHref(path)`, which includes it. Pages outside a portal (sign-in, `/choose-role`, `/kyc/:id`, system pages) are
+  listed in `OUTSIDE` there and keep plain addresses. Old or wrong-prefix links are corrected on load.
 - Where two roles share an address (e.g. `/clients`), `AppRoutes.jsx` uses `<ByRole byRole={{ 'super-admin': … }}>`
   to give each role its own page.
 - A portal never imports from another portal's folder — move the piece to `src/shared/` instead.

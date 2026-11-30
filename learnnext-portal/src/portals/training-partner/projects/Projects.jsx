@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useHref, useNavigate, useSearchParams } from 'react-router-dom';
 import { FolderKanban, SearchX } from 'lucide-react';
 import { useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
@@ -22,6 +22,7 @@ import { EMPTY_FILTERS, PILLS, activeChips, applyAll, clearFilter, searchProject
  */
 export default function Projects() {
   const navigate = useNavigate();
+  const projectsHref = useHref('/projects'); // includes the portal prefix
   const toast = useToast();
   const { user } = useAuth();
   const userName = user?.name;
@@ -78,7 +79,7 @@ export default function Projects() {
   const comingSoon = () => toast.info('Adding a program is coming soon', { description: 'This part of Projects isn’t built yet.' });
   const openClient = (p) => navigate(`/clients/${p.client.id}`);
   const copyLink = async (p) => {
-    const url = `${window.location.origin}/projects?q=${encodeURIComponent(p.code)}`;
+    const url = `${window.location.origin}${projectsHref}?q=${encodeURIComponent(p.code)}`;
     try {
       await navigator.clipboard.writeText(url);
       toast.success('Link copied', { description: `${p.name} · ${p.code}` });

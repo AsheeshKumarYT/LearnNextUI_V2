@@ -22,6 +22,13 @@ export function StateIcon({ state, className = 'size-5' }) {
   return <Circle className={cn(className, 'text-text-muted')} aria-hidden="true" />;
 }
 
+/** Up next: the step's tile colour — soft blue normally, amber when due soon, red when overdue */
+const NEXT_TILE = {
+  todo: 'bg-primary-soft text-primary-text',
+  due: 'bg-warning-soft text-warning',
+  overdue: 'bg-danger-soft text-danger',
+};
+
 const Heading = ({ children }) => <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-text-secondary">{children}</h3>;
 
 const DOT = {
@@ -107,11 +114,19 @@ export function OverviewTab({ ws, onOpen }) {
         <section className="px-5 py-5 sm:px-6">
           <Heading>Up next</Heading>
           {next ? (
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <StateIcon state={next.state} />
+            <div className="mt-3 flex flex-wrap items-center gap-3.5">
+              {/* The step's chapter icon in a soft tile (an empty circle here read like a radio button) */}
+              {(() => {
+                const Icon = CHAPTER_ICONS[next.chapter.key] ?? Circle;
+                return (
+                  <span className={cn('inline-flex size-10 shrink-0 items-center justify-center rounded-lg', NEXT_TILE[next.state] ?? NEXT_TILE.todo)}>
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                );
+              })()}
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-text">{next.label}</p>
-                <p className="text-xs text-text-secondary">
+                <p className="text-sm font-semibold leading-5 text-text">{next.label}</p>
+                <p className="mt-0.5 text-xs leading-4 text-text-secondary">
                   {next.chapter.label}
                   {(next.state === 'due' || next.state === 'overdue') && <span className={next.state === 'overdue' ? 'text-danger' : 'text-warning'}> · {next.note}</span>}
                 </p>

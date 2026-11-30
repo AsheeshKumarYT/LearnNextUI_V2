@@ -52,7 +52,7 @@ export function Button({
       aria-disabled={disabled || loading || undefined}
       aria-busy={loading || undefined}
       className={cn(
-        'relative inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-control font-bold',
+        'relative inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-button font-bold',
         'transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:translate-y-px',
         'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus',
         'disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',

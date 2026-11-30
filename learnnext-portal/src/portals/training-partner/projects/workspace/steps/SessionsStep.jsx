@@ -34,7 +34,7 @@ const clampDate = (d, r) => {
 };
 
 /** Add / edit a journey step. `draft` = { type, module } for a new one, or the step to edit. */
-function StepModal({ open, draft, ws, onClose, onSaved, onOpen }) {
+export function StepModal({ open, draft, ws, onClose, onSaved, onOpen }) {
   const toast = useToast();
   const pg = ws.program;
   const editing = Boolean(draft?.id);

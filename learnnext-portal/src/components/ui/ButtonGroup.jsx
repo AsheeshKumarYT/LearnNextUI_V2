@@ -8,8 +8,8 @@ export function ButtonGroup({ className, children, ...props }) {
     <div
       role="group"
       className={cn(
-        'inline-flex isolate shadow-xs rounded-control',
-        '[&>*]:rounded-none [&>*]:shadow-none [&>*:first-child]:rounded-l-control [&>*:last-child]:rounded-r-control',
+        'inline-flex isolate shadow-xs rounded-button',
+        '[&>*]:rounded-none [&>*]:shadow-none [&>*:first-child]:rounded-l-button [&>*:last-child]:rounded-r-button',
         '[&>*:not(:first-child)]:-ml-px [&>*:focus-visible]:z-10',
         className,
       )}

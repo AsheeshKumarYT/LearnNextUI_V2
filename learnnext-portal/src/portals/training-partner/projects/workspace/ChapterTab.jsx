@@ -9,8 +9,34 @@ import { ContactsStep } from './steps/ContactsStep';
 import { AgreementStep } from './steps/AgreementStep';
 import { SessionsStep } from './steps/SessionsStep';
 import { ContentStep } from './steps/ContentStep';
+import { AssessmentsStep } from './steps/AssessmentsStep';
+import { FacilitatorsStep } from './steps/FacilitatorsStep';
+import { ParticipantsStep } from './steps/ParticipantsStep';
+import { VenueStep } from './steps/VenueStep';
+import { TravelStep } from './steps/TravelStep';
+import { WorkbooksStep } from './steps/WorkbooksStep';
+import { InvitesStep } from './steps/InvitesStep';
+import { FeedbackStep } from './steps/FeedbackStep';
+import { ReadinessStep } from './steps/ReadinessStep';
+import { DebriefStep } from './steps/DebriefStep';
 
-const BUILT = { basics: BasicsStep, contacts: ContactsStep, agreement: AgreementStep, sessions: SessionsStep, content: ContentStep };
+const BUILT = {
+  basics: BasicsStep,
+  contacts: ContactsStep,
+  agreement: AgreementStep,
+  sessions: SessionsStep,
+  content: ContentStep,
+  assessments: AssessmentsStep,
+  facilitators: FacilitatorsStep,
+  participants: ParticipantsStep,
+  venue: VenueStep,
+  travel: TravelStep,
+  workbooks: WorkbooksStep,
+  invites: InvitesStep,
+  feedback: FeedbackStep,
+  readiness: ReadinessStep,
+  debrief: DebriefStep,
+};
 
 /** The chapter's progress ring (48px) around its icon */
 function ProgressRing({ done, total, icon: Icon }) {
@@ -42,11 +68,12 @@ function ProgressRing({ done, total, icon: Icon }) {
 
 /** A step's number bubble in the steps list */
 function Bubble({ step, index, active }) {
-  const base = 'relative z-10 inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold';
+  const base = 'relative z-10 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold';
+  // Done: a soft green disc with a green tick (a solid green one shouted)
   if (step.state === 'done') {
     return (
-      <span className={cn(base, 'bg-success-main text-white')}>
-        <Check className="size-3.5" strokeWidth={3} aria-hidden="true" />
+      <span className={cn(base, 'bg-success-soft text-success ring-1 ring-inset ring-success/25')}>
+        <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
       </span>
     );
   }
@@ -61,10 +88,10 @@ function Bubble({ step, index, active }) {
     <span
       className={cn(
         base,
-        'border-2 bg-surface dark:bg-surface-secondary',
+        'border-[1.5px] bg-surface dark:bg-surface-secondary',
         step.state === 'overdue' ? 'border-danger-main text-danger' : step.state === 'due' ? 'border-warning-main text-warning' : active ? 'border-primary text-primary-text' : 'border-border-strong text-text-secondary',
       )}
-      style={active ? { boxShadow: '0 0 0 5px var(--color-primary-soft)' } : undefined}
+      style={active ? { boxShadow: '0 0 0 4px var(--color-primary-soft)' } : undefined}
     >
       {index + 1}
     </span>
@@ -111,7 +138,7 @@ export function ChapterTab({ ws, chapterKey, stepKey, onOpen, onChange }) {
   const Body = BUILT[step.key];
 
   return (
-    <Card padding="none" flatOnMobile className="grid md:grid-cols-[240px_minmax(0,1fr)] lg:flex-1">
+    <Card padding="none" flatOnMobile className="grid md:grid-cols-[272px_minmax(0,1fr)] lg:flex-1">
       <aside className="border-border max-md:rounded-t-card max-md:border-b md:rounded-l-card md:border-r md:bg-surface-sunken/70 dark:md:bg-surface-sunken/40">
         <div
           ref={asideRef}
@@ -134,22 +161,27 @@ export function ChapterTab({ ws, chapterKey, stepKey, onOpen, onChange }) {
               const active = s.key === step.key;
               return (
                 <li key={s.key} className="relative">
+                  {/* Hairline from this bubble to the next, with a small gap at each end. Bubble centre: 8px row
+                      padding + 24px (half the 48px column) = 32px across; 10px row padding + 18px = 28px down */}
                   {i < chapter.steps.length - 1 && (
-                    <span className={cn('absolute left-[1.4rem] top-10 h-[calc(100%-1.75rem)] w-0.5 -translate-x-1/2 rounded-full', s.state === 'done' ? 'bg-success-main/40' : 'bg-border-strong')} aria-hidden="true" />
+                    <span className={cn('absolute left-8 top-11 -bottom-3 w-px -translate-x-1/2', s.state === 'done' ? 'bg-success-main/35' : 'bg-border-strong')} aria-hidden="true" />
                   )}
                   <button
                     type="button"
                     onClick={() => onOpen(chapter.key, s.key)}
                     aria-current={active ? 'step' : undefined}
                     className={cn(
-                      'flex w-full items-start gap-3 rounded-lg px-2 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                      'flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
                       active ? 'bg-primary-soft/70' : 'hover:bg-surface/70 dark:hover:bg-surface-secondary/60',
                     )}
                   >
-                    <Bubble step={s} index={i} active={active} />
-                    <span className="min-w-0 flex-1 pt-0.5">
-                      <span className={cn('block text-[13px]', active ? 'font-semibold text-primary-text' : 'font-medium text-text')}>{s.label}</span>
-                      <span className={cn('block truncate text-xs', stateText[s.state] ?? 'text-text-muted')}>{stateLine(s)}</span>
+                    {/* Same width as the chapter's ring above, so bubbles sit under its centre and labels line up with its name */}
+                    <span className="flex w-12 shrink-0 justify-center">
+                      <Bubble step={s} index={i} active={active} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className={cn('block text-[13px] leading-[18px]', active ? 'font-semibold text-primary-text' : 'font-medium text-text')}>{s.label}</span>
+                      <span className={cn('mt-0.5 block truncate text-xs leading-4', stateText[s.state] ?? 'text-text-muted')}>{stateLine(s)}</span>
                     </span>
                   </button>
                 </li>

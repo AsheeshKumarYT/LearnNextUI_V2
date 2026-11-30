@@ -15,6 +15,7 @@ import { Building2, Crown, GraduationCap, Presentation, ShieldCheck } from 'luci
 export const PORTAL_ROLES = {
   admin: {
     label: 'Training Partner',
+    slug: 'training-partner',
     description: 'Clients and content', // short: shown on one line in a half-width role tile
     icon: ShieldCheck,
     tint: 'bg-primary-soft text-primary-text',
@@ -23,6 +24,7 @@ export const PORTAL_ROLES = {
   },
   'super-admin': {
     label: 'Super Admin',
+    slug: 'super-admin',
     description: 'Manage clients',
     icon: Crown,
     tint: 'bg-warning-soft text-warning',
@@ -32,6 +34,7 @@ export const PORTAL_ROLES = {
   },
   facilitator: {
     label: 'Facilitator',
+    slug: 'facilitator',
     description: 'Run your sessions',
     icon: Presentation,
     tint: 'bg-success-soft text-success',
@@ -40,6 +43,7 @@ export const PORTAL_ROLES = {
   },
   participant: {
     label: 'Participant',
+    slug: 'participant',
     description: 'Your learning journey',
     icon: GraduationCap,
     tint: 'bg-[#f3eefe] text-[#6d4fc2] dark:bg-[#6d4fc2]/20 dark:text-[#c4b2f5]',
@@ -49,6 +53,7 @@ export const PORTAL_ROLES = {
   },
   spoc: {
     label: 'Client SPOC',
+    slug: 'client-spoc',
     description: 'Your company’s programs',
     icon: Building2,
     tint: 'bg-[#e8f4f1] text-[#2f7f72] dark:bg-[#2f7f72]/20 dark:text-[#9fd8cc]',
