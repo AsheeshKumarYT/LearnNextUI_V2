@@ -10,6 +10,7 @@ import { trainerKitApi } from '@/services/api';
 import { Button, Card, ConfirmDialog, Dropdown, FormField, IconButton, Input, Modal, SegmentedControl, Switch, Textarea } from '@/components/ui';
 import { Skeleton } from '@/components/feedback';
 import { FilePreviewModal } from '@/shared/clients/components/FilePreview';
+import { AddContentButton } from '../components/AddContentButton';
 
 const SECTIONS = [
   { key: 'material', label: 'Training material', empty: 'The guides and deck facilitators deliver from' },
@@ -431,9 +432,8 @@ function Section({ section, items, onAdd, onOpen, onEdit, onSetup, onRemove, onM
         <h3 className="text-[13px] font-semibold text-text">
           {section.label} <span className="font-medium text-text-muted">{items.length}</span>
         </h3>
-        <Button size="sm" variant="ghost" leftIcon={Plus} onClick={() => onAdd(section.key)}>
-          Add content
-        </Button>
+        {/* The same Add content button as the Manage Content list */}
+        <AddContentButton onClick={() => onAdd(section.key)} />
       </div>
 
       {items.length === 0 ? (
