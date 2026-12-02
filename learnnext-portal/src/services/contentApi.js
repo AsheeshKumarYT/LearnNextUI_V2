@@ -260,3 +260,112 @@ const contentFor = (id) => {
   for (const k of Object.keys(c)) c[k] = c[k].map((el) => ({ ...el, permissions: permissionsOf(el) }));
   return c;
 };
+
+/* --------------------------------------------------------------- Trainer content (each program's facilitator kit) */
+// Per program: whether facilitators can see it, and its items in two sections — Training material and Other resources —
+// in the order facilitators see them. An item is a presentation (the old system's "content"):
+// { id, title, fileName, kind: pdf|ppt|doc|xls|video|zip, size, url, pages (slides only), editable: [page numbers
+//   facilitators may edit], notes: { [page]: description }, videos: [{ id, page, source: upload|link, name, url }],
+//   addedBy, addedAt }
+const KIT_PEOPLE = ['Atul Kumar', 'Priya Sharma', 'Rohan Kapoor', 'Neha Verma'];
+const KIT_VIDEO = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+const kitSeed = (p, i) => {
+  const slug = p.name.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const at = (days) => new Date(Date.now() - days * 864e5).toISOString();
+  const item = (title, code, kind, mb, days, extra = {}) => ({
+    id: `${p.id}-k${code}`,
+    title,
+    fileName: `${slug}_${code}.${{ pdf: 'pdf', ppt: 'pptx', doc: 'docx', xls: 'xlsx', video: 'mp4', zip: 'zip' }[kind]}`,
+    kind,
+    size: Math.round(mb * 1024 * 1024),
+    url: kind === 'pdf' ? '/samples/sample-document.pdf' : null,
+    pages: null,
+    editable: [],
+    notes: {},
+    videos: [],
+    addedBy: KIT_PEOPLE[(i + days) % KIT_PEOPLE.length],
+    addedAt: at(days),
+    ...extra,
+  });
+  // Every 5th program has no kit yet; every 7th is hidden from facilitators
+  if (i % 5 === 4) return { visible: true, material: [], resources: [] };
+  return {
+    visible: i % 7 !== 6,
+    material: [
+      item('Facilitator guide', 'FG', 'pdf', 2.4, 40 + i, { pages: 24, notes: { 1: 'Welcome the group and set the ground rules.', 3: 'Walk through the agenda for the day.' } }),
+      item('Participant guide', 'PG', 'pdf', 1.8, 38 + i, { pages: 18, editable: [2, 5], notes: { 2: 'Participants fill in their own goals here.' } }),
+      item('Slide deck', 'PPT', 'ppt', 12.6, 12 + (i % 9), {
+        pages: 32,
+        editable: [1],
+        notes: { 1: 'Add the client logo and the date on the title slide.', 4: 'Pause after the video and ask what stood out.' },
+        videos: [{ id: `${p.id}-v1`, page: 4, source: 'link', name: 'Opening role play', url: KIT_VIDEO }],
+      }),
+    ],
+    resources: i % 3 === 0 ? [item('Activity cards', 'Cards', 'pdf', 0.9, 20 + i, { pages: 6 }), item('Session plan', 'Plan', 'xls', 0.2, 8 + (i % 6))] : [],
+  };
+};
+const kitStore = Object.fromEntries(programStore.map((p, i) => [p.id, kitSeed(p, i)]));
+const kitOf = (id) => {
+  if (!kitStore[id]) kitStore[id] = { visible: true, material: [], resources: [] };
+  return kitStore[id];
+};
+const sectionOf = (kit, itemId) => (kit.material.some((f) => f.id === itemId) ? 'material' : kit.resources.some((f) => f.id === itemId) ? 'resources' : null);
+
+export const trainerKitApi = {
+  /** One program's kit (null if the program is gone) */
+  get(id) {
+    const p = programStore.find((x) => x.id === id);
+    return mock(p ? { kit: structuredClone(kitOf(id)) } : null);
+  },
+
+  /**
+   * Adds (no id) or saves an item. `section` is where it belongs — an item moved to the other section goes to the end
+   * there; a new one is added at the end of its section.
+   */
+  async saveItem(id, section, item, by) {
+    const kit = kitOf(id);
+    const clean = { ...item, title: item.title.trim(), editable: [...(item.editable ?? [])].sort((a, b) => a - b) };
+    if (!clean.id) {
+      kit[section].push({ ...clean, id: uid('kf'), addedBy: by, addedAt: new Date().toISOString() });
+      return mock(structuredClone(kit), 400);
+    }
+    const from = sectionOf(kit, clean.id);
+    if (!from) throw new Error('This content no longer exists.');
+    const i = kit[from].findIndex((f) => f.id === clean.id);
+    const merged = { ...kit[from][i], ...clean };
+    if (from !== section) {
+      kit[from].splice(i, 1);
+      kit[section].push(merged);
+    } else kit[from][i] = merged;
+    return mock(structuredClone(kit), 400);
+  },
+
+  /** Move an item to the other section (it goes to the end there) */
+  async moveItem(id, itemId, section) {
+    const kit = kitOf(id);
+    const from = sectionOf(kit, itemId);
+    if (!from || from === section) return mock(structuredClone(kit), 150);
+    const [it] = kit[from].splice(kit[from].findIndex((f) => f.id === itemId), 1);
+    kit[section].push(it);
+    return mock(structuredClone(kit), 300);
+  },
+
+  async removeItem(id, itemId) {
+    const kit = kitOf(id);
+    kit.material = kit.material.filter((f) => f.id !== itemId);
+    kit.resources = kit.resources.filter((f) => f.id !== itemId);
+    return mock(structuredClone(kit), 300);
+  },
+
+  /** The new order of a section (item ids, first to last) */
+  async reorder(id, section, ids) {
+    const kit = kitOf(id);
+    kit[section] = ids.map((x) => kit[section].find((f) => f.id === x)).filter(Boolean);
+    return mock(structuredClone(kit), 150);
+  },
+
+  async setVisible(id, visible) {
+    kitOf(id).visible = visible;
+    return mock(structuredClone(kitOf(id)), 250);
+  },
+};

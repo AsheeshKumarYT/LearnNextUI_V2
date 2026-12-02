@@ -7,10 +7,10 @@
 | PRD title | Authentication PRD |
 | Module name | Authentication |
 | Document ID | PRD-AUTH |
-| Version | 1.2 |
+| Version | 1.3 |
 | Documentation status | Draft (derived from the current build) |
-| Module implementation status | Partially Implemented (sign-in, role choice, session and sign-out work against one demo account; the password-reset journey is a simulation that does not change the password; the Facilitator and Participant portals are "coming soon") |
-| Last updated | 2026-11-05 (v1.1, 2026-11-04: current brand panel; phones and tablets get a navy hero with the form as a white sheet, fitting the screen without scrolling. v1.2, 2026-11-05: one login can hold several roles — "Continue as" role picker, remembered role choice, "coming soon" role screen, role-based landing and page limits, Switch role; "Welcome back" and "You have been signed out" toasts wait until the next page has loaded; "Admin" renamed "Training Partner") |
+| Module implementation status | Partially Implemented (sign-in, role choice, session and sign-out work against one demo account; the password-reset journey is a simulation that does not change the password; the Participant portal is a placeholder with empty pages and the Facilitator portal is "coming soon") |
+| Last updated | 2026-11-30 (v1.3: portal pages now live under a role prefix — `/training-partner/…`, `/super-admin/…`, `/participant/…` — so every landing (after sign-in, the role picker, Switch role, the site root) opens the prefixed home and wrong prefixes are corrected (BR-AUTH-024); the auth pages, the role picker and the coming-soon screen keep plain addresses; **Participant** can now be chosen in the picker and lands on its Dashboard (BR-AUTH-025); only Facilitator and Client SPOC remain "coming soon"). 2026-11-05 (v1.1, 2026-11-04: current brand panel; phones and tablets get a navy hero with the form as a white sheet, fitting the screen without scrolling. v1.2, 2026-11-05: one login can hold several roles — "Continue as" role picker, remembered role choice, "coming soon" role screen, role-based landing and page limits, Switch role; "Welcome back" and "You have been signed out" toasts wait until the next page has loaded; "Admin" renamed "Training Partner") |
 | Related modules/pages | [App shell and navigation](app-shell-navigation-prd.md), [System pages](system-pages-prd.md) (Session expired), [Profile](profile-prd.md), [Dashboard](dashboard-prd.md), [Super Admin portal (PRD-SA)](super-admin-prd.md), [Shared requirements](../shared-requirements.md) |
 
 ## 2. Purpose and Objective
@@ -25,7 +25,7 @@ Authentication controls who can enter LearnNext Portal and in which role. It let
 
 It also guards the application: every portal page requires a signed-in session and a chosen role (SH-003), each role can only open its own pages, and signed-in users are kept away from the sign-in pages. The objective is a short, low-friction entry that never exposes portal pages to a signed-out visitor or to a role that may not see them.
 
-In the current build, sign-in is checked against a single built-in demo account (SH-001) that holds four roles: Training Partner, Super Admin, Facilitator and Participant (the last two are "coming soon"). The reset journey shows every screen but does not send email or change the stored password.
+In the current build, sign-in is checked against a single built-in demo account (SH-001) that holds four roles: Training Partner, Super Admin, Facilitator and Participant (Facilitator is "coming soon"; Participant opens a placeholder portal, see [participant-portal-prd.md](participant-portal-prd.md)). The reset journey shows every screen but does not send email or change the stored password.
 
 ## 3. Module and Page Overview
 
@@ -53,7 +53,8 @@ In the current build, sign-in is checked against a single built-in demo account 
 | Signed in, no role chosen yet (login with several roles) | Role picker; the full-screen system pages | Choose a role, sign out | Any portal page redirects to the role picker; the requested page is remembered (BR-AUTH-019) |
 | Training Partner | All Training Partner pages (SH-002) | Use the portal, switch role (if the login has several), log out | Opening Sign in, Forgot password, Reset password or Reset success redirects into the portal (SH-003) |
 | Super Admin | Manage Clients pages and My Profile only (see [PRD-SA](super-admin-prd.md)) | Use the Super Admin portal, switch role, log out | Any other address (Dashboard, Settings, Facilitators, the System pages gallery…) redirects to Manage Clients (BR-AUTH-021) |
-| Facilitator, Participant, Client SPOC [Not Implemented] | The coming-soon screen only | Switch role (if the login has several), sign out | Their portals are not built; every portal page redirects to the coming-soon screen (BR-AUTH-022). In the role picker these roles are shown but cannot be chosen |
+| Participant | Dashboard, My Learnings (both empty "on its way" pages) and My Profile (see [participant-portal-prd.md](participant-portal-prd.md)) | Use the Participant portal, switch role, log out | Any other address redirects to the Participant's Dashboard (BR-AUTH-021, BR-AUTH-025) |
+| Facilitator, Client SPOC [Not Implemented] | The coming-soon screen only | Switch role (if the login has several), sign out | Their portals are not built; every portal page redirects to the coming-soon screen (BR-AUTH-022). In the role picker these roles are shown but cannot be chosen |
 
 Only one account can sign in in the current build: the demo account shown on the Sign in page. It holds the roles Training Partner, Super Admin, Facilitator and Participant (in that order). A Client SPOC role is also defined but is not on the demo account. A login without a role list counts as Training Partner only. Within the Training Partner portal no further role-specific restrictions are applied (SH-002).
 
@@ -126,11 +127,12 @@ Only one account can sign in in the current build: the demo account shown on the
 |---|---|---|---|---|---|
 | Protected portal pages | Keep data private | Open any portal page while signed out | Redirects to Sign in. The requested page (including any query) is remembered | SH-003, BR-AUTH-006 | After sign-in (and choosing a role, where needed) the user lands on the requested page when the role may open it |
 | No role chosen yet | Make the user pick a role first | Open any portal page while signed in without a chosen role | Redirects to the role picker; the requested page is remembered | BR-AUTH-019 | Role picker |
-| Role not ready | Keep unbuilt portals closed | Open any portal page in a role whose portal is not built (Facilitator, Participant, Client SPOC) | Redirects to the coming-soon screen (5.10) | BR-AUTH-022 | Coming-soon screen |
-| Pages outside the role | Keep each role on its own pages | Open a page the chosen role may not open (for example Super Admin opening the Dashboard, Settings or Facilitators) | Redirects to the role's home: Super Admin → Manage Clients | BR-AUTH-021 | Role's home page |
+| Role not ready | Keep unbuilt portals closed | Open any portal page in a role whose portal is not built (Facilitator, Client SPOC) | Redirects to the coming-soon screen (5.10) | BR-AUTH-022 | Coming-soon screen |
+| Pages outside the role | Keep each role on its own pages | Open a page the chosen role may not open (for example Super Admin opening the Dashboard, Settings or Facilitators) | Redirects to the role's home: Super Admin → Manage Clients; Participant → its Dashboard | BR-AUTH-021 | Role's home page |
+| Role prefix in the address (added v1.3) | Show whose portal a page belongs to | Open any portal page | Portal pages live under the role's prefix (`/training-partner/…`, `/super-admin/…`, `/participant/…`). An address with no prefix, a stale prefix or another portal's prefix is corrected in place to the signed-in role's prefix; with no role chosen (signed out, on the role picker) the prefix is dropped. Sign in, Forgot / Reset password, Reset success, the role picker (`/choose-role`) and the coming-soon screen (`/coming-soon`) keep plain addresses. Full rules: [app-shell-navigation-prd.md](app-shell-navigation-prd.md) 5.18 | BR-AUTH-024 | Prefixed page |
 | Auth pages while signed in | Avoid signing in twice | Open Sign in, Forgot password, Reset password or Reset success while signed in | No role chosen yet: opens the role picker. Otherwise: the remembered page if one is pending, else the Dashboard — which a Super Admin is sent on from to Manage Clients | SH-003 | Portal shown |
 | Role picker and coming-soon screen while signed out | Need a session | Open either address while signed out | Redirects to Sign in | — | Sign in |
-| Root address | Default entry | Open the site root | Goes to the Dashboard (Training Partner) or Manage Clients (Super Admin); the role picker if no role is chosen yet; Sign in if signed out | — | — |
+| Root address | Default entry | Open the site root | Goes to the Dashboard (Training Partner, at `/training-partner/dashboard`; Participant, at `/participant/dashboard`) or Manage Clients (Super Admin, `/super-admin/clients`); the role picker if no role is chosen yet; Sign in if signed out | — | — |
 | Unknown address | Not found | Open an address that doesn't exist | Shows the full-screen "not found" page, signed in or out ([system-pages-prd.md](system-pages-prd.md)) | — | — |
 
 ### 5.7 Session
@@ -171,8 +173,8 @@ Shown after signing in when the login holds more than one role and no choice is 
 
 | Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
 |---|---|---|---|---|---|
-| When it appears | Hold a role whose portal is not built | Be signed in in Facilitator, Participant or Client SPOC and open any portal page | The screen appears in the sign-in card (5.1) | A role that is ready is sent to its portal instead; with no role chosen the role picker opens | Coming-soon screen |
-| Content | Explain | View | The role's icon in its soft colour tile, the title "The <role> space is on its way" and the role's line followed by "We’re still building it — check back soon." (Facilitator: "Your sessions, attendance and session content — all in one place."; Participant: "Your programs, modules, assessments and progress — step by step."; Client SPOC: "Your company’s projects, participants and reports at a glance.") | — | — |
+| When it appears | Hold a role whose portal is not built | Be signed in in Facilitator or Client SPOC and open any portal page | The screen appears in the sign-in card (5.1) | A role that is ready is sent to its portal instead; with no role chosen the role picker opens | Coming-soon screen |
+| Content | Explain | View | The role's icon in its soft colour tile, the title "The <role> space is on its way" and the role's line followed by "We’re still building it — check back soon." (Facilitator: "Your sessions, attendance and session content — all in one place."; Client SPOC: "Your company’s projects, participants and reports at a glance.") | — | — |
 | Progress track | Show where the portal stands | View | Three steps joined by lines: "Designed" (ticked), "Building" (current, a softly pulsing dot), "Launch" (not yet) | Fixed text, not live progress | — |
 | **Switch role** | Use another role | Click | Opens the role picker (5.9) | Only for logins with several roles | Role picker |
 | **Sign out** | Leave | Click | Ends the session at once and opens Sign in; no confirmation and no toast | Main button when the login has one role; a quiet button under **Switch role** otherwise | Sign in page |
@@ -182,7 +184,7 @@ Shown after signing in when the login holds more than one role and no choice is 
 | Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
 |---|---|---|---|---|---|
 | **Switch role** (header user menu) | Move to another role without signing out | Click | Returns to the role picker (5.9). A remembered role choice on this device is forgotten, so the picker always shows | Shown only when the login holds several roles ([app-shell-navigation-prd.md](app-shell-navigation-prd.md) 5.9) | Role picker |
-| Landing after a switch | Avoid opening the wrong record | Choose a role and **Continue as <role>** | Always opens the chosen role's own home — Dashboard (Training Partner) or Manage Clients (Super Admin) — never the page the user was on, because the same address can mean a different record in another portal. The toast "Welcome back, <first name>" appears once that page has loaded | BR-AUTH-023 | Chosen role's home |
+| Landing after a switch | Avoid opening the wrong record | Choose a role and **Continue as <role>** | Always opens the chosen role's own home under its prefix — Dashboard (Training Partner, `/training-partner/dashboard`), Manage Clients (Super Admin, `/super-admin/clients`) or Dashboard (Participant, `/participant/dashboard`) — never the page the user was on, because the same address can mean a different record in another portal. The toast "Welcome back, <first name>" appears once that page has loaded | BR-AUTH-023 | Chosen role's home |
 | Unsaved work | Protect edits | Choose **Switch role** on a page with unsaved changes (Add client, Edit client, Program content, Verify KYC) | The page's own leave dialog opens first; the picker opens only if the user chooses to discard | Same guard as the shell's other exits (BR-SHELL-014) | Dialog shown |
 
 ## 6. User Workflow
@@ -227,8 +229,9 @@ Shown after signing in when the login holds more than one role and no choice is 
 | 1 | Signs in with a login that holds several roles and has no remembered choice | Shows "Continue as" with one tile per role; the first usable role is chosen | BR-AUTH-018 | Role picker |
 | 2 | Clicks another role tile | Tints that tile and fills its icon; the button reads "Continue as <role>" | Coming-soon tiles cannot be chosen (BR-AUTH-022) | — |
 | 3 | (Optional) Ticks "Remember my choice on this device" | — | BR-AUTH-020 | — |
-| 4a | Clicks **Continue as Training Partner** | Opens the page requested before sign-in if there was one, otherwise the Dashboard; toast "Welcome back, <first name>" once loaded | BR-AUTH-007 | Training Partner portal |
-| 4b | Clicks **Continue as Super Admin** | Always opens Manage Clients; toast once loaded | BR-AUTH-007, BR-AUTH-021 | Super Admin portal ([PRD-SA](super-admin-prd.md)) |
+| 4a | Clicks **Continue as Training Partner** | Opens the page requested before sign-in if there was one, otherwise the Dashboard (addresses under `/training-partner/…`); toast "Welcome back, <first name>" once loaded | BR-AUTH-007 | Training Partner portal |
+| 4b | Clicks **Continue as Super Admin** | Always opens Manage Clients (`/super-admin/clients`); toast once loaded | BR-AUTH-007, BR-AUTH-021 | Super Admin portal ([PRD-SA](super-admin-prd.md)) |
+| 4d | Clicks **Continue as Participant** | Always opens the Participant's Dashboard (`/participant/dashboard`); toast once loaded | BR-AUTH-007, BR-AUTH-025 | Participant portal ([participant-portal-prd.md](participant-portal-prd.md)) |
 | 4c | Clicks **Not you? Sign out** | Ends the session | — | Sign in |
 
 ### 6.5 Switch role (added v1.2)
@@ -279,7 +282,7 @@ Shown after signing in when the login holds more than one role and no choice is 
 | BR-AUTH-004 | Single demo account [Partially Implemented] | Only the demo account (admin@learnnext.io) can sign in | Current build | — | Any other account | As BR-AUTH-003 |
 | BR-AUTH-005 | Session length | "Keep me signed in" ticked: session survives browser restarts. Unticked: session lasts for the current tab only | After successful sign-in | — | — | — |
 | BR-AUTH-006 | Protected pages | Portal pages need a session (SH-003) | Any portal page | Redirect to Sign in, remembering the page | Signed out | Sign in page |
-| BR-AUTH-007 | Landing after sign-in | Training Partner: goes to the page that triggered the redirect (when the role may open it), otherwise to the Dashboard. Super Admin chosen in the role picker: always Manage Clients, because the same address can mean a different record in its portal (with a remembered Super Admin choice, see OQ-AUTH-016) | Successful sign-in / **Continue as <role>** | The welcome toast waits until the landing page has finished loading (SH-005) | — | Toast "Welcome back, <first name>" |
+| BR-AUTH-007 | Landing after sign-in | Training Partner: goes to the page that triggered the redirect (when the role may open it), otherwise to the Dashboard. Super Admin chosen in the role picker: always Manage Clients, because the same address can mean a different record in its portal (with a remembered Super Admin choice, see OQ-AUTH-016). Participant chosen in the role picker: always its Dashboard. Every landing address carries the role's prefix (BR-AUTH-024) | Successful sign-in / **Continue as <role>** | The welcome toast waits until the landing page has finished loading (SH-005) | — | Toast "Welcome back, <first name>" |
 | BR-AUTH-008 | Sign-out confirmation | Logging out from the user menu always asks for confirmation; after logging out, the last page is remembered for the next sign-in in the same tab | Log out | The toast appears once the Sign in page is showing | — | Toast "You have been signed out" |
 | BR-AUTH-009 | No account disclosure on reset | Forgot password accepts any well-formed email and always shows "Check your inbox" | Forgot password | — | Unknown email | Same confirmation as a known email |
 | BR-AUTH-010 | Minimum password length | New password at least 8 characters | Reset password | Error on blur and submit | 7 characters | "Must be at least 8 characters" |
@@ -293,9 +296,11 @@ Shown after signing in when the login holds more than one role and no choice is 
 | BR-AUTH-018 | Several roles per login | One email and password can hold several roles. One role: straight in. Several roles: the remembered choice is used if there is one, otherwise the "Continue as" picker is shown | After successful sign-in | — | — | "Continue as" |
 | BR-AUTH-019 | Role required | A signed-in user without a chosen role cannot open portal pages; they are sent to the role picker and the requested page is remembered | Any portal page | — | No role chosen | Role picker |
 | BR-AUTH-020 | Remembered role choice | "Remember my choice on this device" stores the chosen role for that login on this device; the next sign-in uses it and skips the picker. It survives sign-out and is independent of "Keep me signed in"; **Switch role** forgets it | Role picker, sign-in | — | Remembered role no longer on the login | Picker shown again |
-| BR-AUTH-021 | Role page limits | Each role may open only its own pages. Training Partner: every Training Partner page. Super Admin: Manage Clients pages and My Profile. Any other address redirects to the role's home | Every page change | Redirect, no message | Super Admin opens /dashboard or /settings | Manage Clients shown |
-| BR-AUTH-022 | Roles not ready [Not Implemented] | Facilitator, Participant and Client SPOC portals are not built. Their tiles in the picker are disabled ("Coming soon"); a login in one of these roles sees only the coming-soon screen | Picker, any portal page | — | — | "The <role> space is on its way" |
+| BR-AUTH-021 | Role page limits | Each role may open only its own pages. Training Partner: every Training Partner page. Super Admin: Manage Clients pages and My Profile. Participant: Dashboard, My Learnings and My Profile. Any other address redirects to the role's home | Every page change | Redirect, no message | Super Admin opens /dashboard or /settings | Manage Clients shown |
+| BR-AUTH-022 | Roles not ready [Not Implemented] | Facilitator and Client SPOC portals are not built. Their tiles in the picker are disabled ("Coming soon"); a login in one of these roles sees only the coming-soon screen | Picker, any portal page | — | — | "The <role> space is on its way" |
 | BR-AUTH-023 | Switch role | **Switch role** (only for logins with several roles) asks the page's leave guard first, forgets the remembered choice, shows the picker, and then opens the chosen role's own home rather than the previous page | User menu | — | — | Toast "Welcome back, <first name>" |
+| BR-AUTH-024 | Role prefix in addresses | Portal pages live under the chosen role's prefix (`/training-partner`, `/super-admin`, `/participant`). Auth pages, `/choose-role` and `/coming-soon` never carry one. A missing, stale or other portal's prefix is replaced in place on load; choosing or switching a role moves to the new prefix, signing out drops it | Every page load, role choice, sign out | No message | Signed in as Super Admin, opens `/training-partner/dashboard` | Address corrected to the Super Admin prefix; Manage Clients shown (BR-AUTH-021) |
+| BR-AUTH-025 | Participant portal | Participant can be chosen in the picker ("Your learning journey"); it always lands on its Dashboard and may open only Dashboard, My Learnings and My Profile | Picker, any portal page | — | Participant opens `/participant/settings` | Participant Dashboard shown |
 
 ## 9. Success Messages and User Feedback
 
@@ -304,7 +309,7 @@ Shown after signing in when the login holds more than one role and no choice is 
 | Sign in | Correct credentials, one role or a remembered role | Success toast (SH-005) | "Welcome back, <first name>" (for the demo account: "Welcome back, Atul") | Once the landing page has finished loading (at most about 6 s after sign-in) | Continue working |
 | Sign in | Correct credentials, several roles, nothing remembered | Page view | "Continue as" / "Your login is linked to <N> roles. Choose the one you want to use for this visit." | Immediately, in place of the form | Choose a role |
 | Continue as <role> | Role chosen (after sign-in or Switch role) | Success toast (SH-005) | "Welcome back, <first name>" | Once the role's landing page has finished loading | Continue working |
-| Role not ready | Signed in as Facilitator, Participant or Client SPOC | Page view | "The <role> space is on its way" / "<role line> We’re still building it — check back soon." | On opening any portal page | Switch role or Sign out |
+| Role not ready | Signed in as Facilitator or Client SPOC | Page view | "The <role> space is on its way" / "<role line> We’re still building it — check back soon." | On opening any portal page | Switch role or Sign out |
 | Sign in | Wrong credentials | Inline error banner | Title "Sign in failed", text "The email or password you entered is incorrect." | After the check (about 0.7 s) | Correct and retry, or **Forgot password?** |
 | Sign in in progress | Valid fields submitted | Button state | "Signing in…" with spinner | During the check | Wait |
 | Send reset link | Valid email | Page view | "Check your inbox" / "We sent a password reset link to <email>. The link expires in 30 minutes." | After about 0.7 s | Open the link |
@@ -330,6 +335,7 @@ Not applicable — the authentication pages have no search, filters, tables or l
 | Double submission | User clicks **Sign in** repeatedly | Button disabled while checking (SH-007) | "Signing in…" | Wait |
 | Signed-in user opens /login | Bookmark or typed address | Redirect into the portal (the role picker if no role is chosen yet) | — | — |
 | Super Admin opens a Training Partner page | Typed address or old bookmark, e.g. /dashboard, /facilitators, /settings | Redirect to Manage Clients, no message | — | — |
+| Old unprefixed bookmark | Signed in, opens `/clients` | The address is corrected to the role's prefix (`/training-partner/clients`) and the page opens; a Super Admin gets `/super-admin/clients`, a Participant its Dashboard | — | — |
 | Deep link, then Super Admin chosen | Signed out, opens /facilitators, signs in and picks Super Admin | Lands on Manage Clients, not Facilitators | Toast "Welcome back, <first name>" | — |
 | Remembered role removed from the login | The saved role is no longer one of the login's roles | The role picker is shown as if nothing was remembered | "Continue as" | Choose a role |
 | Only coming-soon roles | A login whose roles are all not ready, with several roles | Picker shows every tile disabled; **Continue** stays disabled | "Coming soon" on each tile | **Not you? Sign out** |
@@ -350,6 +356,7 @@ Not applicable — the authentication pages have no search, filters, tables or l
 | [App shell and navigation](app-shell-navigation-prd.md) | The header user menu holds **Log out** and, for logins with several roles, **Switch role**; the header shows the signed-in user's name, email and photo; the shell's menu and pages follow the chosen role | Log out; Switch role; sign in | Log out opens the confirmation dialog; Switch role opens the picker; user details appear in the header | BR-AUTH-008, BR-AUTH-023 |
 | [Dashboard](dashboard-prd.md) | Default Training Partner landing page after sign-in | Sign in as Training Partner without a remembered page | Dashboard opens | BR-AUTH-007 |
 | [Super Admin portal (PRD-SA)](super-admin-prd.md) | Chosen in the role picker; opens on Manage Clients and may only open its own pages and My Profile | **Continue as Super Admin** | Manage Clients opens | BR-AUTH-021 |
+| [Participant portal (PRD-PTP)](participant-portal-prd.md) | Chosen in the role picker; opens on its Dashboard and may only open Dashboard, My Learnings and My Profile | **Continue as Participant** | Participant Dashboard opens | BR-AUTH-025 |
 | [Profile](profile-prd.md) | Profile edits (name, email, photo) update the signed-in user's details; the Change password flow there uses the same strength meter and checklist (and the one-time-code entry), which do not appear on the auth pages | Save profile; change password | Header and user menu show the new details | BR-AUTH-011, BR-AUTH-012 |
 | [System pages](system-pages-prd.md) | Session expired page signs the user out and opens Sign in; not-found page links to Sign in when signed out | **Sign in again** | Session cleared | SH-003 |
 | [Settings: access masters](settings-access-masters-prd.md) | The Roles & Access permissions defined there are not applied at sign-in; the portal roles (Training Partner, Super Admin…) are a separate, fixed list on the login | — | Every Training Partner sees every Training Partner page | SH-002 |
@@ -453,7 +460,7 @@ Not applicable — the authentication pages have no search, filters, tables or l
 **AC-AUTH-014: Role picker**
 - Given I signed in with the demo account and nothing is remembered
 - Then I see my avatar, "Hi Atul", my email, "Continue as" and "Your login is linked to 4 roles…"
-- And four tiles in two columns: Training Partner and Super Admin can be chosen; Facilitator and Participant are faded, dashed and read "Coming soon"
+- And four tiles in two columns: Training Partner, Super Admin and Participant can be chosen; Facilitator is faded, dashed and reads "Coming soon"
 - When I click the Super Admin tile
 - Then it is tinted with its icon filled in and the button reads "Continue as Super Admin"
 - And clicking a Facilitator tile changes nothing
@@ -495,6 +502,22 @@ Not applicable — the authentication pages have no search, filters, tables or l
 - When I click **Sign out** after "Not you?"
 - Then Sign in opens immediately, with no confirmation and no toast
 
+**AC-AUTH-021: Landing under the role prefix**
+- Given I signed in with the demo account
+- When I click **Continue as Training Partner**
+- Then the address reads `/training-partner/dashboard`
+- When I choose **Switch role** and continue as Super Admin
+- Then the address passes through `/choose-role` and reads `/super-admin/clients`
+- When I log out
+- Then the address reads `/login`
+
+**AC-AUTH-022: Participant role**
+- Given the role picker is showing
+- When I click **Continue as Participant**
+- Then the Participant's Dashboard opens at `/participant/dashboard` with the welcome toast once it has loaded
+- When I type the Clients or Settings address
+- Then I am sent back to the Participant's Dashboard
+
 ## 14. QA Test Scenarios
 
 | Test Case ID | Related Requirement | Scenario | Preconditions | Test Data | Expected Result | Priority |
@@ -525,7 +548,7 @@ Not applicable — the authentication pages have no search, filters, tables or l
 | TC-AUTH-024 | SH-007 | Double-click Sign in | Valid credentials | Double-click | One sign-in, one toast | P2 |
 | TC-AUTH-025 | 5.1 | Phone layout fits | Signed out | 375 × 812 and 375 × 667 | Navy hero on top, form + footer in one white sheet (no line between them), no page scroll at either height; the short screen hides the hero sub-line | P2 |
 | TC-AUTH-026 | 5.1 | Desktop unchanged | Signed out | 1280 × 800 | Brand panel left with stack and gliding pills, glass form card right, no scroll | P3 |
-| TC-AUTH-027 | AC-AUTH-014 | Picker content | Signed in, no role chosen | Demo account | 4 tiles in 2 columns; Training Partner chosen; Facilitator / Participant disabled "Coming soon"; button "Continue as Training Partner" | P1 |
+| TC-AUTH-027 | AC-AUTH-014 | Picker content | Signed in, no role chosen | Demo account | 4 tiles in 2 columns; Training Partner chosen; Facilitator disabled "Coming soon"; Participant selectable; button "Continue as Training Partner" | P1 |
 | TC-AUTH-028 | AC-AUTH-015 | Super Admin landing | Signed out | Open /facilitators, sign in, continue as Super Admin | Manage Clients, toast after load | P0 |
 | TC-AUTH-029 | BR-AUTH-021 | Super Admin page limits | Signed in as Super Admin | /dashboard, /settings, /facilitators, /ui-preview, /profile | First four → Manage Clients; /profile opens My Profile | P0 |
 | TC-AUTH-030 | AC-AUTH-016 | Remember choice | Picker shown | Tick remember, continue; log out; sign in | Picker skipped; welcome toast shown | P1 |
@@ -535,6 +558,10 @@ Not applicable — the authentication pages have no search, filters, tables or l
 | TC-AUTH-034 | AC-AUTH-020 | Sign out from picker | Picker shown | **Sign out** | Sign in, no dialog, no toast | P2 |
 | TC-AUTH-035 | BR-AUTH-019 | Portal page without a role | Signed in, picker not answered | Open /clients | Role picker; after **Continue as Training Partner** lands on All Clients | P2 |
 | TC-AUTH-036 | 5.9 | Picker on phone | 375 × 812, picker shown | — | Two tiles per row with the icon above the name; names and lines not cut off | P3 |
+| TC-AUTH-038 | AC-AUTH-021 | Prefixed landing | Picker shown | **Continue as Training Partner** | Address `/training-partner/dashboard` | P1 |
+| TC-AUTH-039 | BR-AUTH-024 | Deep link with old address | Signed out | Open `/clients`, sign in, continue as Training Partner | Lands on All Clients at `/training-partner/clients` | P1 |
+| TC-AUTH-040 | BR-AUTH-024 | Prefix dropped on sign-out | Training Partner on Facilitators | Log out | Address `/login`; signing in again as Training Partner returns to `/training-partner/facilitators` | P2 |
+| TC-AUTH-041 | AC-AUTH-022 | Participant landing and limits | Picker shown | **Continue as Participant**; then open `/participant/clients`, `/participant/profile` | Participant Dashboard (toast after load); Clients → Dashboard; My Profile opens | P1 |
 | TC-AUTH-037 | AC-AUTH-019 | Coming-soon screen | Session in a not-ready role (e.g. via a one-role test login) | Open /dashboard | "The <role> space is on its way"; **Sign out** only (plus **Switch role** for several roles) | P2 |
 
 ## 15. Open Questions and Gaps
@@ -558,7 +585,7 @@ Not applicable — the authentication pages have no search, filters, tables or l
 | OQ-AUTH-015 | Role picker | "Remember my choice on this device" never expires, survives sign-out and can only be cleared through **Switch role** (there is no setting for it in My Profile) | A shared device keeps skipping the picker; users may not find how to undo it | Confirm expiry, whether sign-out should clear it, and whether My Profile needs a "Default role" setting | Open |
 | OQ-AUTH-016 | Role picker / landing | Chosen in the picker, Super Admin always opens Manage Clients; with a remembered Super Admin choice, a requested Manage Clients address (for example a client's address from a Training Partner bookmark) is opened as is, and may point to a different record or none | Inconsistent landing; possible "not found" or wrong record | Confirm that Super Admin should always land on Manage Clients, also with a remembered choice | Open |
 | OQ-AUTH-017 | Role picker, coming-soon screen | **Sign out** there ends the session at once, with no confirmation and no "You have been signed out" toast, unlike **Log out** in the user menu | Inconsistent sign-out feedback | Confirm whether these should confirm and/or show the toast | Open |
-| OQ-AUTH-018 | Coming-soon roles | Facilitator, Participant and Client SPOC portals are not built; their launch scope and timing, and whether coming-soon roles should be listed in the picker at all, are not defined | Users see roles they cannot use | Confirm scope, timing and picker visibility | Open |
+| OQ-AUTH-018 | Coming-soon roles | Facilitator and Client SPOC portals are not built (the Participant portal exists since 2026-11-30 but its pages are empty); their launch scope and timing, and whether coming-soon roles should be listed in the picker at all, are not defined | Users see roles they cannot use | Confirm scope, timing and picker visibility | Open |
 
 ## 16. PRD Completeness Checklist
 

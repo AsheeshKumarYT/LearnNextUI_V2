@@ -7,10 +7,10 @@
 | PRD title | Settings: Users & Access PRD |
 | Module name | Settings: Users & Access (Manage Users, Roles & Access, Menu Mapping & Access) |
 | Document ID | PRD-ACC |
-| Version | 1.2 |
+| Version | 1.3 |
 | Documentation status | Draft (derived from the current build) |
 | Module implementation status | Partially Implemented (all three masters can be maintained, but user accounts are not used for sign-in, menu changes are not applied to the real sidebar and role permissions are not enforced anywhere) |
-| Last updated | 2026-11-06 (v1.2: retitled "Settings: Users & Access" after the Settings group that replaced "Others"; new **Manage Users** master documented throughout; Settings now follows Reports in the demo menu (Reports priority 9, Settings 10)) · 2026-11-05 (v1.1: naming: the "Admin" role and menu module are now "Training Partner"; portal roles vs permission roles clarified) |
+| Last updated | 2026-11-30 (v1.3: portal pages now carry the role prefix in their address; see the page-address note under section 3). 2026-11-06 (v1.2: retitled "Settings: Users & Access" after the Settings group that replaced "Others"; new **Manage Users** master documented throughout; Settings now follows Reports in the demo menu (Reports priority 9, Settings 10)) · 2026-11-05 (v1.1: naming: the "Admin" role and menu module are now "Training Partner"; portal roles vs permission roles clarified) |
 | Related modules/pages | [settings-hub-prd.md](settings-hub-prd.md), [app-shell-navigation-prd.md](app-shell-navigation-prd.md), [authentication-prd.md](authentication-prd.md), [profile-prd.md](profile-prd.md), [dashboard-prd.md](dashboard-prd.md), [clients-prd.md](clients-prd.md), [client-detail-prd.md](client-detail-prd.md), [manage-content-prd.md](manage-content-prd.md), [facilitators-prd.md](facilitators-prd.md), [support-desk-prd.md](support-desk-prd.md), [settings-industry-job-masters-prd.md](settings-industry-job-masters-prd.md), [Shared requirements](../shared-requirements.md) |
 
 ## 2. Purpose and Objective
@@ -48,6 +48,8 @@ Objectives:
 | Change password modal | Set a new password for a user | Training Partner user | Type the new password twice, Change password, Cancel | Manage Users list |
 | Delete user dialog | Confirm removing a user | Training Partner user | Delete, Cancel | Manage Users list |
 | Discard-changes dialog (user modal) | Protect unsaved user details | Training Partner user | Keep editing, Discard | Add / Edit user modal |
+
+**Page addresses (2026-11-30):** signed-in portal pages live under the role's prefix, so every path in this PRD is written without it and opens at `/training-partner/…` for a Training Partner (for example `/clients` is `/training-partner/clients`). Addresses without the prefix, or with another portal's prefix, are corrected on load (SH-009; [app-shell-navigation-prd.md](app-shell-navigation-prd.md) 5.18).
 
 ## 4. User Roles and Access
 

@@ -16,7 +16,7 @@ export { DEMO_CREDENTIALS, authApi, DEMO_OTP, profileApi } from './authApi';
 export { coursesApi, studentsApi, instructorsApi } from './learningApi';
 export { entitiesApi, subEntitiesApi, expenseHeadsApi } from './financeMastersApi';
 export { locationsApi, peopleMastersApi, sapBpApi } from './mastersApi';
-export { programCategoriesApi, modulesApi, programsApi } from './contentApi';
+export { programCategoriesApi, modulesApi, programsApi, trainerKitApi } from './contentApi';
 export { menusApi, ACCESS_ACTIONS, menuActions, rolesAccessApi } from './accessApi';
 export { usersApi } from './usersApi';
 export { banksApi, houseBanksApi, bankInitials } from './banksApi';

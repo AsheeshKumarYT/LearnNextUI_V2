@@ -1,6 +1,6 @@
 # LearnNext Portal: Product Overview
 
-Last updated: 2026-11-05 (renamed from "LearnNext Admin" to **LearnNext Portal**; the "Admin" portal and role are now **Training Partner**; multi-role sign-in and the portal list added)
+Last updated: 2026-11-30 (Participant portal now a placeholder with its own shell; portal page addresses carry the role prefix). 2026-11-05 (renamed from "LearnNext Admin" to **LearnNext Portal**; the "Admin" portal and role are now **Training Partner**; multi-role sign-in and the portal list added)
 
 ## 1. What the product is
 
@@ -33,7 +33,7 @@ Until their own portals are built, facilitators, client SPOCs and participants a
 | **Training Partner** | Staff of a training partner company running day-to-day operations | The full back-office: Dashboard, All Clients and Client Details, Manage Content, Facilitators, Support Desk, Settings and My Profile (the module PRDs in section 3) | Dashboard | Built |
 | **Super Admin** | LearnNext staff who manage the training-partner companies | **Manage Clients**: the training-partner companies and each company's own sub clients, plus My Profile. See [PRD-SA: Super Admin](modules/super-admin-prd.md) | Manage Clients | Built |
 | **Facilitator** | Trainers and coaches | Their sessions, attendance and session content | — | Coming soon: shown at "Continue as" but cannot be picked yet |
-| **Participant** | Learners | Their programs, modules, assessments and progress | — | Coming soon (as above) |
+| **Participant** | Learners | Their programs, modules, assessments and progress | Dashboard | Placeholder: can be chosen; Dashboard and My Learnings say "on its way"; My Profile works. See [PRD-PTP](modules/participant-portal-prd.md) |
 | **Client SPOC** | A client company's point of contact | Their company's projects, participants and reports | — | Coming soon (as above) |
 
 ### 2.3 Users of the Training Partner portal
@@ -79,7 +79,7 @@ Every journey runs inside the common [App Shell](modules/app-shell-navigation-pr
 ## 5. Current state of the build
 
 - **Demo data:** the application runs on built-in demo data. Changes last until the page is reloaded (SH-001).
-- **Portals:** the Training Partner and Super Admin portals are built. The Facilitator, Participant and Client SPOC portals are "Coming soon".
+- **Portals:** the Training Partner and Super Admin portals are built. The Participant portal is a placeholder (empty pages). The Facilitator and Client SPOC portals are "Coming soon"; facilitators can already complete the public KYC form from their link. Signed-in pages live under `/training-partner/…`, `/super-admin/…` or `/participant/…` (SH-009).
 - **Built modules:** see the [module inventory](module-inventory.md) for every built module and its PRD.
 - **Placeholders:** several Training Partner menu items and Settings masters are placeholders. See the [module inventory](module-inventory.md).
 - **Open questions:** the main business decisions still open are listed in [open-questions.md](open-questions.md), and the overall audit is in the [coverage report](coverage-report.md).

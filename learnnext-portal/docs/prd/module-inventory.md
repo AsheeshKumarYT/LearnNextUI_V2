@@ -1,10 +1,10 @@
 # Module Inventory
 
-This inventory lists every module, page, tab and menu item found in the current build of LearnNext Portal (the Training Partner portal and the Super Admin portal), along with the PRD that covers it.
+This inventory lists every module, page, tab and menu item found in the current build of LearnNext Portal (the Training Partner portal, the Super Admin portal, the placeholder Participant portal and the public Facilitator KYC form), along with the PRD that covers it.
 
 **Status** uses the labels from the [PRD template](prd-template.md): Implemented, Partially Implemented, Not Implemented, Proposed, Requires Confirmation.
 
-**Last updated:** 2026-11-19 (modules 18 Settings: Bank masters (PRD-BNK) and 19 Projects (PRD-PRJ) added; Bank master and House bank master are Implemented; Projects removed from the not-built menu items; page inventory extended). 2026-11-06 (module 15 renamed "Settings: Users & Access"; Manage Users pages added; Settings masters re-grouped in the new order with "Users & Access" replacing "Others", 19 masters).
+**Last updated:** 2026-11-30 (module 20 Participant portal (PRD-PTP) added; all 15 Program workspace steps are now built; the public Facilitator KYC form (`/kyc/:id`) added under Facilitators; signed-in portal pages now live under a role prefix — `/training-partner/…`, `/super-admin/…`, `/participant/…` — and the paths below are written without it). 2026-11-19 (modules 18 Settings: Bank masters (PRD-BNK) and 19 Projects (PRD-PRJ) added; Bank master and House bank master are Implemented; Projects removed from the not-built menu items; page inventory extended). 2026-11-06 (module 15 renamed "Settings: Users & Access"; Manage Users pages added; Settings masters re-grouped in the new order with "Users & Access" replacing "Others", 19 masters).
 
 ---
 
@@ -30,13 +30,16 @@ This inventory lists every module, page, tab and menu item found in the current 
 | 16 | System Pages | SYS | [system-pages-prd.md](modules/system-pages-prd.md) | Partially Implemented |
 | 17 | Super Admin (Manage Clients, Client details, Add / Edit client) | SA | [super-admin-prd.md](modules/super-admin-prd.md) | Partially Implemented (works on demo data; the CRM fetching, portal access, email update and inactive-status settings are stored only) |
 | 18 | Settings: Bank masters (Bank master, House bank master) | BNK | [settings-bank-masters-prd.md](modules/settings-bank-masters-prd.md) | Implemented (not yet used by any other page) |
-| 19 | Projects (list, project drawer, Add project, Program workspace) | PRJ | [projects-prd.md](modules/projects-prd.md) | Partially Implemented ("Add a program" is coming soon; 10 of the 15 workspace setup steps are placeholders) |
+| 19 | Projects (list, project drawer, Add project, Program workspace) | PRJ | [projects-prd.md](modules/projects-prd.md) | Partially Implemented ("Add a program" is coming soon; replies from facilitators, client contacts and Logistics are recorded by hand; some workspace values are sample data) |
+| 20 | Participant portal (Dashboard, My Learnings, My Profile) | PTP | [participant-portal-prd.md](modules/participant-portal-prd.md) | Not Implemented (placeholder portal: both pages say "<page> is on its way"; My Profile works) |
 
 The status column gives a summary only. The **Module implementation status** in each PRD's section 1 is authoritative.
 
 ---
 
 ## 2. Page inventory
+
+**Addresses:** every signed-in portal page lives under its role's prefix — `/training-partner/…`, `/super-admin/…` or `/participant/…` (`/facilitator/…` and `/client-spoc/…` reserved). The paths below leave the prefix out: `/clients` is `/training-partner/clients` for a Training Partner and `/super-admin/clients` for a Super Admin. Public and system pages (`/login`, `/forgot-password`, `/reset-password`, `/reset-success`, `/choose-role`, `/coming-soon`, `/kyc/:id`, `/error`, `/maintenance`, `/session-expired`) have no prefix. Wrong or missing prefixes are corrected on load (SH-009).
 
 | Module | Page / view | How it is reached | Type | Status |
 |---|---|---|---|---|
@@ -45,11 +48,13 @@ The status column gives a summary only. The **Module implementation status** in 
 | Authentication | Reset password | After the forgot-password step | Page | Implemented |
 | Authentication | Reset success | After a successful reset | Page | Implemented |
 | Authentication | Role picker ("Continue as") | After sign-in, for a login with several roles and no role remembered on the device; any portal page while no role is chosen | Page | Implemented |
-| Authentication | Role coming soon ("The <role> space is on its way") | Choosing, or being signed in as, a role whose portal is not built (Facilitator, Participant, Client SPOC) | Page | Implemented (the portals themselves are Not Implemented) |
+| Authentication | Role coming soon ("The <role> space is on its way") | Choosing, or being signed in as, a role whose portal is not built (Facilitator, Client SPOC) | Page | Implemented (the portals themselves are Not Implemented) |
 | Authentication | Switch role | User menu (logins with several roles) or the coming-soon screen → back to "Continue as" | Menu action | Implemented |
 | Authentication | Log out confirmation | Header user menu | Dialog | Implemented |
 | App Shell | Sidebar, header, breadcrumbs, user menu, theme toggle | Every Training Partner page | Layout | Implemented |
 | App Shell | Super Admin shell (single menu item Manage Clients; no bell, Settings, Support card or Dev only section) | Every Super Admin page | Layout | Implemented |
+| App Shell | Participant shell (Dashboard and My Learnings; no bell, Settings, Support card or Dev only section) | Every Participant page | Layout | Implemented |
+| App Shell | Role-prefixed addresses and address correction | Every signed-in page | Behaviour | Implemented |
 | App Shell | Global search (⌘K / Ctrl+K) | Header | Command palette | Implemented (finds pages and records: clients, projects, programs, facilitators, support tickets and Settings masters; for Super Admin, its pages and training partners) |
 | App Shell | Notifications menu | Header bell | Popover | Implemented |
 | App Shell | Help & Support drawer | Nothing opens it (OQ-SHELL-007) | Drawer | Not Implemented |
@@ -78,8 +83,11 @@ The status column gives a summary only. The **Module implementation status** in 
 | Projects | Program workspace: hero and section tabs | Click a program in the drawer (`/projects/<project>/programs/<program>`) | Page | Implemented |
 | Projects | Program workspace: Overview tab | Program workspace | Tab | Implemented |
 | Projects | Program workspace: Foundation tab (Program basics, Client contacts with Add / Edit contact, Agreement and approval) | Program workspace (`?tab=foundation`) | Tab, Modal | Implemented (Program basics saves on screen only) |
-| Projects | Program workspace: Learning journey tab (Sessions and schedule with Add / Edit step, Content and kits) | Program workspace (`?tab=journey`) | Tab, Modal | Partially Implemented (Assessments and check-ins is a placeholder) |
-| Projects | Program workspace: People, Logistics, Communication, Go live and After delivery tabs | Program workspace | Tab | Not Implemented (each step shows "<Step> is on its way") |
+| Projects | Program workspace: Learning journey tab (Sessions and schedule with Add / Edit step, Content and kits, Assessments and check-ins) | Program workspace (`?tab=journey`) | Tab, Modal | Implemented |
+| Projects | Program workspace: People tab (Facilitators — who delivers, requests, confirm, brief; Participants — Add participant, client list, CSV import with row checks and template) | Program workspace | Tab, Modal | Implemented (facilitator replies are recorded by hand; availability is sample data) |
+| Projects | Program workspace: Logistics tab (Venue and room, Trainer travel and stay, Workbooks; locked until the agreement is approved) | Program workspace | Tab, Modal | Implemented (Logistics' replies are recorded by hand; itinerary and tracking are sample data) |
+| Projects | Program workspace: Communication tab (Invites and reminders; Feedback and certificate with Classic / Modern / Minimal templates and a preview) | Program workspace | Tab, Modal | Implemented (nothing is actually sent) |
+| Projects | Program workspace: Go live tab (Readiness check, blockers, client sign-off, launch) and After delivery tab (Attendance and debrief, debrief answers, close program) | Program workspace | Tab, Modal | Implemented (attendance is sample data; launch and close send nothing) |
 | Manage Content | Program list (table / cards), program history | Sidebar → Manage Content (`/content`) | Page, Drawer | Implemented |
 | Manage Content | Add / Edit program | Manage Content | Modal | Implemented |
 | Manage Content | Program content: Upload content and Permissions tabs | `/content/:id` | Page | Implemented |
@@ -87,6 +95,7 @@ The status column gives a summary only. The **Module implementation status** in 
 | Facilitators | Verify KYC | Approval pending row (`/facilitators/:id/verify`) | Page | Implemented |
 | Facilitators | Payment setup (set up, view with revision history, revise; sent to the facilitator for approval) | Payment setup pending row | Modal | Implemented |
 | Facilitators | Facilitator details (Overview, Personal & address, Tax & bank, Qualifications, Experience, Partner firm) | Active row (`/facilitators/:id`) | Page | Implemented |
+| Facilitators | Facilitator KYC form (public, no sign-in): "Split welcome" page, then 9 steps (10 for a partner, which adds Firm) with a stepper, Review & send, and notice screens (invalid link, already sent, approved) | The KYC link sent to the facilitator (`/kyc/:id`, no prefix, outside the app shell) | Page | Implemented (the portal offers no way to open or copy the link, OQ-FAC-021) |
 | Facilitators | Portfolio (one-page website, Download PDF) | Facilitator details → View portfolio (`/facilitators/:id/portfolio`, new tab, no app shell) | Page | Implemented (feedback quotes are sample content) |
 | Support Desk | Ticket list, ticket chat, ticket details | Sidebar support card (`/support`) | Page, Drawer, Modal | Implemented |
 | Settings Hub | All masters (groups, filter, pins, recents) | Sidebar → Settings (`/settings`) | Page | Implemented |
@@ -117,8 +126,11 @@ The status column gives a summary only. The **Module implementation status** in 
 | Super Admin | Edit client (same 3 steps, any step can be opened) | Edit action or Client details → Edit (`/clients/:id/edit`) | Page | Implemented |
 | Super Admin | Client not found | An unknown details or edit address under `/clients` | Page card | Implemented |
 | Super Admin | My Profile | User menu → My Profile (`/profile`) | Page | Implemented (as PRD-PROF) |
+| Participant portal | Dashboard ("Nothing here yet" — "Dashboard is on its way.") | Choose Participant in "Continue as" (`/dashboard`); the Participant's home | Page | Not Implemented (placeholder) |
+| Participant portal | My Learnings ("Nothing here yet" — "My Learnings is on its way.") | Sidebar → My Learnings (`/my-learnings`) | Page | Not Implemented (placeholder) |
+| Participant portal | My Profile | User menu → My Profile (`/profile`) | Page | Implemented (as PRD-PROF) |
 
-The Super Admin portal uses the same addresses as the Training Partner's client pages (`/clients…`); which pages appear depends on the role chosen in "Continue as". For a Super Admin, any address outside `/clients…` and `/profile` opens Manage Clients (BR-SA-002).
+The Super Admin portal uses the same page paths as the Training Partner's client pages (`/clients…`) under its own prefix (`/super-admin/clients…`); which pages appear depends on the role chosen in "Continue as". For a Super Admin, any address outside `/clients…` and `/profile` opens Manage Clients (BR-SA-002). For a Participant, any address outside `/dashboard`, `/my-learnings` and `/profile` opens its Dashboard (BR-PTP-002).
 
 ---
 
@@ -170,13 +182,14 @@ The Settings page lists 19 masters in 7 groups, in this order.
 
 ## 5. User roles
 
-LearnNext Portal is one application with a portal per role (SH-002). One login (email and password) can hold several roles: after sign-in it chooses one on "Continue as", or uses the role remembered on the device, and can change it with **Switch role** in the user menu ([authentication-prd.md](modules/authentication-prd.md)). The demo login holds Training Partner, Super Admin, Facilitator and Participant.
+LearnNext Portal is one application with a portal per role (SH-002). One login (email and password) can hold several roles: after sign-in it chooses one on "Continue as", or uses the role remembered on the device, and can change it with **Switch role** in the user menu ([authentication-prd.md](modules/authentication-prd.md)). The demo login holds Training Partner, Super Admin, Facilitator and Participant. Each portal's pages live under the role's address prefix (SH-009).
 
 | Role | Description | Source |
 |---|---|---|
 | Training Partner | Runs clients, programs, facilitators, support and settings. Can open every Training Partner page and perform every action; the portal does not hide or block anything by staff role. Most module PRDs describe this portal. | Implemented (SH-002) |
 | Super Admin | Manages LearnNext's own customers, the training partners, in a reduced portal: Manage Clients (list, details, add, edit) and My Profile only. Any other address opens Manage Clients. | Partially Implemented ([PRD-SA](modules/super-admin-prd.md)) |
-| Facilitator, Participant, Client SPOC | Portal roles that are defined but not built. In the role picker they show "Coming soon"; a login in one of these roles sees only the "on its way" screen. | Not Implemented (OQ-AUTH-018) |
+| Participant | A placeholder portal: Dashboard and My Learnings (both empty "on its way" pages) and My Profile. Any other address opens its Dashboard. | Not Implemented — placeholder ([PRD-PTP](modules/participant-portal-prd.md)) |
+| Facilitator, Client SPOC | Portal roles that are defined but not built. In the role picker they show "Coming soon"; a login in one of these roles sees only the "on its way" screen. A facilitator can still fill in the public KYC form from their link without signing in ([PRD-FAC](modules/facilitators-prd.md)). | Not Implemented (OQ-AUTH-018) |
 | Permission roles defined in Roles & Access (demo: Super Admin, Training Partner, Finance Manager, Program Manager, Support Executive) | Each role has a page × action permission matrix. The matrix is stored but not yet enforced, and no user is linked to these roles. They are separate from the portal roles above: continuing as Super Admin does not use the "Super Admin" row of this master. | Partially Implemented (OQ-GEN-002) |
 | User accounts in Manage Users (demo: 18) | Logins kept in Settings → Users & Access → Manage Users, each with a Role from the Industry & job Role master, an Application, an optional Parent user and Admin rights. They are records only: sign-in does not use them, Admin rights and Inactive have no effect, and they are not linked to SPOCs, facilitators or participants. | Partially Implemented (OQ-ACC-018 to OQ-ACC-025) |
 | Facilitators, client SPOCs and participants as records | In the Training Partner portal they are records that the Training Partner manages. They cannot sign in to their own portals yet. | Implemented |

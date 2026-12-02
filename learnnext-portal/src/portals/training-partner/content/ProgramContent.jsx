@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, SearchX, ShieldCheck, UploadCloud } from 'lucide-react';
+import { ArrowLeft, GraduationCap, Presentation, SearchX, ShieldCheck } from 'lucide-react';
 import { programsApi } from '@/services/api';
 import { setLeaveGuard } from '@/utils/leaveGuard';
 import { Button, Card, ConfirmDialog, TabPanel } from '@/components/ui';
@@ -9,17 +9,21 @@ import { ProgramHero } from './components/ProgramHero';
 import { ProgramModal } from './components/ProgramModal';
 import { UploadContentTab } from './components/UploadContentTab';
 import { ContentPermissionsTab } from './components/ContentPermissionsTab';
+import { TrainerKitTab } from './trainer/TrainerKit';
 
 const TABS = [
-  { value: 'upload', label: 'Upload Content', icon: UploadCloud },
+  // What participants get (the Pre / During / Post buckets), the facilitator's kit, and who can do what with each
+  { value: 'upload', label: 'Participant content', icon: GraduationCap },
+  { value: 'trainer', label: 'Trainer content', icon: Presentation },
   { value: 'permissions', label: 'Content Permissions', icon: ShieldCheck },
 ];
 
 /**
  * A program's content page (/content/:id?tab=…) — opened by Add content on Manage Content. Laid out like client
  * details: a hero (logo, name, category · sub-entity · fee, All programs + Edit) with the section tabs on its bottom
- * edge, then the open section full width. Tabs: Upload Content (the Pre / During / Post buckets and their elements) and
- * Content Permissions (what trainers and participants can do with each element). The tab lives in the URL so reloads
+ * edge, then the open section full width. Tabs: Participant content (the Pre / During / Post buckets and their
+ * elements), Trainer content (the facilitator's kit: training material + other resources, in order) and Content
+ * Permissions (what trainers and participants can do with each element). The tab lives in the URL so reloads
  * and links keep it.
  *
  * Unsaved permission changes live here, not in the tab, so switching tabs keeps them (the tab shows a dot meanwhile).
@@ -84,6 +88,8 @@ export default function ProgramContent() {
         {tab === 'upload' ? (
           // A deleted element's unsaved permission change goes with it, so the counts and the leave prompt stay right
           <UploadContentTab program={program} onElementRemoved={(elId) => setDraft(({ [elId]: _gone, ...rest }) => rest)} />
+        ) : tab === 'trainer' ? (
+          <TrainerKitTab program={program} />
         ) : (
           <ContentPermissionsTab program={program} draft={draft} setDraft={setDraft} onOpenUpload={() => openTab('upload')} />
         )}

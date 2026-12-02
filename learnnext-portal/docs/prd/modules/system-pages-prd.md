@@ -7,10 +7,10 @@
 | PRD title | System Pages PRD |
 | Module name | System Pages (full-screen error and status pages, and the "System pages" preview gallery) |
 | Document ID | PRD-SYS |
-| Version | 1.2 |
+| Version | 1.3 |
 | Documentation status | Draft (derived from the current build) |
 | Module implementation status | Partially Implemented (Not found, Page crash and Offline appear automatically; Server error, Service unavailable and Session expired exist and can be opened by address, but nothing in the application sends the user to them; the gallery and preview mode work) |
-| Last updated | 2026-11-19 (v1.2: the Not found page's **Projects** link now opens the built Projects list ([projects-prd.md](projects-prd.md)) instead of the "Nothing here yet" placeholder) · 2026-11-05 (v1.1: every system page fits the screen and never scrolls — the illustration shrinks, or steps aside on very short screens; the main button is solid white on the dark background; the "Preview mode" pill and **Back to gallery** link were removed from previews; the account chip shows the avatar in a round chip; logo reads "LearnNext"; behaviour per role (Super Admin) added; "Admin" renamed "Training Partner") |
+| Last updated | 2026-11-30 (v1.3: portal pages now carry the role prefix in their address; see the page-address note under section 3). 2026-11-19 (v1.2: the Not found page's **Projects** link now opens the built Projects list ([projects-prd.md](projects-prd.md)) instead of the "Nothing here yet" placeholder) · 2026-11-05 (v1.1: every system page fits the screen and never scrolls — the illustration shrinks, or steps aside on very short screens; the main button is solid white on the dark background; the "Preview mode" pill and **Back to gallery** link were removed from previews; the account chip shows the avatar in a round chip; logo reads "LearnNext"; behaviour per role (Super Admin) added; "Admin" renamed "Training Partner") |
 | Related modules/pages | [Authentication](authentication-prd.md), [App shell and navigation](app-shell-navigation-prd.md), [Dashboard](dashboard-prd.md), [Profile](profile-prd.md), [All Clients](clients-prd.md), [Super Admin portal (PRD-SA)](super-admin-prd.md), [Shared requirements](../shared-requirements.md) |
 
 ## 2. Purpose and Objective
@@ -39,6 +39,8 @@ The module also includes a development aid, the **System pages** gallery in the 
 | Session expired | Ask the user to sign in again after the session ends | Signed-in user | **Sign in again** | [Authentication](authentication-prd.md) |
 | System pages gallery (Dev only) | Show all six system pages as live miniatures | Training Partner (developers, designers, QA) | Open a page preview in a new tab | [App shell and navigation](app-shell-navigation-prd.md) |
 | Preview mode | Show a real system page without its real consequences | Training Partner (developers, designers, QA) | Safe simulated actions; close the tab to return | System pages gallery |
+
+**Page addresses (2026-11-30):** the real system pages keep plain addresses (`/error`, `/maintenance`, `/session-expired`), as do the auth pages. The System pages gallery and its previews are portal pages and live under the role's prefix (`/training-partner/ui-preview`, `/training-partner/preview/<page>`); an unknown address under a portal prefix shows the full-screen Not found page. Paths in this PRD are written without the prefix (SH-009; [app-shell-navigation-prd.md](app-shell-navigation-prd.md) 5.18).
 
 ## 4. User Roles and Access
 

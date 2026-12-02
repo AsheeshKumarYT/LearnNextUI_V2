@@ -7,10 +7,10 @@
 | PRD title | All Clients PRD |
 | Module name | All Clients (client list, Add client, Edit client) |
 | Document ID | PRD-CLI |
-| Version | 1.3 |
+| Version | 1.4 |
 | Documentation status | Draft (derived from the current build) |
 | Module implementation status | Implemented (the CRM portal connection is simulated with demo data — SH-001) |
-| Last updated | 2026-11-05 (v1.3: naming: "Training Partner" replaces "Admin"; Super Admin access row; "Client added" / "Changes saved" toasts appear once All Clients has loaded) · 2026-11-03 (v1.1: phone layout; v1.2: phone card spacing matches the other lists) |
+| Last updated | 2026-11-30 (v1.4: portal pages now carry the role prefix in their address; see the page-address note under section 3). 2026-11-05 (v1.3: naming: "Training Partner" replaces "Admin"; Super Admin access row; "Client added" / "Changes saved" toasts appear once All Clients has loaded) · 2026-11-03 (v1.1: phone layout; v1.2: phone card spacing matches the other lists) |
 | Phone layout (v1.1–1.2) | All Clients on phones: one card per client in the table's default order, whole card opens the client; cards 12 px apart and aligned with the search box at the page edge, the same as every other card list; summary pills not shown (the filter drawer's Status covers them); icon-only Filters / Add beside the search. See SH-008, SH-013. |
 | Related modules/pages | [client-detail-prd.md](client-detail-prd.md) (Client details page), [app-shell-navigation-prd.md](app-shell-navigation-prd.md), [authentication-prd.md](authentication-prd.md), [settings-location-masters-prd.md](settings-location-masters-prd.md), [settings-industry-job-masters-prd.md](settings-industry-job-masters-prd.md), [settings-finance-masters-prd.md](settings-finance-masters-prd.md), [dashboard-prd.md](dashboard-prd.md), [support-desk-prd.md](support-desk-prd.md), [facilitators-prd.md](facilitators-prd.md), [../shared-requirements.md](../shared-requirements.md) |
 
@@ -40,6 +40,8 @@ Everything else about a single client (projects, participants, SPOCs, settings, 
 | CRM portal fetch (Add client, companies) | Fill every step from the CRM portal | Training Partner user | Pick a company from the Company name list | Add client |
 | File preview window | View an uploaded document or logo | Training Partner user | Open in new tab, Download | Add / Edit client |
 | Client not found (Edit client) | Explain a bad edit link | Training Partner user | Go back to All clients | All Clients list |
+
+**Page addresses (2026-11-30):** signed-in portal pages live under the role's prefix, so every path in this PRD is written without it and opens at `/training-partner/…` for a Training Partner (for example `/clients` is `/training-partner/clients`). Addresses without the prefix, or with another portal's prefix, are corrected on load (SH-009; [app-shell-navigation-prd.md](app-shell-navigation-prd.md) 5.18).
 
 ## 4. User Roles and Access
 

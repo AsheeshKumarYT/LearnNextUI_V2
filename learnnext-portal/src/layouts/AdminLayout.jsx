@@ -22,8 +22,8 @@ import { PendingToasts } from '@/context/ToastContext';
  * Pages render into <Outlet /> and should NOT add their own outer padding or max-width.
  *
  * Responsive behaviour:
- *   < md   : bottom tab bar (main pages + More → off-canvas drawer)
- *   md–lg  : icon rail sidebar (tooltips); its edge handle opens the full sidebar OVER the page (backdrop, closes on navigate)
+ *   < sm   : bottom tab bar (main pages + More → off-canvas drawer) — phones only
+ *   sm–lg  : icon rail sidebar (tooltips); its edge handle opens the full sidebar OVER the page (backdrop, closes on navigate)
  *   ≥ lg   : full sidebar, user-collapsible (persisted)
  */
 export function AdminLayout() {
@@ -53,10 +53,10 @@ export function AdminLayout() {
       </a>
       <Sidebar collapsed={collapsed} canCollapse onToggleCollapse={() => (isDesktop ? setCollapsedPref((c) => !c) : setRailOpen((o) => !o))} />
       {/* md–lg: the opened sidebar covers the page; tapping outside closes it */}
-      {!isDesktop && railOpen && <div className="fixed inset-0 z-[35] hidden bg-black/20 motion-safe:animate-fade-in md:block" onClick={() => setRailOpen(false)} aria-hidden="true" />}
+      {!isDesktop && railOpen && <div className="fixed inset-0 z-[35] hidden bg-black/20 motion-safe:animate-fade-in sm:block" onClick={() => setRailOpen(false)} aria-hidden="true" />}
       <MobileNavigation open={mobileOpen} onClose={() => setMobileOpen(false)} />
 
-      <div className={cn('flex min-h-dvh min-w-0 flex-col transition-[padding] duration-200 ease-out max-md:pb-[calc(4.375rem+env(safe-area-inset-bottom))]', collapsed || !isDesktop ? 'md:pl-[72px]' : 'md:pl-[228px]')}>
+      <div className={cn('flex min-h-dvh min-w-0 flex-col transition-[padding] duration-200 ease-out max-sm:pb-[calc(4.375rem+env(safe-area-inset-bottom))]', collapsed || !isDesktop ? 'sm:pl-[72px]' : 'sm:pl-[228px]')}>
         <Header onOpenSearch={() => setSearchOpen(true)} />
         <main id="main" className="min-w-0 flex-1 py-3.5 sm:py-6" tabIndex={-1}>
           <ContentContainer>

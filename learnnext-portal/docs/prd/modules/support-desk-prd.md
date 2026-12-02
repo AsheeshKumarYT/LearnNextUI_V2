@@ -7,10 +7,10 @@
 | PRD title | Support desk PRD |
 | Module name | Support desk |
 | Document ID | PRD-SUP |
-| Version | 1.2 |
+| Version | 1.3 |
 | Documentation status | Draft (derived from the current build) |
 | Module implementation status | Partially Implemented (the Training Partner side — viewing, searching, filtering, replying with attachments, closing and reopening tickets — is implemented; raising tickets, the requester's own replies and any notification to the requester happen outside this application or are not defined; there are no priorities, assignment or service-level targets) |
-| Last updated | 2026-11-05 (v1.2: naming: LearnNext Portal; "Training Partner" replaces "Admin", including reply author and filter wording) · 2026-11-03 (v1.1: phone ticket cards match the other list cards; chat drawer full width on phones) |
+| Last updated | 2026-11-30 (v1.3: portal pages now carry the role prefix in their address; see the page-address note under section 3). 2026-11-05 (v1.2: naming: LearnNext Portal; "Training Partner" replaces "Admin", including reply author and filter wording) · 2026-11-03 (v1.1: phone ticket cards match the other list cards; chat drawer full width on phones) |
 | Related modules/pages | [App shell & navigation](app-shell-navigation-prd.md), [Facilitators](facilitators-prd.md), [All Clients](clients-prd.md), [Client detail](client-detail-prd.md), [Manage Content](manage-content-prd.md), [Settings – Access masters (Roles & Access, Menu Mapping)](settings-access-masters-prd.md), [Profile](profile-prd.md), [Shared requirements](../shared-requirements.md) |
 
 ## 2. Purpose and Objective
@@ -40,6 +40,8 @@ The objective is that no requester waits unnoticed: tickets where the requester 
 | Ticket chat (drawer) | The full conversation, and the place to reply | Training Partner user | Read, reply with text and files, view files, Close ticket, Reopen ticket | File preview |
 | File preview (modal) | View an attached file full size | Training Partner user | Open in new tab, Download | Ticket details, Ticket chat |
 | Sidebar Support desk card | Shows how many tickets wait for an answer and opens this page | Training Partner user | Click the card | Documented in [app-shell-navigation-prd.md](app-shell-navigation-prd.md) |
+
+**Page addresses (2026-11-30):** signed-in portal pages live under the role's prefix, so every path in this PRD is written without it and opens at `/training-partner/…` for a Training Partner (for example `/clients` is `/training-partner/clients`). Addresses without the prefix, or with another portal's prefix, are corrected on load (SH-009; [app-shell-navigation-prd.md](app-shell-navigation-prd.md) 5.18).
 
 ## 4. User Roles and Access
 

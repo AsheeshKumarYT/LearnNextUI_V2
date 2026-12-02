@@ -7,10 +7,10 @@
 | PRD title | Client Details PRD |
 | Module name | Client Details |
 | Document ID | PRD-CLD |
-| Version | 1.3 |
+| Version | 1.4 |
 | Documentation status | Draft (derived from the current build) |
 | Module implementation status | Partially Implemented (the Invoices section and the invoice figures on Overview are placeholders) |
-| Last updated | 2026-11-19 (v1.3: projects are now managed in the built Projects module ([projects-prd.md](projects-prd.md)); this page's Projects section stays view only and does not show projects created or archived there (OQ-PRJ-002)) · 2026-11-05 (v1.2: naming: "Training Partner" replaces "Admin"; Super Admin access row; SPOC card edit pencil top-right on phones) · 2026-11-03 (v1.1: phone layout) |
+| Last updated | 2026-11-30 (v1.4: portal pages now carry the role prefix in their address; see the page-address note under section 3). 2026-11-19 (v1.3: projects are now managed in the built Projects module ([projects-prd.md](projects-prd.md)); this page's Projects section stays view only and does not show projects created or archived there (OQ-PRJ-002)) · 2026-11-05 (v1.2: naming: "Training Partner" replaces "Admin"; Super Admin access row; SPOC card edit pencil top-right on phones) · 2026-11-03 (v1.1: phone layout) |
 | Phone layout (v1.1) | Hero actions (All clients, Edit client) in a vertical ⋮ menu top-right; Overview stats as a 2×2 grid without icon tiles, labels in full; Projects / Participants / SPOCs tabs are list-like (outer frame removed, one card per item, search on Projects and SPOCs, views fixed to list/cards); repeated tab headings hidden; Tax & Billing: Billing addresses card flattened with its heading hidden, Lower TDS card kept; Activity summary unboxed, showing only the period, count and comparison (no "By type" list on phones). See SH-013. |
 | Related modules/pages | [clients-prd.md](clients-prd.md) (All Clients list, Add/Edit client form), [projects-prd.md](projects-prd.md) (project management), [app-shell-navigation-prd.md](app-shell-navigation-prd.md), [profile-prd.md](profile-prd.md) (shares the activity timeline), [settings-location-masters-prd.md](settings-location-masters-prd.md), [settings-industry-job-masters-prd.md](settings-industry-job-masters-prd.md), [settings-finance-masters-prd.md](settings-finance-masters-prd.md), [../shared-requirements.md](../shared-requirements.md) |
 
@@ -42,6 +42,8 @@ Most of the page is view only. The only places that change data are the **SPOCs 
 | Settings & Configuration section | Client status, product access, portal and communication settings | Training Partner user | Toggle settings, Reset, Save changes | All Clients (status), Activity History |
 | Activity History section | Timeline of everything that happened with the client | Training Partner user | Filter by type and date range, show more | [profile-prd.md](profile-prd.md) (same timeline) |
 | Client not found state | Explains that the client cannot be found | Training Partner user | Go back to All clients | [clients-prd.md](clients-prd.md) |
+
+**Page addresses (2026-11-30):** signed-in portal pages live under the role's prefix, so every path in this PRD is written without it and opens at `/training-partner/…` for a Training Partner (for example `/clients` is `/training-partner/clients`). Addresses without the prefix, or with another portal's prefix, are corrected on load (SH-009; [app-shell-navigation-prd.md](app-shell-navigation-prd.md) 5.18).
 
 ## 4. User Roles and Access
 

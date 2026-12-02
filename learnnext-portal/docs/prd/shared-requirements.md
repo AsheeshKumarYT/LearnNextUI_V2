@@ -4,7 +4,7 @@ These are the behaviours that apply across the whole LearnNext Portal applicatio
 
 Statuses use the labels defined in the [PRD template](prd-template.md).
 
-**Last updated:** 2026-11-05 — SH-002 and SH-003 describe roles (one login, several roles; role picker; Training Partner and Super Admin portals; page limits per role); SH-005 describes the current toast design, position and "after the next page loads" timing; SH-001 lists the remembered role choice; the portal role formerly called "Admin" is now "Training Partner".
+**Last updated:** 2026-11-30 — SH-009 adds role-prefixed addresses (`/training-partner/…`, `/super-admin/…`, `/participant/…`); SH-002 and SH-003 add the Participant portal; SH-010 adds the corner (radius) rule. 2026-11-05 — SH-002 and SH-003 describe roles (one login, several roles; role picker; Training Partner and Super Admin portals; page limits per role); SH-005 describes the current toast design, position and "after the next page loads" timing; SH-001 lists the remembered role choice; the portal role formerly called "Admin" is now "Training Partner".
 
 ---
 
@@ -25,9 +25,9 @@ LearnNext Portal is one application for every role on the LearnNext learning pla
 
 | Item | Requirement | Status |
 |---|---|---|
-| Roles | **Training Partner** — runs clients, programs, facilitators, support and settings (most module PRDs describe this portal; its users are called *Training Partners*). **Super Admin** — manages the platform's clients (training partners) in its own reduced portal ([PRD-SA](modules/super-admin-prd.md)). **Facilitator**, **Participant** and **Client SPOC** — defined, but their portals are not built ("coming soon"). | Partially Implemented |
+| Roles | **Training Partner** — runs clients, programs, facilitators, support and settings (most module PRDs describe this portal; its users are called *Training Partners*). **Super Admin** — manages the platform's clients (training partners) in its own reduced portal ([PRD-SA](modules/super-admin-prd.md)). **Participant** — a placeholder portal (Dashboard and My Learnings, both empty "on its way" pages, plus My Profile; see [participant-portal-prd.md](modules/participant-portal-prd.md)). **Facilitator** and **Client SPOC** — defined, but their portals are not built ("coming soon"); a facilitator can, however, fill in the public KYC form from their link without signing in ([facilitators-prd.md](modules/facilitators-prd.md)). | Partially Implemented |
 | Several roles per login | One email and password can hold several roles (the demo account: Training Partner, Super Admin, Facilitator, Participant). After sign-in such a login chooses a role on "Continue as" (or uses the choice remembered on the device) and can change it later with **Switch role** in the user menu ([authentication-prd.md](modules/authentication-prd.md)). | Implemented |
-| Pages per role | Training Partner: every Training Partner page. Super Admin: Manage Clients pages and My Profile only; any other address opens Manage Clients. Coming-soon roles: only the "on its way" screen. | Implemented |
+| Pages per role | Training Partner: every Training Partner page. Super Admin: Manage Clients pages and My Profile only; any other address opens Manage Clients. Participant: Dashboard, My Learnings and My Profile only; any other address opens its Dashboard. Coming-soon roles: only the "on its way" screen. | Implemented |
 | Within the Training Partner portal | Every Training Partner page and action is available to every Training Partner; the portal does **not** hide or block pages or actions by internal staff role. | Implemented |
 | Roles & Access master | The **Roles & Access** master ([settings-access-masters-prd.md](modules/settings-access-masters-prd.md)) lets a Training Partner define what each staff role may see and do. Those permissions are stored but **not yet enforced** anywhere in the application. They are separate from the portal roles above. | Partially Implemented |
 | Records | In the Training Partner portal, facilitators, client SPOCs and participants appear as *records*; they cannot sign in to their own portals yet. | Implemented |
@@ -39,7 +39,7 @@ LearnNext Portal is one application for every role on the LearnNext learning pla
 | Protected pages | Every portal page requires a signed-in session. Opening one while signed out redirects to **Sign in** (`/login`); the page is remembered and opened after sign-in when the chosen role may open it. | Implemented |
 | Role required | A login with several roles must choose one ("Continue as") before any portal page opens; until then portal pages redirect to the role picker. A login with one role, or with a role remembered on the device, skips the picker. | Implemented |
 | Role limits | A page the chosen role may not open redirects to that role's home (Super Admin → Manage Clients). A role whose portal is not built sees the "on its way" screen. | Implemented |
-| Landing | Training Partner: the requested page, otherwise the Dashboard. Super Admin: Manage Clients (for a remembered Super Admin choice see OQ-AUTH-016). After **Switch role**: always the chosen role's home. | Implemented |
+| Landing | Training Partner: the requested page, otherwise the Dashboard. Super Admin: Manage Clients (for a remembered Super Admin choice see OQ-AUTH-016). Participant: its Dashboard. Every landing address carries the role's prefix (SH-009). After **Switch role**: always the chosen role's home. | Implemented |
 | Signed-in user on auth pages | A signed-in user who opens Sign in, Forgot password, Reset password or Reset success is sent into the application instead (the role picker if no role is chosen yet). | Implemented |
 | Session expiry | A dedicated "Session expired" page exists. Automatic expiry and the timeout length are not defined. | Requires Confirmation |
 
@@ -131,6 +131,7 @@ All list pages follow the **All Clients** pattern.
 - The header breadcrumb shows the page name. Portal pages have no separate title block. Page names follow the chosen role's portal (for example the Super Admin's "Manage Clients").
 - Each page sets the browser tab title.
 - Menu items for pages that are not built yet open a "Nothing here yet" placeholder (see [app-shell-navigation-prd.md](modules/app-shell-navigation-prd.md)).
+- **Addresses (added 2026-11-30):** every signed-in portal page's address starts with its portal: `/training-partner/…` (for example `/training-partner/clients`), `/super-admin/…` (`/super-admin/clients`) and `/participant/…` (`/participant/my-learnings`). `/facilitator/…` and `/client-spoc/…` are reserved for those portals. Public and system pages keep plain addresses: `/login`, `/forgot-password`, `/reset-password`, `/reset-success`, `/choose-role`, `/coming-soon`, `/kyc/:id`, `/error`, `/maintenance`, `/session-expired`. An address that arrives with no prefix, a wrong or stale prefix, or another portal's prefix (typed, bookmarked, an old link) is corrected in place on load to the signed-in role's prefix. Switching role moves to the new role's prefix; signing out drops it. Copied links (for example **Copy link** on a project) include the prefix. In the module PRDs, page paths are written without the prefix (`/clients` means `/training-partner/clients` for a Training Partner).
 
 ## SH-010: Theme and responsive layout
 
@@ -140,6 +141,7 @@ All list pages follow the **All Clients** pattern.
 | Supported widths | 320 px phones up to wide desktops. The page never scrolls sideways. | Implemented |
 | Sidebar | Below 768 px: a bottom tab bar (Home, Clients, Facilitators, Content, More) with the full menu in a slide-out drawer opened by **More**. Medium screens show an icon rail whose edge handle opens the full sidebar over the page; large screens show the full sidebar (see [app-shell-navigation-prd.md](modules/app-shell-navigation-prd.md) 5.14). | Implemented |
 | Installable app | The application can be installed to a phone's home screen (and on desktop Chrome / Edge), opens full screen, starts instantly and loads offline; new versions apply when the user taps **Reload** (see [app-shell-navigation-prd.md](modules/app-shell-navigation-prd.md) 5.15). | Implemented |
+| Corners | One app-wide corner scale (2026-11-30, slightly squarer than before): buttons and form controls 6 px; cards, popovers and menus 10 px; pills and avatars stay fully round. | Implemented |
 | Keyboard | Every control is reachable by keyboard and shows a visible focus ring, which is never cut off by the edge of its panel (including search and filter fields on phones). Icon-only buttons have a tooltip and an accessible label. | Implemented |
 
 ## SH-011: Names and duplicates in masters

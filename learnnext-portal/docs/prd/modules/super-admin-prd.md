@@ -7,10 +7,10 @@
 | PRD title | Super Admin Portal PRD |
 | Module name | Super Admin portal (Manage Clients list, Client details with Overview · Sub clients · Tax & Billing · Settings & Configuration · Activity History, Add client, Edit client) |
 | Document ID | PRD-SA |
-| Version | 1.0 |
+| Version | 1.1 |
 | Documentation status | Draft (derived from the current build) |
 | Module implementation status | Partially Implemented (screens and data entry work on demo data — SH-001. The CRM fetching, portal access, email update and inactive-status settings are only stored; they have no effect yet) |
-| Last updated | 2026-11-05 |
+| Last updated | 2026-11-30 (v1.1: Super Admin pages now live under the `/super-admin/…` prefix — for example `/super-admin/clients`, `/super-admin/clients/:id` — and addresses with no prefix or another portal's prefix are corrected on load; BR-SA-002, BR-SA-003 and AC-SA-002 updated; Participant is no longer "Coming soon" in the role picker). 2026-11-05 |
 | Related modules/pages | [authentication-prd.md](authentication-prd.md) (PRD-AUTH: sign-in and the "Continue as" role picker), [app-shell-navigation-prd.md](app-shell-navigation-prd.md) (PRD-SHELL), [clients-prd.md](clients-prd.md) (PRD-CLI: the Training Partner's All Clients and Add client, whose address and billing steps are reused here), [client-detail-prd.md](client-detail-prd.md) (PRD-CLD: the Training Partner's Client details, whose hero, tabs, Tax & Billing and Activity timeline are reused here), [profile-prd.md](profile-prd.md) (PRD-PROF), [../shared-requirements.md](../shared-requirements.md) |
 
 ## 2. Purpose and Objective
@@ -30,6 +30,7 @@ Objectives:
 | Page/Feature Name | Purpose | Primary User | Key Actions | Related Pages |
 |---|---|---|---|---|
 | Entering the Super Admin portal | Start a Super Admin visit | Super Admin user | Choose **Super Admin** in "Continue as" after sign-in (PRD-AUTH) | Manage Clients |
+| Page addresses (added v1.1) | Every Super Admin page lives under `/super-admin/…`. The paths in this PRD are written without the prefix: `/clients` is `/super-admin/clients`, `/profile` is `/super-admin/profile`. Rules: [app-shell-navigation-prd.md](app-shell-navigation-prd.md) 5.18 | Super Admin user | Open, bookmark or share a page | All Super Admin pages |
 | Super Admin app shell | The portal's menu, header, phone tab bar and search | Super Admin user | Open Manage Clients or My Profile, search (⌘K), switch role, log out | All Super Admin pages |
 | Manage Clients list (`/clients`) | See and find every training partner | Super Admin user | Filter by status pill, search, sort, page, open a client, edit a client, add a client | Client details, Add client, Edit client |
 | Client details (`/clients/:id`) | Everything about one training partner | Super Admin user | Switch tabs, Edit, go back to Manage clients | Manage Clients, Edit client |
@@ -48,11 +49,11 @@ Objectives:
 | User Role | Page Access | Allowed Actions | Restrictions |
 |---|---|---|---|
 | Super Admin (a signed-in user whose login carries the Super Admin role and who chose it in "Continue as") | Manage Clients (list, details, add, edit) and My Profile only | View, search, add and edit training partners; change their status and configuration; view their sub clients, tax and billing details and activity | Any other address (for example Dashboard, Settings, Support, Facilitators, Manage Content) sends the user to Manage Clients (BR-SA-002). No Settings, notifications, Support card or Dev-only pages. Sub clients are view only. Training partners cannot be deleted |
-| Training Partner (the same login in the other portal) | The Training Partner portal (PRD-CLI and others) | Not covered here | Cannot open Super Admin pages while signed in as Training Partner. The same addresses (for example `/clients`) show the Training Partner's own pages instead (BR-SA-003) |
+| Training Partner (the same login in the other portal) | The Training Partner portal (PRD-CLI and others) | Not covered here | Cannot open Super Admin pages while signed in as Training Partner. The same page paths (for example `/clients`) live under `/training-partner/…` and show the Training Partner's own pages; a `/super-admin/…` address opened as Training Partner is corrected to the Training Partner prefix (BR-SA-003) |
 | Multi-role user | Either portal, one at a time | **Switch role** in the user menu returns to "Continue as" (PRD-AUTH) | One role per visit |
 | Signed-out visitor | Redirected to Sign in (SH-003) | None | — |
 
-In the demo build, the demo login carries the Training Partner, Super Admin, Facilitator and Participant roles. Only the first two have a portal, so the others show "Coming soon" in the role picker (PRD-AUTH).
+In the demo build, the demo login carries the Training Partner, Super Admin, Facilitator and Participant roles. Training Partner, Super Admin and Participant have a portal (the Participant's pages are still empty); Facilitator shows "Coming soon" in the role picker (PRD-AUTH).
 
 ## 5. Page Functionality and Behavior
 
@@ -60,13 +61,13 @@ In the demo build, the demo login carries the Training Partner, Super Admin, Fac
 
 | Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
 |---|---|---|---|---|---|
-| Role tile **Super Admin** | Choose the portal | Pick the tile "Super Admin" / "Manage clients" in "Continue as", then **Continue as Super Admin** | Toast "Welcome back, <first name>" appears once the page has loaded; the user lands on **Manage Clients** | The Super Admin portal always starts on Manage Clients, even if the user originally asked for another page (BR-SA-004). See PRD-AUTH for the picker and "Remember my choice on this device" | Manage Clients |
+| Role tile **Super Admin** | Choose the portal | Pick the tile "Super Admin" / "Manage clients" in "Continue as", then **Continue as Super Admin** | Toast "Welcome back, <first name>" appears once the page has loaded; the user lands on **Manage Clients** (`/super-admin/clients`) | The Super Admin portal always starts on Manage Clients, even if the user originally asked for another page (BR-SA-004). See PRD-AUTH for the picker and "Remember my choice on this device" | Manage Clients |
 | Sidebar menu | Navigate | Click | A single item: **Manage Clients** | No sidebar footer card (no Support desk card), no "Dev only" section | Manage Clients |
 | Header | Page name, search, user | View | Breadcrumb names (SH-009): "Manage Clients"; "Manage Clients › Add client"; "Manage Clients › Edit client"; "Manage Clients › Client details"; "My Profile". No notification bell | — | — |
 | User menu | Account actions | Open | **My Profile**, **Switch role** (only when the login has more than one role), the Theme choices, **Log out** | **Settings** is not offered (BR-SA-005) | — |
 | Phone tab bar (below 768 px) | Navigate on phones | Tap | Two tabs: **Clients** and **More**. **More** opens the sheet with just the user's name, the role name and **View profile**: there are no module tiles | SH-010, SH-013 | — |
 | Global search (⌘K) | Jump to pages and training partners | Type | Two groups. **Pages**: Manage Clients, Add client (section "Manage Clients"), My Profile (section "Account"). **Clients**: training partners matched on name, code, mobile, city or contact person, shown as name with "code · city · contact person"; choosing one opens its Client details | Only Super Admin's own pages and training partners are searched | Page opens |
-| Blocked addresses | Keep the portal limited | Open any address outside `/clients…` and `/profile` (typed, bookmarked or from history) | The user is sent to Manage Clients, and the blocked address is replaced in browser history | BR-SA-002 | Manage Clients |
+| Blocked addresses | Keep the portal limited | Open any address outside `/clients…` and `/profile` (typed, bookmarked or from history), including a `/training-partner/…` address | The address is first corrected to the `/super-admin/…` prefix; the user is then sent to Manage Clients, and the blocked address is replaced in browser history | BR-SA-002 | Manage Clients |
 | Unknown address under `/clients` | — | For example `/clients/cl-1` (a Training Partner client) | Shows "Client not found" (5.10) | Training Partner client addresses are not Super Admin clients | Not-found card |
 
 ### 5.2 Manage Clients list: page and toolbar
@@ -303,8 +304,8 @@ Identical to PRD-CLI 7.8 and 7.10. The form always behaves as a **company** (the
 | Rule ID | Rule Name | Business Rule | When It Applies | Expected Behavior | Invalid Scenario | User Feedback |
 |---|---|---|---|---|---|---|
 | BR-SA-001 | Super Admin clients are training partners | In the Super Admin portal, a "client" is a training-partner company; its own clients are its sub clients | Everywhere in the portal | Lists, details and forms deal with training partners only | — | — |
-| BR-SA-002 | Limited portal | Super Admin may open only `/clients…` and `/profile`; any other address goes to Manage Clients | Every navigation | Redirect, history entry replaced | `/settings`, `/dashboard` | None (silent redirect) |
-| BR-SA-003 | Same address, different page | `/clients`, `/clients/new`, `/clients/:id` and `/clients/:id/edit` show Super Admin pages for Super Admin and Training Partner pages for Training Partner | Per chosen role | — | A Training Partner client address opened as Super Admin | "Client not found" |
+| BR-SA-002 | Limited portal | Super Admin may open only `/super-admin/clients…` and `/super-admin/profile`; any other address (including a missing or other portal's prefix, which is corrected first) goes to Manage Clients | Every navigation | Redirect, history entry replaced | `/settings`, `/dashboard` | None (silent redirect) |
+| BR-SA-003 | Same path, different page | The paths `/clients`, `/clients/new`, `/clients/:id` and `/clients/:id/edit` show Super Admin pages under `/super-admin/…` and Training Partner pages under `/training-partner/…`; an address with the other role's prefix is corrected to the signed-in role's prefix | Per chosen role | — | A Training Partner client address opened as Super Admin | "Client not found" |
 | BR-SA-004 | Start page | Choosing Super Admin always starts on Manage Clients, never on a previously requested page | Continue as | — | — | Toast "Welcome back, <first name>" |
 | BR-SA-005 | Reduced shell | No Settings in the user menu, no notifications, no sidebar footer card, no Dev-only pages; phone tab bar = Clients + More | Super Admin shell | — | — | — |
 | BR-SA-006 | Default list order | Training partners are listed by date added, newest first | Manage Clients | — | — | — |
@@ -427,8 +428,8 @@ Identical to PRD-CLI 7.8 and 7.10. The form always behaves as a **company** (the
 
 **AC-SA-002: Limited addresses**
 - Given the Super Admin portal
-- When the user opens `/dashboard`, `/settings` or `/support`
-- Then they are sent to Manage Clients
+- When the user opens `/super-admin/dashboard`, `/super-admin/settings`, `/support` or `/training-partner/dashboard`
+- Then they are sent to Manage Clients at `/super-admin/clients`
 - And Back does not return to the blocked address
 
 **AC-SA-003: Reduced shell**

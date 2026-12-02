@@ -2,7 +2,7 @@
 
 This report is the final audit of the LearnNext Portal PRD set (Phase 4 and Phase 5).
 
-- **Date:** 2026-10-29 (Facilitators counts refreshed 2026-11-03; App Shell counts refreshed 2026-11-03 for the bottom tab bar, tablet sidebar, phone layout and the installable app; My Profile for the new cover picker; Authentication and App Shell refreshed 2026-11-04 for the phone sign-in, sheet taps and the on-screen keyboard; all counts recounted from the PRDs on 2026-11-05 for the multi-role sign-in, the "Training Partner" naming, the System Pages update and the new Super Admin PRD; Settings Hub and Settings: Users & Access recounted 2026-11-06 for the "Users & Access" group that replaced "Others" and the new Manage Users master; all counts recounted from the PRDs on 2026-11-19 for the new Settings: Bank masters (PRD-BNK) and Projects (PRD-PRJ) PRDs, with Projects, Bank master and House bank master no longer placeholders).
+- **Date:** 2026-10-29 (Facilitators counts refreshed 2026-11-03; App Shell counts refreshed 2026-11-03 for the bottom tab bar, tablet sidebar, phone layout and the installable app; My Profile for the new cover picker; Authentication and App Shell refreshed 2026-11-04 for the phone sign-in, sheet taps and the on-screen keyboard; all counts recounted from the PRDs on 2026-11-05 for the multi-role sign-in, the "Training Partner" naming, the System Pages update and the new Super Admin PRD; Settings Hub and Settings: Users & Access recounted 2026-11-06 for the "Users & Access" group that replaced "Others" and the new Manage Users master; all counts recounted from the PRDs on 2026-11-19 for the new Settings: Bank masters (PRD-BNK) and Projects (PRD-PRJ) PRDs, with Projects, Bank master and House bank master no longer placeholders; Authentication, App Shell, Facilitators and Projects recounted and the new Participant portal PRD (PRD-PTP) added on 2026-11-30 for role-prefixed addresses, the Participant portal, the public Facilitator KYC form and the ten newly built Program workspace steps).
 - **Source of evidence:** the current build of the application. Every PRD was traced from the application's pages, forms, rules and messages. No application code was changed.
 
 ---
@@ -11,13 +11,13 @@ This report is the final audit of the LearnNext Portal PRD set (Phase 4 and Phas
 
 | Measure | Count |
 |---|---|
-| Modules discovered with functional behaviour | 19 |
-| Module PRDs generated | 19 |
-| Menu items and masters discovered with no behaviour yet (placeholders) | 10 (9 menu items + 1 Settings master), listed in the [module inventory](module-inventory.md), plus the three coming-soon portals (Facilitator, Participant, Client SPOC) and the placeholder steps inside the Projects workspace (OQ-PRJ-005) |
-| Business rules documented | 444 |
-| Acceptance criteria written | 337 |
-| QA test scenarios written | 769 |
-| Module open questions | 267 (263 open, 4 resolved) |
+| Modules discovered with functional behaviour | 20 (including the placeholder Participant portal) |
+| Module PRDs generated | 20 |
+| Menu items and masters discovered with no behaviour yet (placeholders) | 10 (9 menu items + 1 Settings master), listed in the [module inventory](module-inventory.md), plus the two coming-soon portals (Facilitator, Client SPOC) and the Participant portal's two placeholder pages (OQ-PTP-001) |
+| Business rules documented | 481 |
+| Acceptance criteria written | 368 |
+| QA test scenarios written | 853 |
+| Module open questions | 283 (278 open, 5 resolved) |
 | Cross-cutting open questions | 14 |
 | PRDs with every checklist item complete | 0 (each PRD has 1–5 items that are incomplete because of open questions, not missing documentation) |
 
@@ -29,14 +29,14 @@ This report is the final audit of the LearnNext Portal PRD set (Phase 4 and Phas
 
 | Module PRD | Implementation status | Business rules | Acceptance criteria | Test cases | Open questions | Checklist items incomplete |
 |---|---|---|---|---|---|---|
-| [Authentication](modules/authentication-prd.md) | Partially Implemented (one demo account holding four roles; password reset is simulated; Facilitator and Participant portals are "coming soon") | 23 | 20 | 37 | 18 | 2 |
-| [App Shell and Navigation](modules/app-shell-navigation-prd.md) | Partially Implemented (notifications are demo items, Help drawer unreachable, 9 placeholder menu items) | 31 | 18 | 52 | 16 | 4 |
+| [Authentication](modules/authentication-prd.md) | Partially Implemented (one demo account holding four roles; password reset is simulated; Participant portal is a placeholder; Facilitator portal "coming soon") | 25 | 22 | 41 | 18 | 2 |
+| [App Shell and Navigation](modules/app-shell-navigation-prd.md) | Partially Implemented (notifications are demo items, Help drawer unreachable, 9 placeholder menu items) | 34 | 20 | 60 | 16 | 4 |
 | [Dashboard](modules/dashboard-prd.md) | Implemented (all figures are demo data) | 16 | 12 | 22 | 13 | 2 |
 | [My Profile](modules/profile-prd.md) | Partially Implemented (password change is simulated) | 29 | 15 | 35 | 16 | 3 |
 | [All Clients](modules/clients-prd.md) | Implemented (CRM portal simulated) | 35 | 27 | 68 | 19 | 3 |
 | [Client Details](modules/client-detail-prd.md) | Partially Implemented (Invoices placeholder) | 31 | 25 | 55 | 14 | 3 |
 | [Manage Content](modules/manage-content-prd.md) | Partially Implemented (no program retirement; permissions unused) | 25 | 17 | 40 | 18 | 4 |
-| [Facilitators](modules/facilitators-prd.md) | Partially Implemented (the facilitator's payment setup approval and later steps are outside the app) | 34 | 27 | 54 | 20 | 3 |
+| [Facilitators](modules/facilitators-prd.md) | Partially Implemented (the facilitator's payment setup approval and later steps are outside the app; the public KYC form is built but its link cannot be opened from the portal) | 47 | 36 | 74 | 26 | 5 |
 | [Support Desk](modules/support-desk-prd.md) | Partially Implemented (ticket intake and requester side are outside the app) | 20 | 17 | 37 | 17 | 3 |
 | [Settings Hub](modules/settings-hub-prd.md) | Partially Implemented (18 of 19 masters built) | 9 | 11 | 23 | 5 | 1 |
 | [Finance masters](modules/settings-finance-masters-prd.md) | Implemented (links to other modules partial) | 25 | 16 | 36 | 15 | 5 |
@@ -47,15 +47,17 @@ This report is the final audit of the LearnNext Portal PRD set (Phase 4 and Phas
 | [System Pages](modules/system-pages-prd.md) | Partially Implemented (500, 503 and session-expired pages are never triggered) | 20 | 13 | 29 | 12 | 3 |
 | [Super Admin](modules/super-admin-prd.md) | Partially Implemented (demo data; CRM fetching, portal access, email update and inactive-status settings are stored only) | 34 | 30 | 69 | 16 | 4 |
 | [Settings: Bank masters](modules/settings-bank-masters-prd.md) | Implemented (not yet used by any other page) | 15 | 12 | 30 | 7 | 3 |
-| [Projects](modules/projects-prd.md) | Partially Implemented ("Add a program" coming soon; 10 of 15 workspace steps are placeholders; several workspace values are demo assumptions) | 28 | 23 | 64 | 15 | 4 |
-| **Total** | | **444** | **337** | **769** | **267** | **62** |
+| [Projects](modules/projects-prd.md) | Partially Implemented ("Add a program" coming soon; replies from other people are recorded by hand; several workspace values are demo assumptions or sample data) | 43 | 38 | 108 | 21 | 5 |
+| [Participant portal](modules/participant-portal-prd.md) | Not Implemented (placeholder: Dashboard and My Learnings are empty; My Profile works) | 4 | 3 | 8 | 4 | 1 |
+| **Total** | | **481** | **368** | **853** | **283** | **66** |
 
-Counts are the requirement rows in each PRD (My Profile includes the sub-numbered rows BR-PROF-014 ×2 and TC-PROF-019a / 019b). The open-question count includes four resolved questions (OQ-AUTH-013, OQ-CLI-018, OQ-SET-004, OQ-SA-015).
+Counts are the requirement rows in each PRD (My Profile includes the sub-numbered rows BR-PROF-014 ×2 and TC-PROF-019a / 019b). The open-question count includes five resolved questions (OQ-AUTH-013, OQ-CLI-018, OQ-SET-004, OQ-SA-015, OQ-PRJ-005).
 
 ### Fully implemented vs. partially implemented
 
 - **Fully implemented functionality (within the demo-data build):** Dashboard, All Clients, Finance masters and Bank masters.
 - **Partially implemented:** the other 15 modules. The reason for each is given in the table above and in section 1 of each PRD.
+- **Not implemented (placeholder):** the Participant portal (added 2026-11-30); its shell, page limits and address prefix work, but its two pages are empty.
 
 ---
 
@@ -130,7 +132,7 @@ The review compared the shared workflows, fields, messages and rules across all 
 These are the 14 cross-cutting questions OQ-GEN-001 to OQ-GEN-014 in [open-questions.md](open-questions.md). The most important are:
 
 1. **Unbuilt modules:** the scope of the 10 placeholder menu items and masters.
-2. **Role-based access:** portal roles (Training Partner, Super Admin) now decide which portal a login opens, but permissions inside the Training Partner portal are not enforced, users are not linked to permission roles, and who grants a login its portal roles is undefined.
+2. **Role-based access:** portal roles (Training Partner, Super Admin, Participant) now decide which portal a login opens, but permissions inside the Training Partner portal are not enforced, users are not linked to permission roles, and who grants a login its portal roles is undefined.
 3. **Settings masters:** whether the forms must use the masters.
 4. **Record lifecycle:** delete, retire and archive rules for clients, programs, SPOCs and tickets.
 5. **Real sign-in:** real sign-in, password and session behaviour.
@@ -139,7 +141,7 @@ These are the 14 cross-cutting questions OQ-GEN-001 to OQ-GEN-014 in [open-quest
 
 ## 4. Page coverage check
 
-Every route and view in the [module inventory](module-inventory.md) is covered by a module PRD, apart from the 10 placeholders, which have no behaviour to document. This includes the "Continue as" role picker, the role coming-soon screen and Switch role (PRD-AUTH), every Super Admin page (PRD-SA), the Bank master and House bank master pages with their modals (PRD-BNK, added 2026-11-19), and the Projects list, project drawer, Add project and the Program workspace with its tabs (PRD-PRJ, added 2026-11-19; the workspace's placeholder steps are listed there as Not Implemented, OQ-PRJ-005). The coming-soon portals (Facilitator, Participant, Client SPOC) have no pages beyond the coming-soon screen (OQ-AUTH-018).
+Every route and view in the [module inventory](module-inventory.md) is covered by a module PRD, apart from the 10 placeholders, which have no behaviour to document. This includes the "Continue as" role picker, the role coming-soon screen and Switch role (PRD-AUTH), every Super Admin page (PRD-SA), the Bank master and House bank master pages with their modals (PRD-BNK, added 2026-11-19), and the Projects list, project drawer, Add project and the Program workspace with all 15 of its steps (PRD-PRJ, added 2026-11-19; the last ten steps documented 2026-11-30, OQ-PRJ-005 Resolved). Added 2026-11-30: the role-prefixed page addresses (PRD-SHELL 5.18, SH-009), the Participant portal (PRD-PTP) and the public Facilitator KYC form at `/kyc/:id` (PRD-FAC). The coming-soon portals (Facilitator, Client SPOC) have no signed-in pages beyond the coming-soon screen (OQ-AUTH-018).
 
 **Corrections to earlier assumptions**, now reflected in the inventory:
 - **Help & Support drawer:** it exists, but nothing opens it.

@@ -7,10 +7,10 @@
 | PRD title | Settings Hub PRD |
 | Module name | Settings Hub (Settings page and master pages) |
 | Document ID | PRD-SET |
-| Version | 1.4 |
+| Version | 1.5 |
 | Documentation status | Draft (derived from the current build) |
 | Module implementation status | Partially Implemented (18 of 19 masters have a page; Alert message templates still shows a placeholder) |
-| Last updated | 2026-11-19 (v1.4: Bank master and House bank master are now built (see [settings-bank-masters-prd.md](settings-bank-masters-prd.md)); 18 of 19 masters built; Alert message templates is the only placeholder left) · 2026-11-06 (v1.3: the "Others" group is replaced by "Users & Access" (Manage Users, Roles & Access, Menu Mapping & Access), groups reordered with Users & Access first, new Manage Users master; 19 masters in 7 groups) · 2026-11-05 (v1.2: naming: LearnNext Portal; "Training Partner" replaces "Admin") · 2026-11-03 (v1.1: phone layout) |
+| Last updated | 2026-11-30 (v1.5: portal pages now carry the role prefix in their address; see the page-address note under section 3). 2026-11-19 (v1.4: Bank master and House bank master are now built (see [settings-bank-masters-prd.md](settings-bank-masters-prd.md)); 18 of 19 masters built; Alert message templates is the only placeholder left) · 2026-11-06 (v1.3: the "Others" group is replaced by "Users & Access" (Manage Users, Roles & Access, Menu Mapping & Access), groups reordered with Users & Access first, new Manage Users master; 19 masters in 7 groups) · 2026-11-05 (v1.2: naming: LearnNext Portal; "Training Partner" replaces "Admin") · 2026-11-03 (v1.1: phone layout) |
 | Phone layout (v1.1) | Settings on phones: the outer two-pane card is flattened, the group tabs, the "All masters" title and the pin buttons are hidden; the filter box comes first and each group is its own card, 12 px apart, with master descriptions shown in full. Quick access (pinned / recent) is therefore not reachable on phones. See SH-013. |
 | Related modules/pages | [app-shell-navigation-prd.md](app-shell-navigation-prd.md), [settings-finance-masters-prd.md](settings-finance-masters-prd.md), [settings-bank-masters-prd.md](settings-bank-masters-prd.md), [settings-location-masters-prd.md](settings-location-masters-prd.md), [settings-industry-job-masters-prd.md](settings-industry-job-masters-prd.md), [settings-program-content-masters-prd.md](settings-program-content-masters-prd.md), [settings-access-masters-prd.md](settings-access-masters-prd.md), [Shared requirements](../shared-requirements.md) |
 
@@ -65,6 +65,8 @@ This PRD covers the Settings page and the master page frame (address, breadcrumb
 | 19 | Alert messages | Alert message templates | Emails and alerts sent automatically | Not Implemented (placeholder) | This PRD (section 5.5) |
 
 Group order and counts on the page: Users & Access (3), Program & Content (2), Finance (4), Banks (2), Industry & job (4), Location (3), Alert messages (1). Users & Access ("Logins, roles and what they can open.") replaced the former "Others" group on 2026-11-06; it is first, so it is the group shown and highlighted when Settings opens without a group in the address.
+
+**Page addresses (2026-11-30):** signed-in portal pages live under the role's prefix, so every path in this PRD is written without it and opens at `/training-partner/…` for a Training Partner (for example `/clients` is `/training-partner/clients`). Addresses without the prefix, or with another portal's prefix, are corrected on load (SH-009; [app-shell-navigation-prd.md](app-shell-navigation-prd.md) 5.18).
 
 ## 4. User Roles and Access
 

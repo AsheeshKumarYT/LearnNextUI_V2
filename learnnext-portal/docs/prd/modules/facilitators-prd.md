@@ -7,10 +7,10 @@
 | PRD title | Facilitators PRD |
 | Module name | Facilitators |
 | Document ID | PRD-FAC |
-| Version | 1.5 |
+| Version | 1.6 |
 | Documentation status | Draft (derived from the current build) |
-| Module implementation status | Partially Implemented (onboarding up to KYC approval and the payment setup sent to the facilitator for approval are implemented; the facilitator's approval or rejection, activation, agreement expiry and renewal outcomes happen outside this application or are not defined) |
-| Last updated | 2026-11-05 (v1.5: naming: "Training Partner" replaces "Admin"; KYC approved / Sent back toasts appear once the list has loaded) · 2026-11-03 (v1.4: phone layout) |
+| Module implementation status | Partially Implemented (onboarding up to KYC approval, the facilitator's own public KYC form, and the payment setup sent to the facilitator for approval are implemented; the facilitator's approval or rejection of the payment setup, activation, agreement expiry and renewal outcomes happen outside this application or are not defined) |
+| Last updated | 2026-11-30 (v1.6: new public **Facilitator KYC form** at `/kyc/:id` — "Split welcome" page, 9 or 10 steps, Review & send, notice screens (sections 5.7–5.10, 6.7–6.8, 7.7–7.16, BR-FAC-035..047, AC-FAC-028..036, TC-FAC-055..074, OQ-FAC-021..026); a submitted form now moves the person to Approval pending inside this application; signed-in pages now sit under the `/training-partner/` address prefix) · 2026-11-05 (v1.5: naming: "Training Partner" replaces "Admin"; KYC approved / Sent back toasts appear once the list has loaded) · 2026-11-03 (v1.4: phone layout) |
 | Phone layout (v1.4) | Facilitator details hero actions (All facilitators, View portfolio, Edit) in a vertical ⋮ menu; Overview stats without icon tiles; Entities / Industries / Certifications one per line; qualification, experience and partner-program tables become one card per row (title = course / industry / program); portfolio hero drops the board, bulb and plant drawings on phones; onboarding shown as a 3-circle "Progress journey" (no outline by default, 2 px ring on the picked step) with a compact waiting strip. See SH-013. |
 | Related modules/pages | [App shell & navigation](app-shell-navigation-prd.md), [Settings – Finance masters (Entity)](settings-finance-masters-prd.md), [Settings – Access masters (Roles & Access, Menu Mapping)](settings-access-masters-prd.md), [Support desk](support-desk-prd.md), [Shared requirements](../shared-requirements.md) |
 
@@ -26,6 +26,7 @@ The Facilitators module lets a Training Partner user:
 - verify a submitted KYC section by section, and either approve it or send it back with notes on what needs fixing;
 - once a KYC is approved, set up the person's payment terms (agreement, fees, travel & stay) and send them to the person for approval, then revise and resend if they reject it;
 - correct a facilitator's contact, location, entities and type;
+- give the facilitator a public KYC form (opened from their link, no sign-in) where they fill in their personal, address, tax, bank, qualification, experience, certification, firm and social details and send them for approval;
 - open an Active facilitator's full profile (Facilitator details) and share a professional portfolio page with clients, downloadable as PDF.
 
 The objective is to make onboarding visible and quick: who is waiting, for how long, and what the next action is.
@@ -42,13 +43,18 @@ The objective is to make onboarding visible and quick: who is waiting, for how l
 | Payment setup (modal) | Set a Payment setup pending person's agreement, fees and travel & stay in three steps and send it to them for approval; view a sent setup with its revision history; revise a rejected one. | Training Partner user | Continue, Back, Send for approval / Send again, Edit & resend, Show history, Close, Cancel | Facilitators list |
 | Facilitator details (`/facilitators/:id`) | An Active facilitator's profile, laid out like Client details: hero + tabs (Overview, Personal & address, Tax & bank, Qualifications, Experience, Partner firm), all from the approved KYC. | Training Partner user | Switch tabs, view documents, Edit, View portfolio, back to All facilitators | Facilitators list, Portfolio |
 | Portfolio (`/facilitators/:id/portfolio`) | A one-page portfolio website for the facilitator, opened in a new tab outside the app shell, to share with clients. | Training Partner user | Jump to sections, Get in touch, Download PDF | Facilitator details |
+| Facilitator KYC form: welcome page (`/kyc/:id`) | Public page (no sign-in, outside the app shell) opened from the KYC link. Greets the person, says who invited them, how long it takes and what to keep handy; after a send-back it lists what to change. | Facilitator / channel partner (anyone with the link) | Start KYC / Continue KYC | KYC form steps |
+| Facilitator KYC form: steps (`/kyc/:id`) | The form itself, one step at a time: 9 steps for a facilitator, 10 for a channel partner or Both (adds Partner firm), ending with Review & send. | Facilitator / channel partner | Fill in, Save & continue, Back, jump to a reached step, Edit from the review, Send for approval | Verify KYC (receives the submission) |
+| Facilitator KYC form: notice screens (`/kyc/:id`) | Tell the person the link is not valid, that their KYC is already sent, or that it is approved. | Facilitator / channel partner | None (read only) | — |
+
+**Addresses.** The paths in this PRD are shown without the portal prefix. Signed-in Training Partner pages are served under `/training-partner/…` (for example `/training-partner/facilitators`, `/training-partner/facilitators/:id/verify`); a missing or wrong prefix is corrected on load (see [App shell & navigation](app-shell-navigation-prd.md)). The public KYC form `/kyc/:id` has no prefix.
 
 ## 4. User Roles and Access
 
 | User Role | Page Access | Allowed Actions | Restrictions |
 |---|---|---|---|
 | Training Partner user (signed in and continuing as Training Partner) | Facilitators list and Verify KYC (SH-002, SH-003) | All actions in this PRD | None enforced in the current build. The Roles & Access master stores Facilitators permissions (view, add, edit, delete, export, approve) but they are not applied (SH-002). |
-| Facilitator / channel partner | No access to these pages. A Facilitator role exists at sign-in, but its portal is not built yet ("Coming soon", SH-002) | Completes the KYC form from the emailed link, and approves or rejects (with a reason) the payment setup sent to them, outside this application | Appears here only as a record |
+| Facilitator / channel partner | No access to the Training Partner pages. A Facilitator role exists at sign-in, but its portal is not built yet ("Coming soon", SH-002). Has the public KYC form at `/kyc/:id` (no sign-in needed; also opens when signed in). | Completes and sends the KYC form (sections 5.7–5.10); approves or rejects (with a reason) the payment setup sent to them outside this application | Can fill in the form only while their KYC is open (KYC pending and not yet submitted). Anyone holding the link can open it; there is no further identity check (OQ-FAC-022). |
 
 ## 5. Page Functionality and Behavior
 
@@ -145,6 +151,60 @@ The objective is to make onboarding visible and quick: who is waiting, for how l
 | Cancel / × / Esc with changes | Protect unsaved input | Close after changing anything | Confirmation "Discard this payment setup?" / "What you’ve filled in won’t be saved." Buttons **Keep editing** and **Discard**. Without changes, or in the read-only view, it closes straight away. | — | Discard closes without saving |
 | Send failure | Report a failed send | — | Error toast "Couldn’t send the payment setup" with the reason ("This facilitator no longer exists." or "This facilitator isn’t waiting for a payment setup."). Modal stays open. | — | — |
 
+### 5.7 Facilitator KYC form: page frame and notice screens
+
+The KYC form is a public page at `/kyc/:id`, where `:id` identifies the facilitator record. It is opened from the link a Training Partner user sends (Send KYC, Resend KYC, Send back). It has no sign-in, no sidebar and no app header.
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Page header | Brand and reassurance | View | LearnNext logo on the left; "Secure KYC form" with a shield icon and the light / dark toggle on the right. | Always shown, also on notice screens | — |
+| Background | Fill the empty page sides | View | Faint dot grid in the corners with two pale drifting glows; it stays fixed while the form scrolls. | Glows do not move when the device asks for reduced motion | — |
+| Loading | — | Open the link | Shared loading state (SH-007) while the invite is looked up. | — | — |
+| What the link opens | Show the right screen for where the KYC stands | Open the link | Unknown id → **Link not valid** notice. KYC pending and not submitted → the form (welcome page first, 5.8). KYC pending and already submitted → **Already sent** notice. Any later status (Payment setup pending, Active, Agreement expired) → **Approved** notice. | BR-FAC-035 | — |
+| Link not valid notice | Explain a broken link | — | Card with a broken-link icon: "This link isn’t valid" / "It may have expired. Ask your Training Partner to send the KYC link again." | No buttons | Person contacts their Training Partner |
+| Already sent notice | Stop a second submission | — | Card with a tick: "Your KYC is already sent for approval" / "Your Training Partner will review it. You’ll get an email once it’s approved, or if anything needs a change." | No buttons | — |
+| Sent notice | Confirm a successful send | Send for approval | Replaces the form: "Thanks — your KYC is sent for approval" with the same description as above. | Shown straight after sending, until the page is reloaded (then the Already sent notice) | — |
+| Approved notice | Nothing left to do | — | Card with a shield: "Your KYC is approved" / "There’s nothing more to fill in here." | — | — |
+
+### 5.8 Facilitator KYC form: welcome page ("Split welcome")
+
+Shown first every time the form opens, before the steps. Two panels side by side on desktop (navy story panel left, checklist right); stacked on phones with the navy panel on top.
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Invited by | Say who sent the link | View | "Invited by <entity name>" — the first entity the person is onboarded for. | Hidden if no entity is found | — |
+| Greeting | Welcome the person | View | First visit: "Welcome aboard, <first name>" / "A few details and you’re ready to run sessions with us." After a send-back: "Welcome back, <first name>" / "Your Training Partner asked for a few changes. Fix them and send your KYC again." | First name = first word of the name | — |
+| Stages route | Show the shape of the form | View | Four tiles joined by a dashed line: "About you" (Personal, address), "Tax and bank" (PAN, account), "Your expertise" (Degrees, industries), "Review and send" (For approval). | Hidden on phones | — |
+| Facts | Set expectations | View | "About 10 minutes"; "<N> short steps — go back to any of them before sending" (N = 9 for a facilitator, 10 for a channel partner or Both); "Private — only your Training Partner sees it". | — | — |
+| Facilitator code | Identify the record | View | "Facilitator code <code>". | — | — |
+| Keep these handy | Prepare the documents | View | Heading "Keep these handy" and four items: "PAN card" (A photo or scan), "Cancelled cheque or passbook" (For the account you’re paid into), "Your certificates" (Degrees, coaching accreditations), "Your signature" (A photo on white paper works). | First visit only | — |
+| What to change | Show the send-back notes | View | After a send-back the checklist is replaced by "What to change" and one line per section that was marked Not valid: the Training Partner's note, or "Check your <section> details" when there is no note. | Only after a send-back (BR-FAC-044) | — |
+| Start KYC / Continue KYC | Begin the form | Click | Label "Start KYC" (first visit) or "Continue KYC" (after a send-back). Opens step 1 at the top of the page. Note below: "We’ll email you once your Training Partner has reviewed it." | — | Steps open (5.9) |
+
+### 5.9 Facilitator KYC form: steps and stepper
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Form heading | Orient the person | View | "Hi <first name>, let’s complete your profile" and "Takes about 10 minutes. Keep your PAN card, a cancelled cheque and your certificates handy." | — | — |
+| Send-back banner | Keep the notes in view | View | Amber panel "Your Training Partner asked for a few changes" with the same list as "What to change" (5.8). | Only after a send-back; shown above every step | — |
+| Steps | Split the form | — | In order: Personal details, Address, Tax details, Bank details, Qualifications, Experience, BYLD certifications, Partner firm, Social media, Review & send. Each step card has its own icon, colour wash, title and a one-line description (e.g. "Who you are and how to reach you"). | **Partner firm** only for Channel partner and Both (BR-FAC-036). The form is never pre-filled from an earlier submission. | — |
+| Stepper (desktop) | Show progress and allow jumps | Click a step | Vertical step list on the left, sticky while scrolling. Steps up to the furthest one reached can be clicked; later ones cannot. Jumping does not check the current step. | Wide screens | Opens that step |
+| Progress (phones) | Show progress compactly | View | "Step N of M" with "Next: <step name>" and a thin progress bar. | Narrow screens; no step jumping except via Back and the review's Edit links | — |
+| Repeatable items | Several accounts, qualifications, industries or certifications | Add / remove | Items are divided sections in the one step card, titled e.g. "Account 2", "Qualification 1", "Industry 1", "Certification 1", each with a bin icon (label "Remove <title>"). Dashed **Add another bank account** / **Add another qualification** / **Add another industry** / **Add a BYLD certification** buttons. | Bank accounts: at least 1, at most 4. Qualifications and industries: at least 1. BYLD certifications: 0 or more (BR-FAC-040) | — |
+| Back | Previous step | Click | Goes to the previous step keeping all entries; no check. | Not on step 1 | — |
+| Save & continue | Next step | Click | Shows the current step's errors, or moves to the next step and scrolls to the top (BR-FAC-037). | Not on the last step | — |
+| Document upload | Attach documents | Click or drag a file | Drop area for the document; once attached it shows a file row (name opens a preview) with Replace and Remove. | PDF, JPG or PNG up to 5 MB; Signature and firm Logo JPG or PNG up to 2 MB (BR-FAC-041) | — |
+| Leaving the page | — | Close or reload the tab | Everything typed is lost; there is no draft save and no leave warning (OQ-FAC-023). | — | — |
+
+### 5.10 Facilitator KYC form: Review & send
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Summary | Check before sending | View | One section per step in two columns (one on phones), each with the step's icon and name and an **Edit** link that jumps to that step. Personal details: Name, Date of birth, Mobile ("+91 …"), Email, Signature (file name). Address: Current, Permanent ("Same as current"). Tax details: PAN, GST ("Not registered" when empty), CIN ("—"). Bank details: Primary ("<bank> · <account no.> · <IFSC>"), Accounts (count). Qualifications: one row per qualification ("<course>, <college> (<start>–<end>)"). Experience: one row per industry ("Fresher" or "N yrs N mos"). BYLD certifications: entity and program per row, or "BYLD programs" "None added". Partner firm (partner types): Firm, Contact. Social media: LinkedIn, Facebook, X / Twitter ("—" when empty). | — | — |
+| Comment | Note for the reviewer | Type | Required multi-line field with a character count (7.16). | — | — |
+| Confirmation checkbox | Declaration | Tick | "I, <Name>, confirm these details are correct and the documents are mine." The box turns red with the error when not ticked after Send. | Required | — |
+| Send for approval | Submit | Click | Checks only the Review step (comment and checkbox). If fine, sends with a spinner; the form is replaced by the Sent notice (5.7). On failure: error toast "Couldn’t send your KYC" with the reason. | BR-FAC-038, BR-FAC-045 | Person moves to **Approval pending** on the Facilitators list (BR-FAC-043) |
+
 ## 6. User Workflow
 
 ### 6.1 Add a facilitator and send the KYC link
@@ -201,7 +261,7 @@ The objective is to make onboarding visible and quick: who is waiting, for how l
 | Step | User Action | System Behavior | Validation/Condition | Expected Outcome |
 |---|---|---|---|---|
 | 1 | Training Partner user clicks **Send KYC** | Record created | — | **KYC pending** |
-| 2 | Facilitator submits the KYC form (outside this application) | Submission date recorded | Requires Confirmation (external) | **Approval pending** |
+| 2 | Facilitator sends the public KYC form (`/kyc/:id`, 6.7) | Submission date recorded; the form's details copied onto the record (BR-FAC-043) | Every step passed Save & continue | **Approval pending** |
 | 3a | Training Partner user approves on Verify KYC | KYC done date recorded | All sections Valid | **Payment setup pending** |
 | 3b | Training Partner user sends back on Verify KYC | Submission cleared, link re-sent, reminder count +1, notes stored | At least one Not valid, all with notes | **KYC pending** |
 | 4a | Training Partner user sends the payment setup | Setup stored as sent, with date and sender | All steps valid | Stays **Payment setup pending** ("Waiting for <first name>") |
@@ -209,6 +269,31 @@ The objective is to make onboarding visible and quick: who is waiting, for how l
 | 4c | Facilitator approves the payment setup (outside this application) | Not implemented here | Requires Confirmation (OQ-FAC-002, OQ-FAC-017) | **Active**, with the agreement running from the contract start date for the chosen validity |
 | 5 | Agreement end date passes | Not implemented here | Requires Confirmation (OQ-FAC-003) | **Agreement expired** |
 | 6 | Training Partner user sends agreement renewal | Renewal date recorded | — | Stays **Agreement expired**; what follows Requires Confirmation (OQ-FAC-004) |
+
+### 6.7 Facilitator completes the KYC form
+
+| Step | User Action | System Behavior | Validation/Condition | Expected Outcome |
+|---|---|---|---|---|
+| 1 | Facilitator opens the KYC link (`/kyc/:id`) | Looks up the invite; shows the welcome page | KYC pending and not submitted (BR-FAC-035) | "Welcome aboard, <first name>", "Keep these handy", **Start KYC** |
+| 2 | Click **Start KYC** | Opens Personal details | — | Code, name and email shown read-only; mobile pre-filled (BR-FAC-039) |
+| 3 | Fill Personal details; click **Save & continue** | Shows the step's errors, or moves on | BR-FAC-037, 7.7 | Address step |
+| 4 | Fill Address (tick or untick "My permanent address is the same as my current address") | — | 7.8 | Tax details |
+| 5 | Enter PAN and upload the PAN card; GST and CIN with their documents if they have them | — | 7.9; CIN required for Channel partner / Both | Bank details |
+| 6 | Enter at least one bank account (up to 4), choose the primary, attach a cancelled cheque or passbook photo | Confirm account no. cannot be pasted | 7.10 | Qualifications |
+| 7 | Add qualifications, industries of experience and (optionally) BYLD certifications | Sub-entity and program lists follow the chosen entity | 7.11–7.13 | — |
+| 8 | Channel partner / Both only: fill Partner firm | — | 7.14 | Social media |
+| 9 | Optionally paste social profile links | — | 7.15 | Review & send |
+| 10 | Check the summary (use **Edit** to fix a step), write a comment, tick the confirmation, click **Send for approval** | Sends; shows the Sent notice | 7.16 | "Thanks — your KYC is sent for approval"; on the Facilitators list the person moves to **Approval pending**, submitted today |
+| 11 | Open the link again | — | Submitted | "Your KYC is already sent for approval" |
+
+### 6.8 Facilitator fixes a KYC that was sent back
+
+| Step | User Action | System Behavior | Validation/Condition | Expected Outcome |
+|---|---|---|---|---|
+| 1 | Training Partner user sends the KYC back on Verify KYC (6.3, 4b) | Submission cleared; notes stored per section | — | Person is KYC pending again |
+| 2 | Facilitator opens the link | Welcome page in its "back" form | BR-FAC-044 | "Welcome back, <first name>", "What to change" list, **Continue KYC** |
+| 3 | Click **Continue KYC** | Opens step 1 with the amber "Your Training Partner asked for a few changes" banner above every step | The form starts from the pre-filled values only, not from the earlier submission (OQ-FAC-024) | — |
+| 4 | Complete all steps again and send | As 6.7 | — | Approval pending again; the notes are cleared |
 
 ## 7. Forms and Field-Level Specifications
 
@@ -286,6 +371,121 @@ Validation timing (BR-FAC-025): a step's errors appear when **Continue** is clic
 | Flight classes allowed | Tap chips (multi-choice) | Flight entitlement | Required | 1 | 4 | Economy, Premium economy, Business, First class | Economy | At least one | — | "Pick at least one flight class" |
 | Hotel categories allowed | Tap chips (multi-choice) | Hotel entitlement | Required | 1 | 5 | 3 star, 4 star, 5 star, 6 star, 7 star | 3 star and 4 star | At least one | — | "Pick at least one hotel category" |
 
+### 7.7 KYC form: Personal details
+
+Validation timing for every KYC form step (BR-FAC-037): no errors show until **Save & continue** (or **Send for approval**) is clicked on that step; from then on the step's errors update live as the person types. Moving to another step hides the errors again. This matches SH-004 for required fields, but format errors (PAN, IFSC, email…) also wait for the button. Document upload errors (wrong type, too big) show at once (BR-FAC-041).
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Facilitator code | Read-only text, helper "Given to you by your Training Partner" | Identify the record | N/A | N/A | N/A | — | The record's code | None | — | N/A |
+| Name | Read-only text | Identity | N/A | N/A | N/A | — | Name entered by the Training Partner | None | — | N/A |
+| Date of birth | Date picker with month / year pick (placeholder "DD-MM-YYYY") | Identity | Required | Requires Confirmation | 18 years before today | A date | Empty | Must be picked; later dates cannot be picked | — | "Pick your date of birth" |
+| Country | Searchable select | Country of residence | Required (always set) | N/A | N/A | The client location countries (India, United Arab Emirates, Singapore, United Kingdom, United States) | India | None | Does not change the mobile rule (OQ-FAC-025) | N/A |
+| Mobile number | Numeric text | Main contact number | Required | 10 digits | 10 digits | Digits only (others removed as typed); starts with 6–9 | The record's mobile | 10 digits starting 6–9 | — | "Enter a 10-digit mobile number" |
+| Alternate mobile number | Numeric text (placeholder "Another number we can reach you on"), optional | Second number | Optional | 10 digits when entered | 10 digits | As Mobile number | Empty | As Mobile number, when entered | — | "Enter a 10-digit mobile number" |
+| Email address | Read-only text | Main email (where the link went) | N/A | N/A | N/A | — | The record's email | None | — | N/A |
+| Alternate email address | Email (placeholder "you@example.com"), optional | Second email | Optional | N/A | 120 characters | text@domain.tld, no spaces; spaces removed as typed | Empty | Valid format; must differ from the main email (case-insensitive) | — | "Enter a valid email" / "Use a different email from your main one" |
+| Signature | Document upload, helper "A photo or scan of your signature" | Signature image | Required | N/A | 2 MB | JPG or PNG | None | Must be attached | — | "Upload an image of your signature" |
+
+### 7.8 KYC form: Address
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Address line 1 (Current address) | Text (placeholder "House / flat no., street") | Street | Required | 1 non-space character | 120 characters | Any text | Address line 1 on the record | Not blank | — | "Enter the address" |
+| Address line 2 | Text (placeholder "Area, landmark"), optional | Area | Optional | N/A | 120 characters | Any text | Address line 2 on the record | None | — | N/A |
+| Country | Searchable select ("Select country") | Country | Required | N/A | N/A | Client location countries | India | Must be chosen | Changing it clears State and City | "Choose the country" |
+| State | Searchable select ("Select state") | State | Required | N/A | N/A | States of the country | State on the record | Must be chosen | Disabled with "Pick a country first" until a country is chosen; changing it clears City | "Choose the state" |
+| City | Searchable select ("Select city") | City | Required | N/A | N/A | Cities of the state | City on the record | Must be chosen | Disabled with "Pick a state first" until a state is chosen | "Choose the city" |
+| PIN code | Numeric text (placeholder "e.g. 110001") | Postal code | Required | 5 digits | 6 digits | Digits only | Empty | 5 or 6 digits | — | "Enter the PIN code" |
+| My permanent address is the same as my current address | Checkbox | Avoid typing twice | Optional | N/A | N/A | On / Off | On | None | Off shows a **Permanent address** group with the same six fields and rules (its country defaults to India, other fields empty) | N/A |
+
+### 7.9 KYC form: Tax details
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| PAN number | Text (placeholder "e.g. ABCDE1234F") | Tax identity | Required | 10 characters | 10 characters | Upper-cased as typed, letters and digits only; 5 letters, 4 digits, 1 letter | Empty | Format | — | "PAN is 10 characters, like ABCDE1234F" |
+| PAN card | Document upload | Proof of PAN | Required | N/A | 5 MB | PDF, JPG or PNG | None | Must be attached | — | "Upload your PAN card" |
+| GST number | Text (placeholder "e.g. 07ABCDE1234F1Z5"), helper "Only if you’re registered for GST", optional | GST registration | Optional | 15 characters when entered | 15 characters | Upper-cased, letters and digits only; GSTIN pattern (2 digits, PAN, 1 character, "Z", 1 character) | Empty | Format, when entered | — | "GSTIN is 15 characters, like 07ABCDE1234F1Z5" |
+| GST certificate | Document upload | Proof of GST | Required when a GST number is entered, otherwise optional | N/A | 5 MB | PDF, JPG or PNG | None | Must be attached when GST number is entered | Disabled with "Enter your GST number first" until a GST number is typed | "Upload your GST certificate" |
+| CIN number | Text (placeholder "e.g. U80100DL2015PTC123456") | Company registration | Required for Channel partner and Both (helper "Your firm’s Corporate Identification Number"); optional for Facilitator (helper "Only for registered companies") | 21 characters when entered | 21 characters | Upper-cased, letters and digits only; L or U, 5 digits, 2 letters, 4 digits, 3 letters, 6 digits | Empty | Required for partner types; format when entered | — | "Enter your firm’s CIN" / "CIN is 21 characters, like U80100DL2015PTC123456" |
+| Certificate of incorporation | Document upload | Proof of CIN | Required when a CIN is entered, otherwise optional | N/A | 5 MB | PDF, JPG or PNG | None | Must be attached when CIN is entered | Disabled with "Enter your CIN first" until a CIN is typed | "Upload the certificate of incorporation" |
+
+### 7.10 KYC form: Bank details (per account)
+
+Item title "Bank account" when there is one, "Account 1", "Account 2"… when there are several. The primary account shows a star and "Primary"; others show a **Make primary** link. A bin icon removes an account when there is more than one; removing the primary makes the first remaining account primary. **Add another bank account** is hidden at 4 accounts.
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Bank name | Searchable select ("Select bank name") | Bank | Required | N/A | N/A | Banks enabled in the Bank master, A–Z | Empty | Must be chosen | — | "Choose the bank" |
+| Account holder name | Text | Name on the account | Required | 1 non-space character | 120 characters | Any text | First account: the facilitator's name; later accounts: empty | Not blank | — | "Enter the name on the account" |
+| Bank account no. | Numeric text | Account number | Required | 9 digits | 18 digits | Digits only | Empty | 9–18 digits | — | "Account numbers have 9 to 18 digits" |
+| Confirm account no. | Numeric text; pasting is blocked | Catch typos | Required | — | 18 digits | Digits only | Empty | Must equal Bank account no. | Checked only once the account number itself is valid | "The account numbers don’t match" |
+| IFSC code | Text (placeholder "e.g. HDFC0000572") | Branch code for transfers | Required | 11 characters | 11 characters | Upper-cased, letters and digits only; 4 letters, "0", 6 letters or digits | Empty | Format | — | "IFSC is 11 characters, like HDFC0000572" |
+| Branch code | Text, optional | Branch code | Optional | N/A | 20 characters | Upper-cased | Empty | None | — | N/A |
+| Branch name | Text (placeholder "e.g. Sector 44, Gurugram"), optional | Branch | Optional | N/A | 120 characters | Any text | Empty | None | — | N/A |
+| Proof of account | Segmented choice + document upload | Proof the account is theirs | Required | N/A | 5 MB | "Cancelled cheque photo" or "Passbook photo"; PDF, JPG or PNG | Cancelled cheque photo | A document must be attached | — | "Upload the cancelled cheque photo" / "Upload the passbook photo" |
+
+### 7.11 KYC form: Qualifications (per qualification)
+
+At least one; **Add another qualification** has no upper limit (Requires Confirmation); the bin icon shows when there is more than one.
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Education type | Select ("Education type") | Kind of qualification | Required | N/A | N/A | Graduation, Post Graduation, Certification, Doctorate, Accreditation | Empty | Must be chosen | Changing it clears Accreditation level | "Choose the education type" |
+| Accreditation level | Select ("Choose level") | Coaching accreditation level | Required when Education type = Accreditation | N/A | N/A | ACC, PCC, MCC, Level 1, Level 2 | Empty | Must be chosen | Shown only for Accreditation; sent as "Accreditation (<level>)" | "Choose the level" |
+| Course name | Text (placeholder "e.g. MBA, ICF Coaching") | Course | Required | 1 non-space character | 120 characters | Any text | Empty | Not blank | — | "Enter the course name" |
+| College / institute | Text | Institute | Required | 1 non-space character | 120 characters | Any text | Empty | Not blank | — | "Enter the college or institute" |
+| Course start year | Select ("Choose start year") | Start | Required | 1960 | Current year | Years, newest first | Empty | Must be chosen | — | "Choose the start year" |
+| Course end year | Select ("Choose end year") | End | Required | Start year | Current year | Years, newest first | Empty | Must be chosen; not before the start year | — | "Choose the end year" / "Can’t be before the start year" |
+| Supporting document | Document upload, optional | Certificate or marksheet | Optional | N/A | 5 MB | PDF, JPG or PNG | None | None | — | N/A |
+
+### 7.12 KYC form: Experience (per industry)
+
+At least one industry; **Add another industry** has no upper limit (Requires Confirmation).
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Industry type | Searchable select ("Select industry type") | Industry worked in | Required | N/A | N/A | The industry list (demo data) | Empty | Must be chosen; each industry only once | — | "Choose the industry" / "You’ve added this industry already" |
+| Experience type | Select ("Select experience type") | Level | Required | N/A | N/A | Fresher, Experienced | Empty | Must be chosen | Experienced reveals How long | "Choose the experience type" |
+| How long | Two selects: Years ("0 years" … "40 years") and Months ("0 months" … "11 months") | Length of experience | Required when Experienced | 1 month in total | 40 years 11 months | — | Empty | Years and months not both empty / zero | Stored as years with one decimal (BR-FAC-047) | "Enter how long" |
+
+### 7.13 KYC form: BYLD certifications (per certification)
+
+Optional step: with no certifications it shows "Certified or authorised to run a BYLD program? Add it here. You can skip this if not." Every certification has a bin icon.
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Entity | Searchable select ("Select entity") | Certifying entity | Required per certification | N/A | N/A | Active entities | Empty | Must be chosen | Changing it clears Sub-entity and Program | "Choose the entity" |
+| Sub-entity | Searchable select ("Select sub-entity") | Sub-entity | Required per certification | N/A | N/A | Sub-entities of the entity that are not inactive | Empty | Must be chosen | Disabled with "Pick an entity first" | "Choose the sub-entity" |
+| Program | Searchable select ("Select program") | Program certified for | Required per certification | N/A | N/A | Manage Content programs of the entity | Empty | Must be chosen | Disabled with "Pick an entity first", or "No programs for this entity yet" when the entity has none | "Choose the program" |
+| Certificate | Document upload, optional | Proof | Optional | N/A | 5 MB | PDF, JPG or PNG | None | None | — | N/A |
+
+### 7.14 KYC form: Partner firm (Channel partner and Both only)
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Firm name | Text | Firm | Required | 1 non-space character | 120 characters | Any text | Empty | Not blank | — | "Enter the firm name" |
+| Email (head office) | Email | Firm contact | Required | N/A | 120 characters | text@domain.tld; spaces removed | Empty | Valid format | — | "Enter the head-office email" |
+| Mobile no. | Numeric text | Firm contact | Required | 10 digits | 10 digits | Digits only; starts with 6–9 | Empty | 10 digits starting 6–9 | — | "Enter a 10-digit mobile number" |
+| Website | Text (placeholder "www.yourfirm.com"), optional | Firm website | Optional | N/A | 120 characters | A domain, with or without http(s):// | Empty | Format, when entered | — | "Enter a valid website" |
+| Logo | Document upload | Firm logo | Required | N/A | 2 MB | JPG or PNG | None | Must be attached | — | "Upload the firm’s logo" |
+| Firm address | Address group (as 7.8: line 1, line 2, country, state, city, PIN) | Firm address | Required (line 2 optional) | As 7.8 | As 7.8 | As 7.8 | Country India, rest empty | As 7.8 | As 7.8 | As 7.8 |
+
+### 7.15 KYC form: Social media
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| LinkedIn | Text (placeholder "https://www.linkedin.com/in/…"), optional | Profile link | Optional | N/A | 200 characters | Full link starting http:// or https://; spaces removed | Empty | Format, when entered | — | "Paste the full link, starting with https://" |
+| Facebook | Text (placeholder "https://www.facebook.com/…"), optional | Profile link | Optional | N/A | 200 characters | As LinkedIn | Empty | As LinkedIn | — | As LinkedIn |
+| X / Twitter | Text (placeholder "https://x.com/…"), optional | Profile link | Optional | N/A | 200 characters | As LinkedIn | Empty | As LinkedIn | — | As LinkedIn |
+
+### 7.16 KYC form: Review & send
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Comment | Multi-line text (3 rows) with character count, helper "A note for your Training Partner — e.g. anything they should know while reviewing" | Note for the reviewer | Required | 1 non-space character | 500 characters | Free text; trimmed when sent | Empty | Not blank | — | "Add a short comment for your Training Partner" |
+| Confirmation | Checkbox: "I, <Name>, confirm these details are correct and the documents are mine." | Declaration | Required | N/A | N/A | Ticked | Not ticked | Must be ticked | — | "Please confirm the details are correct" |
+
 ## 8. Validation and Business Rules
 
 | Rule ID | Rule Name | Business Rule | When It Applies | Expected Behavior | Invalid Scenario | User Feedback |
@@ -324,6 +524,19 @@ Validation timing (BR-FAC-025): a step's errors appear when **Continue** is clic
 | BR-FAC-032 | Feedback slabs | The slab list matches the old system: eleven feedback ranges from 1.00 to 6.00; only 5.40 to 6.00 earns a bonus (10.00%). The ranges skip 5.00–5.10 exactly as on the old screen. | Payment setup | — | — | — (OQ-FAC-006) |
 | BR-FAC-033 | Revision log | Each send (round number, date, sender, the terms) and each rejection (date, facilitator, reason) is logged. The log shows newest first in the payment setup view under the summary ("History"), and in the revise view behind "Show history" in the rejection banner. A resend lists only what changed since the previous round (old value struck through → new value), or "Sent again with no changes"; the first send shows the day fee and agreement period. | Payment setup | — | — | — |
 | BR-FAC-034 | Facilitator details | Clicking an Active facilitator opens their details page (/facilitators/<id>), laid out like Client details: a hero (photo, name, facilitator code, type, city, Active; All facilitators and Edit buttons) with section tabs. Tabs: Overview (trainings delivered, rating, experience, agreement end with a 'renew soon' note within 30 days; contact; entities, type, industries, certifications; social profiles), Personal & address, Tax & bank, Qualifications (with BYLD program certifications), Experience, and Partner firm (channel partners only). All content comes from the approved KYC, read-only; documents open in the viewer; Edit opens the facilitator form. "View portfolio" (at the right end of the tab bar while it fits beside the tabs, otherwise beside the header buttons) opens the facilitator's portfolio page in a new browser tab — a full page without the app header or sidebar, showing a modern one-page portfolio website with illustrations, built from their record and KYC. Top bar: logo, "Portfolio · <name>", section links (About, Expertise, Programs, Journey, Voices, Contact; the section in view is highlighted), a light / dark toggle (shares the portal's theme setting) and "Download PDF"; at the top of the page the bar has no background, once scrolled a blurred glass pill appears behind it. Hero: "Verified LearnNext facilitator", "Hi, I'm <first name>", role, a one-line pitch (years and industries), "Work with <first name>" (email) and "See programs", rating stars and city, and the photo with an illustrated presentation board and floating trainings / rating facts. Then: four number tiles (years of experience, trainings delivered, rating with review count, certifications & programs); About (written from their data) with role, base, entities and start date; Expertise (years per industry with bars, certifications); Certified programs; an Education & certifications timeline; Voices (rating and three participant comments — sample comments until real feedback is connected, Requires Confirmation); a contact band (email, phone, city, social profiles) and a footer (code, type, generation date). Each section has its own illustration. The page works on phones (stacked layout, facts kept inside the photo, "PDF" short label) and in dark mode. "Download PDF" prints a separate two-page A4 document (not the website): page 1 header (photo, name, role, location, rating, verified), numbers, About, industry experience, certified in, works with, programs; page 2 education timeline, participant comments and a contact panel; each page has its own inner margin, and the document is always light. The tab title "<Name> · Portfolio" is the suggested file name. The open tab is kept in the URL. Other statuses do not open this page; a non-active or unknown id shows an empty state with a way back. | Facilitator details | — | — | — |
+| BR-FAC-035 | KYC link decides the screen | The link `/kyc/:id` opens the form only while the person is KYC pending and has not submitted. Submitted → Already sent notice; Payment setup pending, Active or Agreement expired → Approved notice; unknown id → Link not valid notice. No sign-in is needed, and signed-in users see the same page. | Opening the KYC link | Matching screen (5.7) | Link for someone already approved | "Your KYC is approved" / "There’s nothing more to fill in here." |
+| BR-FAC-036 | Partner steps | Type Channel partner or Both adds the **Partner firm** step (10 steps instead of 9) and makes CIN number required on Tax details. Type Facilitator: 9 steps, CIN optional. | KYC form | Step list and welcome facts ("<N> short steps") follow the type | Channel partner leaves CIN empty | "Enter your firm’s CIN" |
+| BR-FAC-037 | KYC validation timing | A step's errors show only after **Save & continue** (or **Send for approval**) is clicked on it, then update live. Back, stepper jumps and Edit links do not check anything and hide the errors again. | Every KYC step | Step is checked; the person stays until it is fine | Save & continue with a required field empty | Field errors under each field (7.7–7.16) |
+| BR-FAC-038 | Send checks only the review step [Partially Implemented] | **Send for approval** checks only the comment and the confirmation. Earlier steps were checked when the person left them with Save & continue, but a step changed afterwards (via Back, the stepper or Edit) and left through a jump is not checked again. | Send for approval | Sends if the review step is fine | Clear the PAN on Tax details, jump to Review & send, send | Sent without a PAN error (OQ-FAC-026) |
+| BR-FAC-039 | Pre-filled and fixed values | Facilitator code, Name and Email address are shown read-only. Mobile number, current address (line 1, line 2, state, city) and the first account holder name are pre-filled from the record; countries default to India; the permanent address is "same as current" by default. | Opening the form | Fields hold these values; the person can change the pre-filled ones | — | — |
+| BR-FAC-040 | Repeatable items | Bank accounts: 1 to 4, exactly one primary (the first by default; **Make primary** moves it; removing the primary makes the first remaining one primary). Qualifications: at least 1. Industries: at least 1, each industry only once. BYLD certifications: 0 or more. | Bank, Qualifications, Experience, BYLD certifications steps | Add buttons and bins follow these limits | Fifth bank account | Add button hidden |
+| BR-FAC-041 | KYC documents | Documents accept PDF, JPG or PNG up to 5 MB; Signature and firm Logo accept JPG or PNG up to 2 MB. Errors show as soon as a wrong file is chosen. | Every document upload | File attached with a preview, Replace and Remove | 6 MB PDF; a PDF as signature | "File must be under 5 MB." / "Use a JPG or PNG image." (and "Use a PDF, JPG or PNG file.") |
+| BR-FAC-042 | Input clean-up | Mobile, PIN and account numbers keep digits only; PAN, GST, CIN and IFSC are upper-cased and keep letters and digits only; emails and links lose spaces. Confirm account no. cannot be pasted. Maximum lengths as in 7.7–7.16. | Typing in the KYC form | Field shows the cleaned value | Paste into Confirm account no. | Nothing is pasted |
+| BR-FAC-043 | Submission outcome | Sending records the submission date and clears any earlier send-back notes. The record's mobile and address (current address) are replaced by the form's; its industries, experience (the longest of the industries), certifications (qualifications of type Certification or Accreditation) and PAN are taken from the form; entities become the BYLD certification entities when any were added. Verify KYC then shows what the person actually sent (the code stays the record's). | Send for approval | Person appears under **Approval pending** | — | Sent notice (5.7) |
+| BR-FAC-044 | Sent-back form | After a send-back the welcome page reads "Welcome back, <first name>", lists the notes under "What to change", and the button reads **Continue KYC**; the same list shows in a banner above every step. A section with no note reads "Check your <section> details". | Opening the link after Send back | — | — | "Your Training Partner asked for a few changes" |
+| BR-FAC-045 | Submission guards | A send is refused when the record no longer exists, is no longer KYC pending, or is already submitted. | Send for approval | Form stays; error toast | Sent from two tabs | "Couldn’t send your KYC" — "This KYC link is no longer valid." / "Your KYC has already been approved." / "Your KYC is already submitted and waiting for review." |
+| BR-FAC-046 | Minimum age | The date of birth cannot be later than 18 years before today. | Personal details | Later dates cannot be picked | — | — |
+| BR-FAC-047 | Experience length | Fresher counts as 0 years. Experienced stores years + months ÷ 12, rounded to one decimal (e.g. 3 years 6 months → 3.5). | Sending | Stored with the submission | — | — |
 
 ## 9. Success Messages and User Feedback
 
@@ -351,6 +564,13 @@ Validation timing (BR-FAC-025): a step's errors appear when **Continue** is clic
 | Approve confirmation | Click Approve KYC | Confirmation dialog | "Approve <Name>’s KYC?" / "They move on to payment setup." | — | Cancel / Approve KYC |
 | Send back confirmation | Click Send back for changes | Confirmation dialog | "Send <Name>’s KYC back?" / "They’ll get the KYC link again with your notes on: <sections>." | — | Cancel / Send back |
 | Leave Verify KYC | Leave with marked sections | Confirmation dialog | "Leave without finishing?" / "The sections you’ve marked won’t be saved." | — | Stay / Leave |
+| KYC form: send | Sent | Full-page notice (replaces the form) | "Thanks — your KYC is sent for approval" / "Your Training Partner will review it. You’ll get an email once it’s approved, or if anything needs a change." | After Send for approval | None |
+| KYC form: send | Failed | Error toast | "Couldn’t send your KYC" — reason (BR-FAC-045) | After Send for approval; form stays | Reload the link |
+| KYC form: link reopened | Already submitted | Notice | "Your KYC is already sent for approval" / same description | On opening the link | Wait for the review |
+| KYC form: link reopened | Approved (any later status) | Notice | "Your KYC is approved" / "There’s nothing more to fill in here." | On opening the link | None |
+| KYC form: bad link | Unknown id | Notice | "This link isn’t valid" / "It may have expired. Ask your Training Partner to send the KYC link again." | On opening the link | Ask for a new link |
+| KYC form: sent back | Notes stored | Welcome text and banner | "Welcome back, <first name>" / "Your Training Partner asked for a few changes. Fix them and send your KYC again."; banner "Your Training Partner asked for a few changes" | Welcome page; above every step | Continue KYC |
+| KYC form: welcome | Before starting | Information | "We’ll email you once your Training Partner has reviewed it." | Under Start KYC / Continue KYC | Start |
 
 Toast behaviour per SH-005.
 
@@ -395,6 +615,15 @@ Toast behaviour per SH-005.
 | Payment setup: long rejection reason | Reason longer than the cell | Reason cut short in the list; full text on hover and in the Revise view | — | — |
 | Waiting line wording (Payment setup) | Payment setup step selected | Text reads "need a payment setup or  waiting on it" | As shown | OQ-FAC-009 (wording) |
 | Data reset | Page reload | Demo data restored (SH-001). In the demo, one Payment setup pending person has a sent setup and one has a rejected setup. | — | — |
+| KYC form: unknown or removed id | Link typed wrong or record gone | Link not valid notice | "This link isn’t valid" / "It may have expired. Ask your Training Partner to send the KYC link again." | Ask for a new link. Links never actually expire in the current build (OQ-FAC-001). |
+| KYC form: sent in another tab meanwhile | Two tabs open on the same link | Second send fails; form stays | "Couldn’t send your KYC" — "Your KYC is already submitted and waiting for review." | Reload: Already sent notice |
+| KYC form: approved or decided meanwhile | Status changed while the form is open | Send fails | "Couldn’t send your KYC" — "Your KYC has already been approved." | Reload: Approved notice |
+| KYC form: reload or close mid-way | Person leaves the page | Everything typed is lost; the welcome page shows again on return | — | Start again (OQ-FAC-023) |
+| KYC form: entity with no programs | BYLD certification entity has no Manage Content programs | Program select disabled | "No programs for this entity yet" | Remove the certification or pick another entity |
+| KYC form: sub-entity and program are independent | Entity chosen | Program list follows the entity only, not the chosen sub-entity; any program of the entity can be paired with any of its sub-entities | — | Requires Confirmation |
+| KYC form: non-Indian mobile | Record's mobile is not 10 digits starting 6–9 | Pre-filled mobile fails on Save & continue; review shows "+91" | "Enter a 10-digit mobile number" | Person must enter an Indian number (OQ-FAC-025) |
+| KYC form: demo data reset | Page reload after sending | Demo data restored (SH-001): the person is KYC pending again and the link opens the form | — | — |
+| KYC form: no way to open it from the portal | Training Partner wants to see the form | The list has no "open / copy KYC link" action; the form opens only by typing `/kyc/<facilitator id>` | — | OQ-FAC-021 |
 
 ## 12. Cross-Module Dependencies
 
@@ -405,7 +634,11 @@ Toast behaviour per SH-005.
 | [Settings – Access masters](settings-access-masters-prd.md) | Roles & Access stores Facilitators permissions incl. "approve"; Menu Mapping lists Facilitators | — | Not enforced (SH-002) | — |
 | [App shell & navigation](app-shell-navigation-prd.md) | Sidebar item "Facilitators"; breadcrumb "Facilitators › Verify KYC"; leave guard on sidebar, breadcrumb, search and user menu | Navigate away from Verify KYC | Leave confirmation | SH-006, SH-009 |
 | [Support desk](support-desk-prd.md) | Facilitators also raise support tickets (shown as "Facilitator") | — | Tickets are separate records; not linked to the facilitator record | — |
-| Facilitator-facing KYC / payment portal (outside this application) | Receives links, renewals, send-back notes and payment setups; supplies KYC submissions and the approval or rejection (with reason) of payment setups | Send KYC, resend, renewal, send back, send payment setup | Requires Confirmation | OQ-FAC-001..004, OQ-FAC-017 |
+| Facilitator KYC form (`/kyc/:id`, this PRD 5.7–5.10) | Public form that supplies the KYC submission; shows send-back notes | Facilitator sends the form; Training Partner sends back on Verify KYC | Submitted person moves to Approval pending; Verify KYC shows the submitted details; send-back notes appear on the form | BR-FAC-035..047 |
+| [Settings – Bank masters](settings-bank-masters-prd.md) | Source of the KYC form's **Bank name** list | Bank enabled / disabled | Only enabled banks can be chosen | 7.10 |
+| [Settings – Finance masters (Entity, Sub-entity)](settings-finance-masters-prd.md) and [Manage Content](manage-content-prd.md) (programs) | Source of the KYC form's BYLD certification Entity, Sub-entity and Program lists; "Invited by" shows the first onboarding entity | Entity / sub-entity status, programs added | Active entities, sub-entities that are not inactive, and the entity's programs are offered | 7.13 |
+| [System pages](system-pages-prd.md) / [App shell & navigation](app-shell-navigation-prd.md) | `/kyc/:id` is one of the public addresses with no portal prefix; it is never moved under `/training-partner/` | Opening the link | Opens as is, signed in or not | — |
+| Facilitator-facing emails and payment approval (outside this application) | Delivers links, renewals, send-back notices and payment setups; supplies the approval or rejection (with reason) of payment setups | Send KYC, resend, renewal, send back, send payment setup | Requires Confirmation | OQ-FAC-001..004, OQ-FAC-017 |
 
 ## 13. Acceptance Criteria
 
@@ -572,6 +805,67 @@ Toast behaviour per SH-005.
 - When I use the sun / moon button
 - Then the page switches between light and dark, and the portal keeps the same choice
 
+**AC-FAC-028: KYC link opens the welcome page**
+- Given a KYC pending facilitator who has not submitted
+- When anyone opens `/kyc/<their id>`, signed in or not
+- Then the page shows the logo, "Secure KYC form" and the theme toggle, without the sidebar or app header
+- And the welcome page shows "Invited by <entity>", "Welcome aboard, <first name>", the four stages, "About 10 minutes", "<N> short steps — go back to any of them before sending" (9 for a facilitator, 10 for a channel partner or Both), the facilitator code, "Keep these handy" with four items and **Start KYC**
+- And the address is not moved under a portal prefix
+
+**AC-FAC-029: Notice screens**
+- Given a KYC link
+- When the id is unknown, Then "This link isn’t valid" shows
+- When the person has already submitted, Then "Your KYC is already sent for approval" shows
+- When the person is Payment setup pending, Active or Agreement expired, Then "Your KYC is approved" shows
+- And none of these screens has a form or buttons
+
+**AC-FAC-030: Steps follow the type**
+- Given the form is started
+- When the person's type is Facilitator
+- Then the stepper lists Personal details, Address, Tax details, Bank details, Qualifications, Experience, BYLD certifications, Social media, Review & send
+- And when the type is Channel partner or Both, Partner firm appears before Social media and CIN number is required
+
+**AC-FAC-031: Errors only after Save & continue**
+- Given a step with empty required fields
+- When the step opens, Then no errors show
+- When I click **Save & continue**, Then every problem on the step shows under its field and the step does not change
+- And fixing a field clears its error as I type; once the step is fine, Save & continue opens the next step at the top of the page
+
+**AC-FAC-032: Stepper and Back**
+- Given I have reached step 4
+- When I click step 2 in the stepper (desktop) or use **Back**
+- Then step 2 opens with my entries kept and no errors shown
+- And steps after the furthest one reached cannot be clicked
+- And on a phone the step shows "Step N of M", "Next: <name>" and a progress bar instead of the step list
+
+**AC-FAC-033: Bank accounts**
+- Given the Bank details step
+- Then one account is shown titled "Bank account", marked "Primary", with the holder name pre-filled
+- When I add accounts, Then they are titled "Account 1", "Account 2"…, each non-primary one has **Make primary**, and **Add another bank account** disappears at 4
+- And Confirm account no. cannot be pasted into, and a different number shows "The account numbers don’t match" after Save & continue
+
+**AC-FAC-034: Review & send**
+- Given every step has passed Save & continue
+- When I reach Review & send
+- Then each step is summarised with an **Edit** link that opens that step
+- When I click **Send for approval** without a comment or the confirmation tick
+- Then "Add a short comment for your Training Partner" and "Please confirm the details are correct" show
+- When both are filled and I send
+- Then the form is replaced by "Thanks — your KYC is sent for approval"
+- And on the Facilitators list the person is now under **Approval pending**, and Verify KYC shows the details I entered
+
+**AC-FAC-035: Sent-back KYC on the form**
+- Given a Training Partner user sent my KYC back with notes
+- When I open my link
+- Then the welcome page reads "Welcome back, <first name>", lists each note under "What to change" and the button reads **Continue KYC**
+- And every step shows the "Your Training Partner asked for a few changes" banner with the same notes
+
+**AC-FAC-036: Documents**
+- Given any document upload on the form
+- When I choose a file of another type or over the size limit
+- Then the error shows at once ("Use a PDF, JPG or PNG file.", "Use a JPG or PNG image." for Signature and Logo, or "File must be under N MB.") and nothing is attached
+- When I choose a valid file, Then a file row appears whose name opens a preview, with Replace and Remove
+
 ## 14. QA Test Scenarios
 
 | Test Case ID | Related Requirement | Scenario | Preconditions | Test Data | Expected Result | Priority |
@@ -630,6 +924,26 @@ Toast behaviour per SH-005.
 | TC-FAC-052 | AC-FAC-027 | Portfolio on a phone | Portfolio open | Width 375px; scroll the page | No sideways scrolling; number tiles show icon above number; trainings / rating facts stay within the photo; top bar shows "PDF" | P2 |
 | TC-FAC-053 | AC-FAC-027 | Portfolio dark mode | Portfolio open in light mode | Click the moon; reload; open the portal | Page turns dark and stays dark after reload; the portal is dark too; Download PDF still prints a light document | P3 |
 | TC-FAC-054 | AC-FAC-027 | Portfolio top bar | Portfolio open at the top | Scroll down; scroll back up | No bar background at the top; blurred pill appears once scrolled and goes at the top; the section in view is highlighted | P3 |
+| TC-FAC-055 | AC-FAC-028, BR-FAC-035 | Open a KYC link signed out | Id of a KYC pending person who has not submitted (from the demo data) | Open `/kyc/<id>` in a private window | Welcome page; no sign-in asked; URL stays `/kyc/<id>` | P0 |
+| TC-FAC-056 | AC-FAC-028 | Open a KYC link signed in | Signed in as Training Partner | Open `/kyc/<id>` | Same public page; not moved to `/training-partner/…` | P2 |
+| TC-FAC-057 | AC-FAC-029, BR-FAC-035 | Notice screens | — | Unknown id; Approval pending person; Active person | "This link isn’t valid"; "Your KYC is already sent for approval"; "Your KYC is approved" | P1 |
+| TC-FAC-058 | AC-FAC-030, BR-FAC-036 | Steps by type | Facilitator-type and Channel partner-type persons | Start KYC | 9 steps / 10 steps with Partner firm; welcome says "9 short steps" / "10 short steps" | P1 |
+| TC-FAC-059 | AC-FAC-031, BR-FAC-037 | No errors before Save & continue | Personal details just opened | Clear Mobile, click elsewhere | No error; then Save & continue → "Enter a 10-digit mobile number", "Pick your date of birth", "Upload an image of your signature" | P1 |
+| TC-FAC-060 | 7.7 | Mobile rules | Personal details | "5876543210" / "987654321" / "9876543210" / "98a76" | Error / error / valid / field shows "9876" | P2 |
+| TC-FAC-061 | 7.7 | Alternate email same as main | Personal details | Main email in upper case | "Use a different email from your main one" | P3 |
+| TC-FAC-062 | BR-FAC-046 | Date of birth limit | Personal details | Open the date picker | Dates later than 18 years ago cannot be picked | P2 |
+| TC-FAC-063 | 7.8 | Permanent address | Address step | Untick "same as current"; Save & continue with it empty | Permanent address group shows with its errors ("Enter the address", "Choose the state", "Choose the city", "Enter the PIN code"); PIN "1234" fails, "12345" and "110001" pass | P2 |
+| TC-FAC-064 | 7.9, BR-FAC-042 | PAN / GST / CIN | Tax details | PAN "abcde1234f"; GST "07ABCDE1234F1Z5" without certificate; CIN "X123" | PAN shows "ABCDE1234F" and passes; "Upload your GST certificate"; "CIN is 21 characters, like U80100DL2015PTC123456"; GST certificate upload disabled until a GST number is typed | P1 |
+| TC-FAC-065 | AC-FAC-030, BR-FAC-036 | CIN required for partners | Channel partner, Tax details | CIN empty | "Enter your firm’s CIN"; for a Facilitator-type person it passes | P2 |
+| TC-FAC-066 | AC-FAC-033, BR-FAC-040 | Bank accounts | Bank details | Add 3 accounts; make Account 3 primary; remove it | Add button gone at 4; after removal Account 1 is primary | P2 |
+| TC-FAC-067 | 7.10 | Account number checks | Bank details | 8 digits; 9 digits + different confirm; paste into confirm; IFSC "HDFC1000572" | "Account numbers have 9 to 18 digits"; "The account numbers don’t match"; paste ignored; "IFSC is 11 characters, like HDFC0000572" | P1 |
+| TC-FAC-068 | 7.11 | Qualification years and accreditation | Qualifications | Type Accreditation, no level; start 2020, end 2018 | "Choose the level"; "Can’t be before the start year" | P2 |
+| TC-FAC-069 | 7.12, BR-FAC-047 | Experience | Experience | Two rows with the same industry; Experienced with 0 years 0 months | "You’ve added this industry already"; "Enter how long" | P2 |
+| TC-FAC-070 | 7.13 | BYLD certifications optional | BYLD certifications step | Save & continue with none; then add one and leave it empty | Moves on; then "Choose the entity", "Choose the sub-entity", "Choose the program"; Sub-entity and Program disabled until an entity is chosen | P2 |
+| TC-FAC-071 | 7.15 | Social links | Social media | "linkedin.com/in/x" / "https://www.linkedin.com/in/x" | "Paste the full link, starting with https://" / valid | P3 |
+| TC-FAC-072 | AC-FAC-034, BR-FAC-043 | Send and see it on Verify KYC | All steps valid | Comment "Please review", tick, Send for approval; then, without reloading the page (demo data lasts until reload, SH-001), go to the Facilitators list and open Approval pending | Sent notice; person under Approval pending; Verify KYC shows the PAN, banks and qualifications entered; reopening the link shows "already sent" | P0 |
+| TC-FAC-073 | AC-FAC-035, BR-FAC-044 | Sent-back form | Send back the person from TC-FAC-072 with a note on Tax details | Open the link | "Welcome back", note under "What to change", **Continue KYC**, banner on every step | P1 |
+| TC-FAC-074 | AC-FAC-036, BR-FAC-041 | Document limits | Personal details | Signature as PDF; 6 MB PAN card | "Use a JPG or PNG image."; "File must be under 5 MB." | P2 |
 
 ## 15. Open Questions and Gaps
 
@@ -655,6 +969,12 @@ Toast behaviour per SH-005.
 | OQ-FAC-018 | Payment setup: editing while sent | Edit & resend replaces a setup that is still with the facilitator, with no withdrawal step or notice to them; every send and rejection is now kept in the revision log (BR-FAC-033) | The person may act on an outdated setup | Decide whether editing while sent is allowed and how the earlier version is withdrawn | Open |
 | OQ-FAC-019 | Portfolio: participant feedback | "What participants say" shows sample comments; the "how I work" points and the About text are generated, not written by the facilitator | A client-facing page must not show invented quotes | Connect real session feedback (with consent) and decide whether facilitators can write their own bio and approach | Open |
 | OQ-FAC-020 | Portfolio: sharing | The portfolio opens only for signed-in Training Partner users; it contains personal contact details | Clients can't open the link; privacy of contact details | Decide whether a public share link is needed, what it hides, and whether it expires | Open |
+| OQ-FAC-021 | KYC form: reaching the link | The Facilitators list has no "open" or "copy KYC link" action; the form opens only by typing `/kyc/<id>`. Because demo data lasts until reload (SH-001), a typed address resets it, so a submission cannot easily be followed through to Verify KYC in the demo | Training Partner users and QA cannot see or test the facilitator's journey end to end | Add a "Copy KYC link" / "Preview KYC form" action, or confirm the link is email-only | Open |
+| OQ-FAC-022 | KYC form: security | The link is just the record id; anyone holding it can open and send the form, with no expiry, one-time code or identity check, and it shows the person's name, email, mobile and address | Personal and bank data could be filled in or seen by someone else | Define link tokens, expiry and any verification (e.g. OTP to the email or mobile) | Open |
+| OQ-FAC-023 | KYC form: saving progress | Nothing is saved until the final send; reloading or closing the page loses all entries, and there is no leave warning, although the welcome page says "go back to any of them before sending" | A 10-minute form with many uploads is easy to lose | Decide on draft saving and a leave warning | Open |
+| OQ-FAC-024 | KYC form: after a send-back | The form starts again from the pre-filled values only; the earlier submission (PAN, banks, qualifications, documents) is not loaded, even for sections marked Valid | The person must re-enter and re-upload everything to fix one section | Decide whether to pre-fill from the last submission and lock or highlight only the sections to change | Open |
+| OQ-FAC-025 | KYC form: country and mobile | Mobile numbers must be 10 digits starting 6–9 (Indian) whatever Country is chosen, and the review shows "+91"; the record's own mobile may follow another country's rule (Add facilitator allows 6–14 digits outside India) | Facilitators outside India cannot complete the form | Apply the country's dial code and length rule, as on Add facilitator | Open |
+| OQ-FAC-026 | KYC form: final check | **Send for approval** checks only the Review step; a step changed after it was passed and left via the stepper or an Edit link is not re-checked (BR-FAC-038). Upper limits for qualifications and industries are not defined | Incomplete or invalid KYC data could reach Verify KYC | Check every step on send and jump to the first step with errors (as Payment setup does); confirm item limits | Open |
 
 ## 16. PRD Completeness Checklist
 
@@ -674,3 +994,6 @@ Toast behaviour per SH-005.
 - [x] Acceptance criteria: Complete
 - [x] QA scenarios: Complete
 - [ ] External communications (emails, links): Incomplete (see OQ-FAC-001)
+- [x] Facilitator KYC form (welcome page, steps, field rules, review & send, notice screens): Complete (sections 5.7–5.10, 7.7–7.16)
+- [ ] KYC form security, draft saving and send-back pre-fill: Incomplete (see OQ-FAC-022..024)
+- [ ] KYC form final validation and non-Indian mobiles: Incomplete (see OQ-FAC-025, OQ-FAC-026)

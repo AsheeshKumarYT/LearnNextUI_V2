@@ -7,10 +7,10 @@
 | PRD title | My Profile PRD |
 | Module name | My Profile |
 | Document ID | PRD-PROF |
-| Version | 1.3 |
+| Version | 1.4 |
 | Documentation status | Draft (derived from the current build) |
 | Module implementation status | Partially Implemented (personal details, profile picture and cover are saved and remembered in this browser; the password change is a simulation with a fixed demo code that does not change the sign-in password; "My activity" records only profile and password changes made on this page) |
-| Last updated | 2026-11-05 (v1.3: naming: LearnNext Portal, "Training Partner" replaces "Admin"; page also used by Super Admin) · 2026-11-03 (v1.1: phone layout; v1.2: cover picker with Static / Animated covers and a live preview, 12 static covers, slim drag-and-drop photo uploader, avatar tweaks, tabbed layout on phones) |
+| Last updated | 2026-11-30 (v1.4: portal pages now carry the role prefix in their address; see the page-address note under section 3). 2026-11-05 (v1.3: naming: LearnNext Portal, "Training Partner" replaces "Admin"; page also used by Super Admin) · 2026-11-03 (v1.1: phone layout; v1.2: cover picker with Static / Animated covers and a live preview, 12 static covers, slim drag-and-drop photo uploader, avatar tweaks, tabbed layout on phones) |
 | Phone layout (v1.1–1.2) | **Tabs like Client details:** the profile banner with section tabs joined to its bottom edge — **Personal details** (the form), **Security** (Security + Account cards), **Activity** (summary + timeline, its own heading hidden) — one section at a time, the open tab kept in the address (/profile?tab=security / activity) and the tab bar pinned under the top bar while scrolling. Desktop keeps the one-page layout. Contact strip, password panel and activity summary lose their inner boxes (rows under dashed lines; the activity summary shows only the period, count and comparison — no "By type" list on phones); password key tile and the one-time-code hint hidden; shorter card sub-texts ("Your details on LearnNext.", "Password and sign-in.", "Set by your organisation.", "Your latest actions."). See SH-013. |
 | Related modules/pages | [Authentication](authentication-prd.md), [App shell and navigation](app-shell-navigation-prd.md), [Dashboard](dashboard-prd.md), [Client detail](client-detail-prd.md) (Activity tab), [System pages](system-pages-prd.md), [Settings: access masters](settings-access-masters-prd.md), [Support desk](support-desk-prd.md), [Shared requirements](../shared-requirements.md) |
 
@@ -43,6 +43,8 @@ In the current build all data is demo data (SH-001). Profile changes are remembe
 | Change password dialog | Change the password after one-time-code verification | Training Partner user | Choose channel, **Send code**, enter code, **Verify code**, **Resend code**, enter new password, **Update password**, **Done** | Security, My activity |
 | Account | Read-only account facts | Training Partner user | Copy employee ID | [settings-access-masters-prd.md](settings-access-masters-prd.md) (roles) |
 | My activity | Own recent actions | Training Partner user | Filter by type and date range, **Clear**, **Show more**, **Secure your account** | Change password dialog |
+
+**Page addresses (2026-11-30):** My Profile lives under the signed-in role's prefix: `/training-partner/profile`, `/super-admin/profile` or `/participant/profile` (the Participant portal also offers My Profile, see [participant-portal-prd.md](participant-portal-prd.md)). Paths in this PRD are written without the prefix; addresses without it are corrected on load (SH-009; [app-shell-navigation-prd.md](app-shell-navigation-prd.md) 5.18).
 
 ## 4. User Roles and Access
 

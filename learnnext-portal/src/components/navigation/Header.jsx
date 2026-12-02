@@ -33,12 +33,12 @@ export function Header({ onOpenSearch }) {
     <header
       className={cn(
         // Phones: a firmer bottom line so the bar reads as separate from the page (the near-white glass edge vanished)
-        'sticky top-0 z-30 border-b border-glass-border glass-strong transition-transform duration-300 ease-out max-md:border-border-strong motion-reduce:transition-none',
+        'sticky top-0 z-30 border-b border-glass-border glass-strong transition-transform duration-300 ease-out max-sm:border-border-strong motion-reduce:transition-none',
         hidden && '-translate-y-full',
       )}
     >
       <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
-                <LogoMark className="size-7 md:hidden" />
+                <LogoMark className="size-7 sm:hidden" />
         <Breadcrumbs items={crumbs} onLinkClick={(e, to) => interceptLeave(to) && e.preventDefault()} className="hidden min-w-0 flex-1 sm:block" />
         <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-text sm:hidden">{meta?.title}</span>
 

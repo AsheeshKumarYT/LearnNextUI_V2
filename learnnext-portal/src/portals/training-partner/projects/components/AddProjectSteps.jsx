@@ -1,4 +1,5 @@
-import { AlertCircle, Calendar, Check, Copy, DatabaseZap, FilePlus, FolderKanban, Hash, Info, PenLine, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { AlertCircle, Calendar, Check, Copy, DatabaseZap, FilePlus, FolderKanban, Hash, Info, PenLine, Pencil, Sparkles } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { startOfDay } from '@/utils/formatDate';
 import { Button, Card, CardHeader, DatePicker, FormField, Input, SearchableSelect, Select } from '@/components/ui';
@@ -71,6 +72,75 @@ export function CrmBanner({ what, opp, clientName }) {
   );
 }
 
+/**
+ * The fetched opportunity: the program, the client and OPP, then the rest on one line. Edit opens fields for Program,
+ * Delivered by, Starts and Seats (the values carry on to the next steps); Change fetches another.
+ */
+function FetchedOpportunity({ v, set, opp, lookups, onChange }) {
+  const [editing, setEditing] = useState(false);
+  // One quiet line with the rest (picked from previews: "One compact block")
+  const line = [v.programType, v.subEntity, v.firstDay ? `from ${shortDate(v.firstDay)}` : null, v.participants ? `${v.participants} people` : null].filter(Boolean);
+  return (
+    <div className="max-w-3xl animate-fade-in rounded-xl border border-border-strong bg-surface/70 dark:bg-surface-sunken/60">
+      <div className="flex items-start gap-4 px-5 py-4">
+        <ClientLogo client={opp.client} size="md" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-semibold leading-6 text-text">{v.program}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[13px] leading-5 text-text-secondary">
+            <span className="truncate">{opp.client.name}</span>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1 text-success">
+              <Check className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
+              OPP-{opp.oppId}
+            </span>
+          </p>
+          <p className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] leading-5 text-text-muted">
+            {line.map((x, i) => (
+              <span key={x} className="inline-flex items-center gap-2.5">
+                {i > 0 && <span className="size-1 rounded-full bg-text-muted/50" aria-hidden="true" />}
+                {x}
+              </span>
+            ))}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button variant={editing ? 'secondary' : 'ghost'} size="sm" leftIcon={editing ? Check : Pencil} onClick={() => setEditing((e) => !e)}>
+            {editing ? 'Done' : 'Edit'}
+          </Button>
+          {!editing && (
+            <Button variant="ghost" size="sm" onClick={onChange}>
+              Change
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {editing && (
+        <div className="grid animate-fade-in grid-cols-1 gap-4 border-t border-border px-4 py-4 sm:grid-cols-2">
+          <FormField label="Program" required>
+            <SearchableSelect
+              options={lookups.programs.map((p) => ({ value: p.name, label: p.name, description: p.type }))}
+              value={v.program}
+              onChange={(name) => set('program', name)}
+              placeholder="Choose a program"
+              searchPlaceholder="Search programs…"
+            />
+          </FormField>
+          <FormField label="Delivered by" required>
+            <Select options={lookups.deliveredBy.map((d) => ({ value: d.subEntity, label: d.subEntity }))} value={v.subEntity} onChange={(e) => set('subEntity', e.target.value)} />
+          </FormField>
+          <FormField label="Starts" required>
+            <DatePicker value={v.firstDay} onChange={(d) => set('firstDay', d ? startOfDay(d) : null)} minDate={startOfDay(new Date())} />
+          </FormField>
+          <FormField label="Seats">
+            <Input type="number" min={1} value={v.participants ?? ''} onChange={(e) => set('participants', e.target.value ? Math.max(1, Number(e.target.value)) : null)} />
+          </FormField>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Step 1 — do you have an opportunity ID? Yes: fetch it from the CRM. No: client, program and who delivers it. */
 export function StartStep({ v, set, err, lookups, oppError, looking, onFetch, onChange }) {
   const opp = v.opp;
@@ -105,25 +175,7 @@ export function StartStep({ v, set, err, lookups, oppError, looking, onFetch, on
 
         {v.start === 'yes' &&
           (opp ? (
-            <div className="flex max-w-md animate-fade-in items-start gap-3.5 rounded-xl border border-border-strong bg-surface/70 p-4 dark:bg-surface-sunken/60">
-              <ClientLogo client={opp.client} size="md" />
-              <div className="min-w-0 flex-1">
-                <p className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-text">{opp.client.name}</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-px text-[11px] font-semibold text-success">
-                    <Check className="size-3" strokeWidth={3} aria-hidden="true" />
-                    OPP-{opp.oppId}
-                  </span>
-                </p>
-                <p className="mt-1 text-[13px] font-medium text-text">{opp.program}</p>
-                <p className="mt-0.5 text-xs text-text-muted">
-                  {opp.programType} · {opp.subEntity} · from {shortDate(opp.start)} · {opp.participants} people
-                </p>
-              </div>
-              <Button variant="ghost" size="sm" onClick={onChange}>
-                Change
-              </Button>
-            </div>
+            <FetchedOpportunity v={v} set={set} opp={opp} lookups={lookups} onChange={onChange} />
           ) : (
             <div className="max-w-md animate-fade-in">
               <FormField label="Opportunity ID" required error={oppError ?? err('opp')} helper="Demo: any 4 digits — ones ending in 0 aren’t found.">

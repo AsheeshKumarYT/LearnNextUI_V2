@@ -70,7 +70,7 @@ export function Sidebar({ collapsed, onToggleCollapse, canCollapse }) {
   return (
     <aside
       className={cn(
-        'fixed inset-y-0 left-0 z-40 hidden border-r border-glass-border glass-strong shadow-[1px_0_16px_-4px_rgb(var(--ln-shadow-color)/0.16)] transition-[width] duration-200 ease-out md:block',
+        'fixed inset-y-0 left-0 z-40 hidden border-r border-glass-border glass-strong shadow-[1px_0_16px_-4px_rgb(var(--ln-shadow-color)/0.16)] transition-[width] duration-200 ease-out sm:block',
         collapsed ? 'w-[72px]' : 'w-[228px]',
       )}
     >

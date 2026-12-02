@@ -25,7 +25,7 @@ export function BottomNav({ onMore, moreOpen }) {
       // Frosted like the top bar (asked for: content showing through un-blurred looked messy) — 85% surface + an 18px
       // blur, a firmer top line and a long, faint upward shadow. The two bars are the only blurred things on phones (the
       // cards and page background don't blur), so scrolling stays smooth
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border-strong bg-[color-mix(in_srgb,var(--ln-surface)_85%,transparent)] pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_-16px_rgb(15_23_42/0.22)] backdrop-blur-[18px] backdrop-saturate-150 md:hidden dark:bg-[color-mix(in_srgb,var(--ln-surface-secondary)_85%,transparent)]"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border-strong bg-[color-mix(in_srgb,var(--ln-surface)_85%,transparent)] pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_-16px_rgb(15_23_42/0.22)] backdrop-blur-[18px] backdrop-saturate-150 sm:hidden dark:bg-[color-mix(in_srgb,var(--ln-surface-secondary)_85%,transparent)]"
     >
       {/* One column per tab + More (Training Partner 4 + 1, Super Admin 1 + 1) */}
       <ul className="mx-auto grid h-[70px] max-w-lg px-1" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>

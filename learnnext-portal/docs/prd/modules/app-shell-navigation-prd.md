@@ -7,15 +7,15 @@
 | PRD title | App Shell and Navigation PRD |
 | Module name | App Shell and Navigation |
 | Document ID | PRD-SHELL |
-| Version | 1.7 |
+| Version | 1.8 |
 | Documentation status | Draft (derived from the current build) |
-| Module implementation status | Partially Implemented (sidebar, header, breadcrumbs, theme, user menu, footer, global search, role-based shells (Training Partner, Super Admin) and the unsaved-changes guard work; notifications are demo items with no page of their own, the Help & Support drawer cannot be opened, and nine menu items open a placeholder) |
-| Last updated | 2026-11-19 (v1.7: **Projects** is now a built page ([projects-prd.md](projects-prd.md)) and no longer opens the placeholder; nine placeholder menu items remain; the search palette also finds projects and offers "Add project"; breadcrumbs "Projects › Add project" and "Projects › Program"). 2026-11-06 (v1.6: **Settings** moved after **Reports** as the last main menu item — in the sidebar, the phone "More" sheet and the search "Jump to" list). 2026-11-05 (v1.5, 2026-11-05: the shell follows the chosen role — Training Partner shell as before, Super Admin shell with only Manage Clients and My Profile; **Switch role** in the user menu for logins with several roles; **Settings** in the user menu only for roles that may open it; the line under the sidebar logo names the role; toasts sit at the top on phones; "Admin" renamed "Training Partner". Earlier, from 2026-11-03 — v1.1: bottom tab bar on phones, tablet sidebar opens over the page, no header hamburger, theme button hidden on phones, phone layout rules; v1.2: installable app (PWA) — install card, offline start, update-on-Reload; v1.3: notifications as a grouped bottom sheet on phones, every dropdown a bottom sheet on phones, frosted header / tab bar with firmer edges; v1.4 (2026-11-04): calmer menu rows in phone sheets, a tap on a sheet's dimmed area only closes the sheet, pinned search in picker sheets, sheets / dialogs / drawers stay above the on-screen keyboard) |
-| Related modules/pages | [Authentication](authentication-prd.md), [Dashboard](dashboard-prd.md), [Profile](profile-prd.md), [All Clients](clients-prd.md), [Client detail](client-detail-prd.md), [Projects](projects-prd.md), [Manage Content](manage-content-prd.md), [Facilitators](facilitators-prd.md), [Support desk](support-desk-prd.md), [Settings hub](settings-hub-prd.md), [Settings: Users & Access](settings-access-masters-prd.md), [System pages](system-pages-prd.md), [Super Admin portal (PRD-SA)](super-admin-prd.md), [Shared requirements](../shared-requirements.md) |
+| Module implementation status | Partially Implemented (sidebar, header, breadcrumbs, theme, user menu, footer, global search, role-based shells (Training Partner, Super Admin, Participant), role-prefixed addresses and the unsaved-changes guard work; notifications are demo items with no page of their own, the Help & Support drawer cannot be opened, and nine menu items open a placeholder) |
+| Last updated | 2026-11-30 (v1.8: every signed-in portal page's address now starts with its portal — `/training-partner/…`, `/super-admin/…`, `/participant/…` — and wrong or missing prefixes are corrected on load (5.18, BR-SHELL-032, BR-SHELL-033); new **Participant shell** with Dashboard and My Learnings (both "on its way" pages) plus My Profile (5.17, BR-SHELL-034)). 2026-11-19 (v1.7: **Projects** is now a built page ([projects-prd.md](projects-prd.md)) and no longer opens the placeholder; nine placeholder menu items remain; the search palette also finds projects and offers "Add project"; breadcrumbs "Projects › Add project" and "Projects › Program"). 2026-11-06 (v1.6: **Settings** moved after **Reports** as the last main menu item — in the sidebar, the phone "More" sheet and the search "Jump to" list). 2026-11-05 (v1.5, 2026-11-05: the shell follows the chosen role — Training Partner shell as before, Super Admin shell with only Manage Clients and My Profile; **Switch role** in the user menu for logins with several roles; **Settings** in the user menu only for roles that may open it; the line under the sidebar logo names the role; toasts sit at the top on phones; "Admin" renamed "Training Partner". Earlier, from 2026-11-03 — v1.1: bottom tab bar on phones, tablet sidebar opens over the page, no header hamburger, theme button hidden on phones, phone layout rules; v1.2: installable app (PWA) — install card, offline start, update-on-Reload; v1.3: notifications as a grouped bottom sheet on phones, every dropdown a bottom sheet on phones, frosted header / tab bar with firmer edges; v1.4 (2026-11-04): calmer menu rows in phone sheets, a tap on a sheet's dimmed area only closes the sheet, pinned search in picker sheets, sheets / dialogs / drawers stay above the on-screen keyboard) |
+| Related modules/pages | [Authentication](authentication-prd.md), [Dashboard](dashboard-prd.md), [Profile](profile-prd.md), [All Clients](clients-prd.md), [Client detail](client-detail-prd.md), [Projects](projects-prd.md), [Manage Content](manage-content-prd.md), [Facilitators](facilitators-prd.md), [Support desk](support-desk-prd.md), [Settings hub](settings-hub-prd.md), [Settings: Users & Access](settings-access-masters-prd.md), [System pages](system-pages-prd.md), [Super Admin portal (PRD-SA)](super-admin-prd.md), [Participant portal (PRD-PTP)](participant-portal-prd.md), [Shared requirements](../shared-requirements.md) |
 
 ## 2. Purpose and Objective
 
-The app shell is the frame that surrounds every signed-in page of LearnNext Portal. Its menu, page names, search sources and extras follow the role the user chose at sign-in ([authentication-prd.md](authentication-prd.md)): this PRD describes the Training Partner shell in full and the Super Admin shell's differences (5.16; the Super Admin pages themselves are in [PRD-SA](super-admin-prd.md)). It gives a Training Partner:
+The app shell is the frame that surrounds every signed-in page of LearnNext Portal. Its menu, page names, search sources and extras follow the role the user chose at sign-in ([authentication-prd.md](authentication-prd.md)): this PRD describes the Training Partner shell in full, the Super Admin shell's differences (5.16; the Super Admin pages themselves are in [PRD-SA](super-admin-prd.md)), the Participant shell (5.17; [PRD-PTP](participant-portal-prd.md)) and the role-prefixed page addresses (5.18). It gives a Training Partner:
 
 - a single, consistent menu to reach every module, on phones, tablets and desktops;
 - a header that names the current page (breadcrumb) and holds search, notifications, theme and the user menu;
@@ -40,6 +40,8 @@ The objective is that a user can always tell where they are (and in which role),
 | Theme menu | Choose Light, Dark or System theme | Training Partner | Pick a theme | All pages, auth pages |
 | User menu | Signed-in identity and personal actions | Training Partner, Super Admin | **My Profile**, **Settings** (roles that may open it), **Switch role** (logins with several roles), Theme, **Log out** | [profile-prd.md](profile-prd.md), [settings-hub-prd.md](settings-hub-prd.md), [authentication-prd.md](authentication-prd.md) |
 | Super Admin shell (added v1.5) | The same frame with only the Super Admin's pages | Super Admin | **Manage Clients**, My Profile (user menu), search, theme, **Switch role**, **Log out** | [PRD-SA](super-admin-prd.md) |
+| Participant shell (added v1.8) | The same frame with only the Participant's pages | Participant | **Dashboard**, **My Learnings**, My Profile (user menu), search, theme, **Switch role**, **Log out** | [PRD-PTP](participant-portal-prd.md) |
+| Role-prefixed addresses (added v1.8) | Every portal page's address names the portal it belongs to | Every signed-in role | Open, bookmark or share a page address | Every portal page; public pages keep plain addresses |
 | Footer | Copyright and status line | Training Partner | View only | Every portal page |
 | Placeholder page ("Nothing here yet") | Stand-in for menu items not built yet | Training Partner | View only | Finance (6 pages), Assessments, Polls & Surveys, Reports |
 | Unsaved-changes leave guard | Ask before leaving a page with unsaved work | Training Partner | **Discard** / **Keep editing**, **Discard and leave** / **Stay**, **Leave** / **Stay** | Add client, Edit client, Program content, Verify KYC |
@@ -52,9 +54,10 @@ The objective is that a user can always tell where they are (and in which role),
 |---|---|---|---|
 | Training Partner (signed in) | The Training Partner shell appears on every Training Partner page (SH-002) | Every action in this PRD | None. The full menu, including the "Dev only" section, is shown to every Training Partner |
 | Super Admin (signed in) | The Super Admin shell (5.16) on Manage Clients pages and My Profile | Navigate, search, theme, My Profile, Switch role, Log out | No Training Partner menu items, notifications, Settings, Support desk card or Dev only section; other addresses redirect to Manage Clients (BR-AUTH-021) |
+| Participant (signed in) | The Participant shell (5.17) on Dashboard, My Learnings and My Profile | Navigate, search, theme, My Profile, Switch role, Log out | No notifications, Settings, Support desk card, Dev only section or "More" tiles; other addresses redirect to the Participant's Dashboard (BR-SHELL-034) |
 | Signed in, no role chosen / role not ready | None | — | The shell is not shown: the role picker or the coming-soon screen appears instead ([authentication-prd.md](authentication-prd.md)) |
 | Visitor (not signed in) | None | None | Every portal page redirects to Sign in (SH-003); the shell is never shown |
-| Facilitator, Participant, Client SPOC | None | None | Their portals are not built (coming soon). In the Training Partner portal they appear as records (SH-002) |
+| Facilitator, Client SPOC | None | None | Their portals are not built (coming soon). In the Training Partner portal they appear as records (SH-002). A facilitator can open the public KYC form (`/kyc/:id`) without the shell ([facilitators-prd.md](facilitators-prd.md)) |
 
 Within the Training Partner shell, roles and menu permissions defined in [Settings: Users & Access](settings-access-masters-prd.md) (Roles & Access, Menu Mapping & Access) are **not** applied to the sidebar, search or header (SH-002, OQ-SHELL-012). The portal role chosen at sign-in decides which shell is shown (BR-SHELL-028).
 
@@ -250,6 +253,32 @@ The Super Admin uses the same frame (sidebar / icon rail, header, bottom tab bar
 | Bottom tab bar (phones) | App-style navigation | Tap | Two tabs: **Clients** (Manage Clients) and **More**. **More** opens the sheet with only the user's photo, name, "Super Admin · View profile" and × — no module tiles, no Support tile and no Finance group | BR-SHELL-022, BR-SHELL-029 | — |
 | Other addresses | Keep the Super Admin on its pages | Open the Dashboard, Settings, Facilitators, Support desk, System pages or a placeholder page address | Redirects to Manage Clients without a message | BR-AUTH-021 | Manage Clients |
 
+### 5.17 Participant shell (added v1.8)
+
+The Participant uses the same frame as the other roles with only its own content. Its pages are placeholders for now ([PRD-PTP](participant-portal-prd.md)).
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Sidebar | Participant menu | Click | Two items: **Dashboard** and **My Learnings**. The logo line reads "Participant". No Finance group, no "Dev only" section and no Support desk card | BR-SHELL-034 | The page opens |
+| Breadcrumbs and tab titles | Page name | View | "Dashboard", "My Learnings", "My Profile". Tab titles follow as "<page> · LearnNext" | BR-SHELL-007, BR-SHELL-008 | — |
+| Header | Global tools | View | Search, theme menu and user menu as in 5.4; **no notifications bell** | BR-SHELL-034 | — |
+| User menu | Personal actions | Click | **My Profile**, **Switch role** (logins with several roles), the Theme options and **Log out**. No **Settings** | BR-SHELL-030, BR-SHELL-031 | — |
+| Search palette | Jump and find | Ctrl+K / ⌘K | "Jump to" lists **Dashboard** and **My Learnings**. Typed search covers pages only (Dashboard, My Learnings, My Profile) | BR-SHELL-010 | Page opens |
+| Bottom tab bar (phones) | App-style navigation | Tap | Tabs **Home** (Dashboard), **Learnings** (My Learnings) and **More**. **More** opens the sheet with only the user's photo, name, "Participant · View profile" and × | BR-SHELL-022, BR-SHELL-034 | — |
+| Other addresses | Keep the Participant on its pages | Open any other portal address (for example Clients or Settings) | Redirects to the Participant's Dashboard without a message | BR-SHELL-034 | Dashboard |
+
+### 5.18 Role-prefixed page addresses (added v1.8)
+
+Every signed-in portal page's address starts with the portal it belongs to, so a link always says whose page it is. The page paths written in the module PRDs leave the prefix out (`/clients` means `/training-partner/clients` for a Training Partner and `/super-admin/clients` for a Super Admin).
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Portal prefix | Name the portal in the address | Open any portal page | Training Partner pages: `/training-partner/…` (for example `/training-partner/dashboard`, `/training-partner/projects/<id>/programs/<id>`). Super Admin: `/super-admin/…` (`/super-admin/clients`). Participant: `/participant/…` (`/participant/my-learnings`). `/facilitator/…` and `/client-spoc/…` are reserved for those portals once built | BR-SHELL-032 | The address bar shows the prefix |
+| Pages without a prefix | Keep public and system pages shareable by anyone | Open Sign in, Forgot / Reset password, Reset success, the role picker, the "on its way" screen, a KYC link or a system page | Their addresses stay plain: `/login`, `/forgot-password`, `/reset-password`, `/reset-success`, `/choose-role`, `/coming-soon`, `/kyc/:id`, `/error`, `/maintenance`, `/session-expired`. The full-screen not-found page shows for unknown addresses | BR-SHELL-032 | — |
+| Address correction | Old, typed or shared links still work | Open a portal page with no prefix (`/clients`), a stale prefix, or another portal's prefix (`/super-admin/clients` while signed in as Training Partner) | The address is corrected in place (no extra history entry) to the signed-in role's prefix before the page opens; the role's page limits then apply (Super Admin and Participant are sent to their home when the page is not theirs) | BR-SHELL-033 | The correct page under the right prefix |
+| Switch role / sign out | Keep the prefix in step with the role | **Switch role** and continue as another role; **Log out** | The new role's pages open under its prefix; after signing out the plain `/login` address shows. Browser Back / Forward across a role change recalculates the prefix | BR-SHELL-033 | — |
+| Copied and new-tab links | Share the full address | **Copy link** (Projects), **View portfolio** (Facilitators, new tab) | The copied or opened address includes the prefix | BR-SHELL-032 | — |
+
 ## 6. User Workflow
 
 ### 6.1 Navigate to a page from the sidebar
@@ -362,10 +391,13 @@ The Super Admin uses the same frame (sidebar / icon rail, header, bottom tab bar
 | BR-SHELL-025 | Installable app | The application can be installed as an app (name and short name "LearnNext", opens Dashboard full screen — each role's home after sign-in — portrait, brand blue) and keeps its own files on the device so it opens instantly and loads offline | Live HTTPS site | — | — | — |
 | BR-SHELL-026 | Install card | Shown on phones to signed-in users who have not installed the app; Android gets an **Install** button, iPhone / iPad the Share → Add to Home Screen hint; × or declining hides it for 14 days | Phones | Never on desktop or inside the installed app | — | "Install LearnNext" |
 | BR-SHELL-027 | Update on request | A newly published version waits until the user taps **Reload** in the update toast; checked at start and hourly | Every page | Never swapped in mid-task | — | "New version available" / "Reload to get the latest LearnNext." |
-| BR-SHELL-028 | Shell follows the role | The chosen role decides the shell's menu, logo line, phone tabs, "More" tiles, page names, search sources, notifications bell and sidebar card. Training Partner: everything in this PRD. Super Admin: 5.16. Other roles have no shell yet | Every signed-in page | — | — | — |
+| BR-SHELL-028 | Shell follows the role | The chosen role decides the shell's menu, logo line, phone tabs, "More" tiles, page names, search sources, notifications bell and sidebar card. Training Partner: everything in this PRD. Super Admin: 5.16. Participant: 5.17. Facilitator and Client SPOC have no shell yet | Every signed-in page | — | — | — |
 | BR-SHELL-029 | Super Admin shell | Menu = **Manage Clients** only (plus My Profile in the user menu); no notifications bell, no Support desk card, no Dev only section, no "More" tiles; phone tabs **Clients** and **More** | Super Admin | Details in [PRD-SA](super-admin-prd.md) | — | — |
 | BR-SHELL-030 | Settings in the user menu | **Settings** appears in the user menu only for roles that may open the Settings pages (Training Partner yes, Super Admin no) | User menu | — | — | — |
 | BR-SHELL-031 | Switch role entry | **Switch role** appears in the user menu only when the login holds more than one role; it respects the leave guard (BR-SHELL-014) and then follows BR-AUTH-023 | User menu | — | — | — |
+| BR-SHELL-032 | Role-prefixed addresses | Every signed-in portal page's address starts with the role's prefix (`/training-partner`, `/super-admin`, `/participant`; `/facilitator` and `/client-spoc` reserved). Public and system pages (`/login`, `/forgot-password`, `/reset-password`, `/reset-success`, `/choose-role`, `/coming-soon`, `/kyc/:id`, `/error`, `/maintenance`, `/session-expired`) have no prefix | Every page | Menus, breadcrumbs, search results, copied links and new-tab links all use the prefixed address | — | — |
+| BR-SHELL-033 | Address correction | An address with a missing, wrong, stale or other portal's prefix is replaced in place by the signed-in role's prefix; when no role is chosen (signed out, or on the role picker) the prefix is dropped. Switching role or signing out moves to the new prefix | Opening any address; role change; sign out; Back / Forward | No message; the page then follows the role's page limits (SH-003) | — | — |
+| BR-SHELL-034 | Participant shell | Menu = **Dashboard** and **My Learnings** (plus My Profile in the user menu); no notifications bell, no Support desk card, no Dev only section, no "More" tiles; phone tabs **Home**, **Learnings** and **More**; any other address opens the Participant's Dashboard | Participant | Details in [PRD-PTP](participant-portal-prd.md) | — | — |
 | BR-SHELL-021 | Notifications page [Not Implemented] | A full notifications history page is implied but does not exist | — | — | Opening a notifications address | Full-screen not-found page ([system-pages-prd.md](system-pages-prd.md)) |
 
 ## 9. Success Messages and User Feedback
@@ -560,6 +592,23 @@ The shell itself has no filters, tables or pagination; list pages follow SH-008.
 - Then the "Continue as" picker opens
 - When I continue as Super Admin
 - Then Manage Clients opens inside the Super Admin shell
+- And the address changes from `/training-partner/facilitators` to `/super-admin/clients`
+
+**AC-SHELL-019: Role-prefixed addresses**
+- Given I continued as Training Partner
+- When I open All Clients from the sidebar
+- Then the address reads `/training-partner/clients`
+- When I type `/clients` or `/super-admin/clients` in the address bar
+- Then the address is corrected to `/training-partner/clients` and All Clients opens
+- And `/login`, `/choose-role` and a `/kyc/<id>` link keep their plain addresses
+
+**AC-SHELL-020: Participant shell**
+- Given I continued as Participant
+- Then the sidebar shows **Dashboard** and **My Learnings**, the logo line reads "Participant", and there is no notifications bell, Support desk card or "Dev only" section
+- And the address reads `/participant/dashboard`
+- When I open `/participant/clients`
+- Then the Participant's Dashboard opens
+- And on a phone the tab bar shows **Home**, **Learnings** and **More**
 
 ## 14. QA Test Scenarios
 
@@ -616,6 +665,14 @@ The shell itself has no filters, tables or pagination; list pages follow SH-008.
 | TC-SHELL-049 | BR-SHELL-029 | Super Admin on phone | 375 px, Super Admin | Tap **More** | Tabs **Clients** + **More**; sheet holds only the profile row | P3 |
 | TC-SHELL-050 | AC-SHELL-018 | Switch role menu item | Demo account (4 roles) | Open user menu; choose **Switch role** | Item present; picker opens; chosen role's home opens after Continue | P1 |
 | TC-SHELL-051 | BR-SHELL-014 | Switch role respects guard | Verify KYC with a section marked | **Switch role** | "Leave without finishing?" | P2 |
+| TC-SHELL-053 | AC-SHELL-019 | Prefix on every page | Training Partner | Open Dashboard, a client, a program workspace, a Settings master | Addresses start with `/training-partner/` | P1 |
+| TC-SHELL-054 | BR-SHELL-033 | Old address corrected | Training Partner, signed in | Type `/projects` | Address becomes `/training-partner/projects`; Projects opens | P1 |
+| TC-SHELL-055 | BR-SHELL-033 | Another portal's prefix | Signed in as Super Admin | Open `/training-partner/dashboard` | Address becomes `/super-admin/…` and Manage Clients opens (Dashboard is not a Super Admin page) | P1 |
+| TC-SHELL-056 | BR-SHELL-033 | Prefix follows role change | Training Partner on Facilitators | **Switch role** → Participant; then **Log out** | `/choose-role`, then `/participant/dashboard`; after log out `/login` | P1 |
+| TC-SHELL-057 | BR-SHELL-032 | Public pages stay plain | Signed out | Open `/training-partner/login`; open `/kyc/<id>` | Address becomes `/login`; the KYC link opens unprefixed | P2 |
+| TC-SHELL-058 | BR-SHELL-032 | Copied link includes prefix | Projects list | **Copy link** on a project; paste | Pasted address starts with `/training-partner/projects` | P2 |
+| TC-SHELL-059 | AC-SHELL-020 | Participant shell | Continue as Participant | View sidebar, header, user menu; press Ctrl+K | Dashboard + My Learnings; no bell; no Settings; Jump to = Dashboard, My Learnings | P1 |
+| TC-SHELL-060 | BR-SHELL-034 | Participant page limits | Participant | Open `/participant/settings`, `/participant/profile` | Settings → Participant Dashboard; My Profile opens | P2 |
 | TC-SHELL-052 | 5.14 | Toast position by width | Trigger a toast (e.g. save a client) | 375 px; 700 px; 1280 px | Top, just under the header; bottom-right above the tab bar; bottom-right | P2 |
 
 ## 15. Open Questions and Gaps
@@ -642,7 +699,7 @@ The shell itself has no filters, tables or pagination; list pages follow SH-008.
 ## 16. PRD Completeness Checklist
 
 - [x] Page purpose and objective: Complete
-- [x] Pages and features inventory: Complete (sidebar, rail, drawer, Dev only, Support desk card, header, breadcrumbs, search, notifications, theme, user menu, footer, placeholder, leave guard, shortcuts, Help drawer)
+- [x] Pages and features inventory: Complete (sidebar, rail, drawer, Dev only, Support desk card, header, breadcrumbs, search, notifications, theme, user menu, footer, placeholder, leave guard, shortcuts, Help drawer, Super Admin and Participant shells, role-prefixed addresses)
 - [x] User roles and access: Complete
 - [x] Page functionality and behaviour: Complete
 - [x] User workflows: Complete
