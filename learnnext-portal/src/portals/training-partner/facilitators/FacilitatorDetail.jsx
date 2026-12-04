@@ -13,6 +13,7 @@ import { TabHeader } from '@/shared/clients/detail/TabHeader';
 import { Fact, Section } from '@/shared/clients/detail/OverviewTab';
 import { CodeChip } from '@/shared/clients/components/clientColumns';
 import { FacilitatorModal } from './components/FacilitatorModal';
+import { TrainerContentTab } from './components/TrainerContentTab';
 import { TYPE_LABEL } from './components/facilitatorMeta';
 import { SubTitle, renderSection } from './components/kycSections';
 
@@ -24,6 +25,8 @@ const TABS = [
   { value: 'qualifications', label: 'Qualifications', icon: GraduationCap },
   { value: 'experience', label: 'Experience', icon: BriefcaseBusiness },
   { value: 'firm', label: 'Partner firm', icon: Building2, when: (f) => Boolean(f.kyc.firm) },
+  // The program kits they deliver from (and which version) — assigned here; past a thin divider, as it isn't from their KYC
+  { value: 'content', label: 'Trainer content', icon: Presentation, divider: true },
 ];
 
 /**
@@ -158,6 +161,7 @@ export default function FacilitatorDetail() {
             <Block>{section('experience')}</Block>
           </TabCard>
         )}
+        {tab === 'content' && <TrainerContentTab facilitator={f} card={TabCard} />}
         {tab === 'firm' && (
           <TabCard icon={Building2} tone="warning" title="Partner firm" description="The firm they work through as a channel partner.">
             <Block>{section('firm')}</Block>

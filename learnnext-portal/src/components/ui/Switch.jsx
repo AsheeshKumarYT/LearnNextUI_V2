@@ -24,7 +24,7 @@ export function Switch({ checked, onChange, label, description, disabled, size =
       className={cn(
         'relative inline-flex shrink-0 items-center rounded-full p-0.5 transition-colors duration-200',
         'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50',
-        checked ? 'bg-primary' : 'bg-border-strong',
+        checked ? 'bg-primary' : 'bg-text-muted/35',
         track,
       )}
     >

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Search } from 'lucide-react';
 import { cn } from '@/utils/cn';
-import { useIsMobile } from '@/hooks/useMediaQuery';
+import { useIsPhone } from '@/hooks/useMediaQuery';
 
 /**
  * Internal searchable listbox used by SearchableSelect, MultiSelect and TimePicker.
@@ -22,7 +22,7 @@ export function OptionList({
   const [active, setActive] = useState(0);
   const listRef = useRef(null);
   const inputRef = useRef(null);
-  const mobile = useIsMobile();
+  const mobile = useIsPhone(); // phones only: tablets keep the small box by its trigger
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

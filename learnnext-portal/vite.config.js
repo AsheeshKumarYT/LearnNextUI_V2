@@ -45,6 +45,8 @@ export default defineConfig({
         // App shell + every built chunk; any in-app address falls back to index.html (SPA routing)
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         navigateFallback: '/index.html',
+        // …but never for a file: a PDF / deck / video opened in a frame or tab must load the file itself, not the app
+        navigateFallbackDenylist: [/\/samples\//, /\.[a-z0-9]{2,5}$/i],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         runtimeCaching: [

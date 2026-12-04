@@ -12,10 +12,11 @@ import { ContentPermissionsTab } from './components/ContentPermissionsTab';
 import { TrainerKitTab } from './trainer/TrainerKit';
 
 const TABS = [
-  // What participants get (the Pre / During / Post buckets), the facilitator's kit, and who can do what with each
+  // What participants get (the Pre / During / Post buckets) and who can do what with each — a pair — then, past a thin
+  // divider (picked from previews), the facilitator's kit, which stands on its own
   { value: 'upload', label: 'Participant content', icon: GraduationCap },
-  { value: 'trainer', label: 'Trainer content', icon: Presentation },
-  { value: 'permissions', label: 'Content Permissions', icon: ShieldCheck },
+  { value: 'permissions', label: 'Element permissions', icon: ShieldCheck },
+  { value: 'trainer', label: 'Trainer content', icon: Presentation, divider: true },
 ];
 
 /**

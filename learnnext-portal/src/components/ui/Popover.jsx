@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { cn } from '@/utils/cn';
 import { useFloating } from '@/hooks/useFloating';
 import { useClickOutside } from '@/hooks/useClickOutside';
-import { useIsMobile } from '@/hooks/useMediaQuery';
+import { useIsPhone } from '@/hooks/useMediaQuery';
 import { useKeyboardViewport } from '@/hooks/useKeyboardViewport';
 
 /**
@@ -14,7 +14,7 @@ import { useKeyboardViewport } from '@/hooks/useKeyboardViewport';
  * </Popover>
  *
  * Controlled usage: pass `open` and `onOpenChange`.
- * Phones (below md): rendered as a bottom sheet instead — every dropdown, menu and picker built on this follows.
+ * Phones (below sm, 640px — where the bottom tab bar takes over): rendered as a bottom sheet instead — every dropdown, menu and picker built on this follows.
  */
 export function Popover({
   trigger,
@@ -48,7 +48,7 @@ export function Popover({
 
   // Phones: the sheet's own backdrop closes it on a full tap instead (see below). Closing on pointerdown here made the
   // sheet vanish mid-tap, so the rest of the tap landed on whatever was underneath (e.g. the drawer's ×)
-  const mobile = useIsMobile();
+  const mobile = useIsPhone(); // phones only: tablets keep the small box by its trigger
   const asSheet = sheet && mobile;
   useClickOutside([anchorRef, panelRef], close, open && !asSheet);
 

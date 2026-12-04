@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, MoreVertical, Pencil } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { useLogoColor } from '@/hooks/useLogoColor';
@@ -268,8 +268,10 @@ export function SectionTabs({ tabs, value, onChange, ariaLabel = 'Client section
         {tabs.map((t) => {
           const on = t.value === value;
           return (
+            <Fragment key={t.value}>
+            {/* Optional `divider`: a thin line before this tab, to set it apart from the group before it */}
+            {t.divider && <span aria-hidden="true" className="mx-2.5 h-5 w-px shrink-0 self-center bg-text-muted/25" />}
             <button
-              key={t.value}
               type="button"
               role="tab"
               data-value={t.value}
@@ -291,6 +293,7 @@ export function SectionTabs({ tabs, value, onChange, ariaLabel = 'Client section
               {/* Optional `dot` (a string = its tooltip), e.g. unsaved changes in that section */}
               {t.dot && <span className="size-1.5 shrink-0 rounded-full bg-primary" title={typeof t.dot === 'string' ? t.dot : undefined} aria-label={typeof t.dot === 'string' ? t.dot : undefined} />}
             </button>
+            </Fragment>
           );
         })}
       </div>

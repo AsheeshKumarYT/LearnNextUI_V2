@@ -1,6 +1,7 @@
 /** Manage Content (programs and their uploaded content) and the Program & Content masters (program categories, modules). (Split from services/api.js — import from '@/services/api', which re-exports everything.) */
 import * as demo from '@/data/demoData';
 import { uid } from '@/utils/helpers';
+import { versionName } from '@/utils/kitVersion';
 import { mock } from './coreApi';
 import { entityStore, subEntityStore } from './financeMastersApi';
 
@@ -266,7 +267,7 @@ const contentFor = (id) => {
 // in the order facilitators see them. An item is a presentation (the old system's "content"):
 // { id, title, fileName, kind: pdf|ppt|doc|xls|video|zip, size, url, pages (slides only), editable: [page numbers
 //   facilitators may edit], notes: { [page]: description }, videos: [{ id, page, source: upload|link, name, url }],
-//   addedBy, addedAt }
+//   addedBy, addedAt, modifiedBy, modifiedAt (last edit; null until it's edited) }
 const KIT_PEOPLE = ['Atul Kumar', 'Priya Sharma', 'Rohan Kapoor', 'Neha Verma'];
 const KIT_VIDEO = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
 const kitSeed = (p, i) => {
@@ -285,87 +286,256 @@ const kitSeed = (p, i) => {
     videos: [],
     addedBy: KIT_PEOPLE[(i + days) % KIT_PEOPLE.length],
     addedAt: at(days),
+    modifiedBy: null,
+    modifiedAt: null,
     ...extra,
   });
-  // Every 5th program has no kit yet; every 7th is hidden from facilitators
-  if (i % 5 === 4) return { visible: true, material: [], resources: [] };
+  // Every 5th program has no kit yet (just an empty version 1)
+  if (i % 5 === 4) return { versions: [version(1, KIT_PEOPLE[i % 4], at(2), null, [], [])] };
+  const material = [
+    item('Facilitator guide', 'FG', 'pdf', 2.4, 40 + i, { modifiedBy: KIT_PEOPLE[(i + 2) % 4], modifiedAt: at(3 + (i % 7)), pages: 24, notes: { 1: 'Welcome the group and set the ground rules.', 3: 'Walk through the agenda for the day.' } }),
+    item('Participant guide', 'PG', 'pdf', 1.8, 38 + i, { pages: 18, editable: [2, 5], notes: { 2: 'Participants fill in their own goals here.' } }),
+    item('Slide deck', 'PPT', 'ppt', 12.6, 12 + (i % 9), {
+      modifiedBy: KIT_PEOPLE[(i + 3) % 4],
+      modifiedAt: at(1 + (i % 5)),
+      pages: 32,
+      editable: [1],
+      notes: { 1: 'Add the client logo and the date on the title slide.', 4: 'Pause after the video and ask what stood out.' },
+      videos: [{ id: `${p.id}-v1`, page: 4, source: 'link', name: 'Opening role play', url: KIT_VIDEO }],
+    }),
+  ];
+  const resources = i % 3 === 0 ? [item('Activity cards', 'Cards', 'pdf', 0.9, 20 + i, { pages: 6 }), item('Session plan', 'Plan', 'xls', 0.2, 8 + (i % 6))] : [];
+  // Every 4th kit was never copied: just the one version (the page shows no versions for it)
+  if (i % 4 === 1) return { versions: [version(1, KIT_PEOPLE[i % 4], at(30 + i), null, material, resources)] };
+  // History: version 1 had only the two guides; version 2 (a copy of it) added the deck and the rest
+  const v1 = structuredClone(material.slice(0, 2)).map((f) => ({ ...f, id: `${f.id}-1`, editable: [], notes: {}, modifiedBy: null, modifiedAt: null }));
   return {
-    visible: i % 7 !== 6,
-    material: [
-      item('Facilitator guide', 'FG', 'pdf', 2.4, 40 + i, { pages: 24, notes: { 1: 'Welcome the group and set the ground rules.', 3: 'Walk through the agenda for the day.' } }),
-      item('Participant guide', 'PG', 'pdf', 1.8, 38 + i, { pages: 18, editable: [2, 5], notes: { 2: 'Participants fill in their own goals here.' } }),
-      item('Slide deck', 'PPT', 'ppt', 12.6, 12 + (i % 9), {
-        pages: 32,
-        editable: [1],
-        notes: { 1: 'Add the client logo and the date on the title slide.', 4: 'Pause after the video and ask what stood out.' },
-        videos: [{ id: `${p.id}-v1`, page: 4, source: 'link', name: 'Opening role play', url: KIT_VIDEO }],
-      }),
-    ],
-    resources: i % 3 === 0 ? [item('Activity cards', 'Cards', 'pdf', 0.9, 20 + i, { pages: 6 }), item('Session plan', 'Plan', 'xls', 0.2, 8 + (i % 6))] : [],
+    versions: [version(1, KIT_PEOPLE[(i + 1) % 4], at(60 + i), null, v1, []), version(2, KIT_PEOPLE[i % 4], at(12 + (i % 9)), 1, material, resources)],
   };
 };
+/**
+ * A numbered version of a kit. Versions are only made and managed here — which version a program run uses is
+ * assigned elsewhere, so there's no "current" or publishing on this page. `from` = the version it was copied from;
+ */
+function version(no, by, at, from, material, resources, name = null) {
+  return { no, name, from, enabled: true, createdBy: by, createdAt: at, material, resources };
+}
+/** A copy's own name (optional; blank = "Version n") — trimmed, unique within the kit, and never "Standard version" */
+const cleanName = (s, name, except) => {
+  const n = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (!n) return null;
+  const taken = s.versions.filter((v) => v.no !== except).map((v) => versionName(v).toLowerCase());
+  if (taken.includes(n.toLowerCase())) throw new Error(`There’s already a version called “${n}”.`);
+  return n;
+};
 const kitStore = Object.fromEntries(programStore.map((p, i) => [p.id, kitSeed(p, i)]));
-const kitOf = (id) => {
-  if (!kitStore[id]) kitStore[id] = { visible: true, material: [], resources: [] };
+const storeOf = (id) => {
+  if (!kitStore[id]) kitStore[id] = { versions: [version(1, 'You', new Date().toISOString(), null, [], [])] };
   return kitStore[id];
 };
+const kitOf = (id, no) => {
+  const v = storeOf(id).versions.find((x) => x.no === no);
+  if (!v) throw new Error('That version no longer exists.');
+  return v;
+};
+/** What the page shows: one version's items (default: the newest) and every version (newest first) */
+const viewOf = (id, no) => {
+  const s = storeOf(id);
+  const v = s.versions.find((x) => x.no === no) ?? s.versions.at(-1);
+  return structuredClone({
+    no: v.no,
+    name: v.name,
+    enabled: v.enabled,
+    from: v.from,
+    createdBy: v.createdBy,
+    createdAt: v.createdAt,
+    material: v.material,
+    resources: v.resources,
+    versions: [...s.versions].reverse().map(({ material, resources, ...meta }) => ({ ...meta, items: material.length + resources.length })),
+  });
+};
+/*
+ * Who delivers from which kit version — assigned on a facilitator's page (Facilitator details › Trainer content), one
+ * fixed version per program (it doesn't follow newer versions on its own). { [facilitatorId]: [{ programId, no,
+ * assignedBy, assignedAt }] }; demo facilitators get one to three programs the first time they're read.
+ */
+const assignStore = {};
+/** "Standard version" = the program's original kit, version 1 (it can't be deleted) */
+const standardNo = (programId) => Math.min(...storeOf(programId).versions.map((v) => v.no));
+const kitPrograms = () => programStore.filter((p) => storeOf(p.id).versions.some((v) => v.enabled && v.material.length + v.resources.length));
+const assignmentsOf = (facId) => {
+  if (!assignStore[facId]) {
+    const seed = [...String(facId)].reduce((n, c) => n + c.charCodeAt(0), 0);
+    const pool = kitPrograms();
+    const count = pool.length ? 1 + (seed % 3) : 0;
+    assignStore[facId] = Array.from({ length: count }, (_, k) => pool[(seed + k * 5) % pool.length])
+      .filter((p, k, all) => all.indexOf(p) === k)
+      .map((p, k) => {
+        const versions = storeOf(p.id).versions;
+        return { programId: p.id, enabled: true, no: versions.at(k === 1 ? 0 : -1).no, standard: k === 1, direct: k === 2, directDays: k === 2 ? 15 : null, directUntil: k === 2 ? new Date(Date.now() + 9 * 864e5).toISOString() : null, full: k !== 2, assignedBy: KIT_PEOPLE[(seed + k) % 4], assignedAt: new Date(Date.now() - (6 + k * 17 + (seed % 9)) * 864e5).toISOString() };
+      });
+  }
+  return assignStore[facId];
+};
+/** The facilitator's assignments with what the page shows: program, its versions, and the assigned version's details */
+const assignmentView = (facId) =>
+  structuredClone(
+    assignmentsOf(facId)
+      .map((a) => {
+        const p = programStore.find((x) => x.id === a.programId);
+        if (!p) return null;
+        const versions = [...storeOf(p.id).versions].reverse().map((v) => ({ no: v.no, name: v.name, enabled: v.enabled, items: v.material.length + v.resources.length, createdAt: v.createdAt }));
+        if (a.standard) a.no = standardNo(p.id); // the standard version follows the original if it's ever removed
+        return { ...a, program: { id: p.id, name: p.name, category: p.category, logo: p.logo, entity: entityName(p.entity) }, versions, newest: versions[0].no, version: versions.find((v) => v.no === a.no) ?? null };
+      })
+      .filter(Boolean)
+      .sort((x, y) => x.program.name.localeCompare(y.program.name)),
+  );
 const sectionOf = (kit, itemId) => (kit.material.some((f) => f.id === itemId) ? 'material' : kit.resources.some((f) => f.id === itemId) ? 'resources' : null);
 
 export const trainerKitApi = {
-  /** One program's kit (null if the program is gone) */
-  get(id) {
+  /** One program's kit at version `no` (default: the newest) — null if the program is gone */
+  get(id, no) {
     const p = programStore.find((x) => x.id === id);
-    return mock(p ? { kit: structuredClone(kitOf(id)) } : null);
+    return mock(p ? { kit: viewOf(id, no) } : null);
+  },
+
+  /** A new version: a copy of version `fromNo`, optionally named (items get new ids, so changing one version never touches another) */
+  async copyVersion(id, fromNo, by, name) {
+    const s = storeOf(id);
+    const src = kitOf(id, fromNo);
+    const no = Math.max(...s.versions.map((v) => v.no)) + 1;
+    const copy = (list) => structuredClone(list).map((f) => ({ ...f, id: uid('kf') }));
+    s.versions.push(version(no, by, new Date().toISOString(), fromNo, copy(src.material), copy(src.resources), cleanName(s, name)));
+    return mock(viewOf(id, no), 400);
+  },
+
+  /** Renames a copy (blank = back to "Version n"); the Standard version keeps its name */
+  async renameVersion(id, no, name) {
+    if (no === 1) throw new Error('The Standard version keeps its name.');
+    const s = storeOf(id);
+    kitOf(id, no).name = cleanName(s, name, no);
+    return mock(viewOf(id, no), 250);
+  },
+
+  /** Deletes a version (never the last one); the page opens the newest that's left */
+  async deleteVersion(id, no) {
+    const s = storeOf(id);
+    if (s.versions.length < 2) throw new Error('A kit keeps at least one version.');
+    if (no === standardNo(id)) throw new Error('The Standard version (the original kit) can’t be deleted.');
+    const using = Object.values(assignStore).filter((list) => list.some((a) => a.programId === id && a.no === no)).length;
+    if (using) throw new Error(`${versionName(kitOf(id, no))} is assigned to ${using} facilitator${using === 1 ? '' : 's'}. Move them to another version first.`);
+    s.versions = s.versions.filter((v) => v.no !== no);
+    return mock(viewOf(id), 300);
   },
 
   /**
-   * Adds (no id) or saves an item. `section` is where it belongs — an item moved to the other section goes to the end
-   * there; a new one is added at the end of its section.
+   * Adds (no id) or saves an item in version `no`. `section` is where it belongs — an item moved to the other section
+   * goes to the end there; a new one is added at the end of its section.
    */
-  async saveItem(id, section, item, by) {
-    const kit = kitOf(id);
+  async saveItem(id, no, section, item, by) {
+    const kit = kitOf(id, no);
     const clean = { ...item, title: item.title.trim(), editable: [...(item.editable ?? [])].sort((a, b) => a - b) };
     if (!clean.id) {
       kit[section].push({ ...clean, id: uid('kf'), addedBy: by, addedAt: new Date().toISOString() });
-      return mock(structuredClone(kit), 400);
+      return mock(viewOf(id, no), 400);
     }
     const from = sectionOf(kit, clean.id);
     if (!from) throw new Error('This content no longer exists.');
     const i = kit[from].findIndex((f) => f.id === clean.id);
-    const merged = { ...kit[from][i], ...clean };
+    const merged = { ...kit[from][i], ...clean, modifiedBy: by, modifiedAt: new Date().toISOString() };
     if (from !== section) {
       kit[from].splice(i, 1);
       kit[section].push(merged);
     } else kit[from][i] = merged;
-    return mock(structuredClone(kit), 400);
+    return mock(viewOf(id, no), 400);
   },
 
   /** Move an item to the other section (it goes to the end there) */
-  async moveItem(id, itemId, section) {
-    const kit = kitOf(id);
+  async moveItem(id, no, itemId, section) {
+    const kit = kitOf(id, no);
     const from = sectionOf(kit, itemId);
-    if (!from || from === section) return mock(structuredClone(kit), 150);
+    if (!from || from === section) return mock(viewOf(id, no), 150);
     const [it] = kit[from].splice(kit[from].findIndex((f) => f.id === itemId), 1);
     kit[section].push(it);
-    return mock(structuredClone(kit), 300);
+    return mock(viewOf(id, no), 300);
   },
 
-  async removeItem(id, itemId) {
-    const kit = kitOf(id);
+  async removeItem(id, no, itemId) {
+    const kit = kitOf(id, no);
     kit.material = kit.material.filter((f) => f.id !== itemId);
     kit.resources = kit.resources.filter((f) => f.id !== itemId);
-    return mock(structuredClone(kit), 300);
+    return mock(viewOf(id, no), 300);
   },
 
-  /** The new order of a section (item ids, first to last) */
-  async reorder(id, section, ids) {
-    const kit = kitOf(id);
+  /** The new order of a section in version `no` (item ids, first to last) */
+  async reorder(id, no, section, ids) {
+    const kit = kitOf(id, no);
     kit[section] = ids.map((x) => kit[section].find((f) => f.id === x)).filter(Boolean);
-    return mock(structuredClone(kit), 150);
+    return mock(viewOf(id, no), 150);
   },
 
-  async setVisible(id, visible) {
-    kitOf(id).visible = visible;
-    return mock(structuredClone(kitOf(id)), 250);
+  /* ---- Assigning kits to a facilitator (Facilitator details › Trainer content) ---- */
+
+  /** A facilitator's assigned kits, A–Z by program */
+  assignments(facId) {
+    return mock(assignmentView(facId));
+  },
+
+  /** Programs that have a kit with content, for the Assign picker: id, name, category, logo, entity, versions (newest first) */
+  assignable() {
+    return mock(
+      structuredClone(
+        kitPrograms()
+          .map((p) => ({
+            id: p.id,
+            name: p.name,
+            category: p.category,
+            logo: p.logo,
+            entity: entityName(p.entity),
+            versions: [...storeOf(p.id).versions].reverse().map((v) => ({ no: v.no, name: v.name, enabled: v.enabled, items: v.material.length + v.resources.length, createdAt: v.createdAt, createdBy: v.createdBy })),
+          }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      ),
+    );
+  },
+
+  /**
+   * Assigns a program's kit, or changes an assignment. `set` = { no, standard, direct, full } (any of them):
+   * standard = allocate the standard version (version 1, the original) instead of a picked one; direct = direct
+   * temporary access, for directDays (1, 3, 5, 7, 15, 30, or 0 = no limit); full = complete program access — the old
+   * system's assignment settings.
+   */
+  async assign(facId, programId, set, by) {
+    const list = assignmentsOf(facId);
+    const had = list.find((a) => a.programId === programId);
+    const next = { ...(had ?? { standard: false, direct: false, full: false }), ...set };
+    if (set.no !== undefined && !set.standard) next.standard = false; // picking a version leaves the standard one
+    if (next.standard) next.no = standardNo(programId);
+    // Direct access lasts `directDays` days (0 = no limit) from when it's set; changing the days restarts the count
+    if (!next.direct) Object.assign(next, { directDays: null, directUntil: null });
+    else if (set.directDays !== undefined && (set.directDays !== had?.directDays || !had?.direct)) {
+      if (![0, 1, 3, 5, 7, 15, 30].includes(set.directDays)) throw new Error('Choose how many days direct access lasts.');
+      next.directUntil = set.directDays ? new Date(Date.now() + set.directDays * 864e5).toISOString() : null;
+    }
+    const target = kitOf(programId, next.no); // throws if the version is gone
+    if (!target.enabled && next.no !== had?.no) throw new Error(`${versionName(target)} is disabled. Enable it on the program’s Trainer content first.`);
+    if (had) Object.assign(had, next);
+    else list.push({ programId, ...next, enabled: true, assignedBy: by, assignedAt: new Date().toISOString() });
+    return mock(assignmentView(facId), 350);
+  },
+
+  /** Assignments aren't deleted — they're switched off (and back on), keeping their version and settings */
+  async setEnabled(facId, programId, enabled) {
+    const a = assignmentsOf(facId).find((x) => x.programId === programId);
+    if (!a) throw new Error('This assignment no longer exists.');
+    a.enabled = enabled;
+    return mock(assignmentView(facId), 250);
+  },
+
+  /** Enables / disables version `no` — only enabled versions can be assigned to facilitators */
+  async setVersionEnabled(id, no, enabled) {
+    kitOf(id, no).enabled = enabled;
+    return mock(viewOf(id, no), 250);
   },
 };

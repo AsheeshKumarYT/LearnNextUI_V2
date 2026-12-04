@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowRightLeft, ArrowUp, BookOpen, ChevronLeft, ChevronRight, Eye, GripVertical, Link2, MoreHorizontal, PenLine, Pencil, PlayCircle, Plus, Presentation, Trash2, Upload, Video, X } from 'lucide-react';
+import { ArrowDown, ArrowRightLeft, ArrowUp, BookOpen, ChevronDown, ChevronLeft, ChevronRight, Copy, Eye, GripVertical, Link2, MoreHorizontal, PenLine, Pencil, PlayCircle, Plus, Presentation, ToggleLeft, ToggleRight, Trash2, Upload, Video, X } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { formatDate } from '@/utils/formatDate';
 import { useAsync } from '@/hooks/useAsync';
@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { useRetained } from '@/hooks/useRetained';
 import { trainerKitApi } from '@/services/api';
+import { versionName, versionNameLower } from '@/utils/kitVersion';
 import { Button, Card, ConfirmDialog, Dropdown, FormField, IconButton, Input, Modal, SegmentedControl, Switch, Textarea } from '@/components/ui';
 import { Skeleton } from '@/components/feedback';
 import { FilePreviewModal } from '@/shared/clients/components/FilePreview';
@@ -30,6 +31,8 @@ const KINDS = {
 const SLIDES = ['pdf', 'ppt'];
 const isSlides = (f) => SLIDES.includes(f?.kind) && f?.pages > 0;
 const extOf = (name = '') => name.split('.').pop().toLowerCase();
+/** Trainer content takes slides only */
+const ACCEPTED = ['pdf', 'ppt', 'pptx'];
 const kindOf = (name = '') => {
   const ext = extOf(name);
   if (ext === 'pdf') return 'pdf';
@@ -87,6 +90,10 @@ function ContentModal({ open, item, section: initialSection, dropped, busy, onCl
 
   const takeFile = async (file) => {
     if (!file) return;
+    if (!ACCEPTED.includes(extOf(file.name))) {
+      toast.error('Only PDF or PowerPoint files', { description: `${file.name} can’t be added here.` });
+      return;
+    }
     setCounting(true);
     const n = await countPages(file);
     setCounting(false);
@@ -140,7 +147,7 @@ function ContentModal({ open, item, section: initialSection, dropped, busy, onCl
         </>
       }
     >
-      <input ref={fileRef} type="file" className="hidden" onChange={(e) => (takeFile(e.target.files?.[0]), (e.target.value = ''))} />
+      <input ref={fileRef} type="file" accept=".pdf,.ppt,.pptx,application/pdf,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" className="hidden" onChange={(e) => (takeFile(e.target.files?.[0]), (e.target.value = ''))} />
       <div className="flex flex-col gap-4">
         <FormField label="Content name" required error={err('title')}>
           <Input value={v.title} maxLength={80} onChange={(e) => set({ title: e.target.value })} placeholder="e.g. Facilitator guide" />
@@ -175,11 +182,11 @@ function ContentModal({ open, item, section: initialSection, dropped, busy, onCl
                 e.preventDefault();
                 takeFile(e.dataTransfer.files?.[0]);
               }}
-              className="flex w-full flex-col items-center gap-1.5 rounded-xl border border-dashed border-border-strong px-4 py-7 text-center transition-colors hover:border-primary/40 hover:bg-primary-soft/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+              className="flex w-full flex-col items-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-text-muted/40 bg-surface-sunken/30 px-4 py-7 text-center transition-colors hover:border-primary/40 hover:bg-primary-soft/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               <Upload className="size-5 text-text-muted" aria-hidden="true" />
               <span className="text-[13px] font-medium text-text">Drop the file here or choose it</span>
-              <span className="text-xs text-text-muted">Slides (PDF or PowerPoint), Word, Excel, video or ZIP</span>
+              <span className="text-xs text-text-muted">PDF or PowerPoint only</span>
             </button>
           )}
         </FormField>
@@ -440,7 +447,7 @@ function Section({ section, items, onAdd, onOpen, onEdit, onSetup, onRemove, onM
         <button
           type="button"
           onClick={() => onAdd(section.key)}
-          className="mx-5 mb-5 flex w-[calc(100%-2.5rem)] flex-col items-center gap-1.5 rounded-xl border border-dashed border-border-strong px-4 py-6 text-center transition-colors hover:border-primary/40 hover:bg-primary-soft/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:mx-6 sm:w-[calc(100%-3rem)]"
+          className="mx-5 mb-5 flex w-[calc(100%-2.5rem)] flex-col items-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-text-muted/40 bg-surface-sunken/30 px-4 py-6 text-center transition-colors hover:border-primary/40 hover:bg-primary-soft/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:mx-6 sm:w-[calc(100%-3rem)]"
         >
           <Upload className="size-5 text-text-muted" aria-hidden="true" />
           <span className="text-[13px] font-medium text-text">Add content or drop a file here</span>
@@ -479,6 +486,7 @@ function Section({ section, items, onAdd, onOpen, onEdit, onSetup, onRemove, onM
                 </p>
                 <p className="truncate text-xs text-text-muted" title={f.fileName}>
                   {itemMeta(f)} · added {formatDate(f.addedAt)} by {first(f.addedBy)}
+                  {f.modifiedAt && ` · modified ${formatDate(f.modifiedAt)} by ${first(f.modifiedBy)}`}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
@@ -510,11 +518,16 @@ function Section({ section, items, onAdd, onOpen, onEdit, onSetup, onRemove, onM
 }
 
 /**
- * A program's Trainer content tab (the program page has Participant content / Trainer content / Content Permissions
- * tabs; picked from previews: "Sectioned list"). Whether facilitators can see the kit, then Training material and
- * Other resources as sections of one list, in the order facilitators see them — drag, or Move up / down.
- * Adding content is small (name, section, file); slides then get "Set up pages" — a presenter view (picked from
- * previews) for what facilitators can edit, say and play on each page. Replaces the old Training Content Uploader.
+ * A program's Trainer content tab (the program page has Participant content / Element permissions │ Trainer content
+ * tabs; picked from previews: "Sectioned list"). Training material and Other resources as sections of one list, in the
+ * order facilitators see them — drag, or Move up / down. Adding content is small (name, section, PDF or PowerPoint);
+ * slides then get "Set up pages" — a presenter view (picked from previews) for what facilitators can edit, say and play
+ * on each page. Replaces the old Training Content Uploader.
+ *
+ * Versions (picked from previews: "Version menu"): the kit is kept as numbered versions, made and managed here only —
+ * which version a program run uses is assigned on another page, so nothing here is "current" or published. A version
+ * menu switches between them; "Make a copy" starts a new version from the open one; ⋯ deletes a version. Until the
+ * first copy there are no versions to speak of: no menu, no ⋯ — just the kit (and Make a copy once it has content).
  */
 export function TrainerKitTab({ program: p }) {
   const toast = useToast();
@@ -526,6 +539,9 @@ export function TrainerKitTab({ program: p }) {
   const [setup, setSetup] = useState(null); // the item whose pages are being set up
   const [modalKey, setModalKey] = useState(0);
   const [removing, setRemoving] = useState(null);
+  const [deleting, setDeleting] = useState(false); // the open version
+  const [naming, setNaming] = useState(null); // 'copy' | 'rename' — the version name box
+  const shownNaming = useRetained(naming);
   const shownEditor = useRetained(editor);
   const shownSetup = useRetained(setup);
   const shownRemoving = useRetained(removing);
@@ -534,14 +550,19 @@ export function TrainerKitTab({ program: p }) {
   if (!data) return null;
 
   const { kit } = data;
+  const no = kit.no;
+  const versioned = kit.versions.length > 1;
+  const me = user?.name ?? 'You';
   const total = kit.material.length + kit.resources.length;
+  const vOf = (n) => kit.versions.find((v) => v.no === n) ?? { no: n };
   const sectionOf = (id) => (kit.material.some((f) => f.id === id) ? 'material' : 'resources');
   const save = async (call, message) => {
     setBusy(true);
     try {
       const next = await call();
       setData((d) => ({ ...d, kit: next }));
-      if (message) toast.success(...(Array.isArray(message) ? message : [message]));
+      const msg = typeof message === 'function' ? message(next) : message;
+      if (msg) toast.success(...(Array.isArray(msg) ? msg : [msg]));
       return next;
     } catch (e) {
       toast.error('Couldn’t save that', { description: e.message });
@@ -550,9 +571,14 @@ export function TrainerKitTab({ program: p }) {
       setBusy(false);
     }
   };
+  const openVersion = (n) => save(() => trainerKitApi.get(p.id, n).then((r) => r.kit));
   const openEditor = (state) => {
     setModalKey((k) => k + 1);
     setEditor(state);
+  };
+  const openNaming = (mode) => {
+    setModalKey((k) => k + 1);
+    setNaming(mode);
   };
   const openSetup = (item) => {
     setModalKey((k) => k + 1);
@@ -561,24 +587,84 @@ export function TrainerKitTab({ program: p }) {
   const move = (section, i, dir) => {
     const ids = kit[section].map((f) => f.id);
     [ids[i], ids[i + dir]] = [ids[i + dir], ids[i]];
-    save(() => trainerKitApi.reorder(p.id, section, ids));
+    save(() => trainerKitApi.reorder(p.id, no, section, ids));
   };
+
+  const versionMenu = (
+    <Dropdown
+      placement="bottom-end"
+      items={kit.versions.map((v) => ({
+        key: `v${v.no}`,
+        label: <span className="font-medium">{v.enabled ? versionName(v) : `${versionName(v)} · Disabled`}</span>,
+        // Kept short — where a version was copied from and by whom shows under the title once it's open
+        description: `${plural(v.items, 'item')} · ${formatDate(v.createdAt)}`,
+        checked: v.no === no,
+        onSelect: () => v.no !== no && openVersion(v.no),
+      }))}
+      trigger={
+        <Button variant="secondary" size="sm" rightIcon={ChevronDown} aria-label={`${versionName(kit)}, change version`}>
+          {versionName(kit)}
+        </Button>
+      }
+    />
+  );
 
   return (
     <div className="flex flex-col lg:flex-1">
       <Card padding="none" className="divide-y divide-border-strong lg:flex-1">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
           <div className="min-w-0">
-            <h2 className="text-[15px] font-semibold text-text">Trainer kit</h2>
-            <p className="text-xs text-text-muted">{plural(total, 'item')} · what facilitators deliver from, in this order</p>
+            <h2 className="text-[15px] font-semibold text-text">
+              Trainer kit
+              {/* The version being viewed (once there are versions), quieter than the title */}
+              {versioned && <span className="font-medium text-text-muted"> · {versionName(kit)}</span>}
+            </h2>
+            <p className="mt-1 text-xs text-text-muted">
+              {/* Enable / disable lives in the ⋯ menu; only the disabled state is called out (dot + word) */}
+              {!kit.enabled && (
+                <>
+                  {/* Inline (not inline-flex) so it sits on the same baseline as the rest of the line */}
+                  <span className="font-medium text-warning">
+                    <span className="mr-1.5 inline-block size-1.5 -translate-y-px rounded-full bg-warning align-middle" aria-hidden="true" />
+                    Disabled
+                  </span>
+                  {' · '}
+                </>
+              )}
+              {plural(total, 'item')} · {kit.from ? `copied from ${versionNameLower(vOf(kit.from))}` : 'created'} {formatDate(kit.createdAt)} by {first(kit.createdBy)}
+            </p>
           </div>
-          <Switch
-            label="Visible to facilitators"
-            checked={kit.visible}
-            disabled={busy}
-            onChange={(on) => save(() => trainerKitApi.setVisible(p.id, on), on ? 'Facilitators can see this kit' : 'Kit hidden from facilitators')}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Versions only show once there's more than one — the first "Make a copy" keeps the original as the Standard version */}
+            {versioned && versionMenu}
+            {total > 0 && (
+              <IconButton icon={Copy} label="Make a copy" size="sm" variant="secondary" disabled={busy} onClick={() => openNaming('copy')} />
+            )}
+            {/* Enable / disable (= can be assigned to facilitators), plus Rename and Delete for copies — the Standard
+                version (the original) keeps its name and can't be deleted, so it always means the same kit */}
+            <Dropdown
+              placement="bottom-end"
+              items={[
+                ...(versioned && no !== 1 ? [{ key: 'rename', label: 'Rename', icon: PenLine, onSelect: () => openNaming('rename') }] : []),
+                {
+                  key: 'enabled',
+                  label: kit.enabled ? 'Disable' : 'Enable',
+                  icon: kit.enabled ? ToggleLeft : ToggleRight,
+                  disabled: busy,
+                  onSelect: () =>
+                    save(() => trainerKitApi.setVersionEnabled(p.id, no, !kit.enabled), [
+                      `${versioned ? versionName(kit) : 'Kit'} ${kit.enabled ? 'disabled' : 'enabled'}`,
+                      { description: kit.enabled ? 'It can’t be assigned to facilitators until it’s enabled.' : 'It can be assigned to facilitators.' },
+                    ]),
+                },
+                ...(versioned && no !== 1 ? [{ key: 'delete', label: 'Delete', icon: Trash2, danger: true, onSelect: () => setDeleting(true) }] : []),
+              ]}
+              trigger={<IconButton icon={MoreHorizontal} label={versioned ? `More for ${versionNameLower(kit)}` : 'More for the kit'} size="sm" variant="ghost" />}
+            />
+
+          </div>
         </div>
+
         {total === 0 && (
           <div className="flex items-center gap-3 px-5 py-4 sm:px-6">
             <span className="inline-flex size-9 items-center justify-center rounded-lg bg-primary-soft text-primary-text">
@@ -589,7 +675,7 @@ export function TrainerKitTab({ program: p }) {
         )}
         {SECTIONS.map((s) => (
           <Section
-            key={s.key}
+            key={`${no}-${s.key}`}
             section={s}
             items={kit[s.key]}
             onAdd={(section, dropped) => openEditor({ section, dropped })}
@@ -598,8 +684,8 @@ export function TrainerKitTab({ program: p }) {
             onSetup={openSetup}
             onRemove={setRemoving}
             onMove={move}
-            onReorder={(section, ids) => save(() => trainerKitApi.reorder(p.id, section, ids))}
-            onSwitch={(f, to) => save(() => trainerKitApi.moveItem(p.id, f.id, to), `Moved to ${SECTION_LABEL[to]}`)}
+            onReorder={(section, ids) => save(() => trainerKitApi.reorder(p.id, no, section, ids))}
+            onSwitch={(f, to) => save(() => trainerKitApi.moveItem(p.id, no, f.id, to), `Moved to ${SECTION_LABEL[to]}`)}
           />
         ))}
       </Card>
@@ -613,7 +699,7 @@ export function TrainerKitTab({ program: p }) {
         busy={busy}
         onClose={() => setEditor(null)}
         onSave={async (section, item) => {
-          const next = await save(() => trainerKitApi.saveItem(p.id, section, item, user?.name ?? 'You'), item.id ? 'Content saved' : null);
+          const next = await save(() => trainerKitApi.saveItem(p.id, no, section, item, me), item.id ? 'Content saved' : null);
           if (!next) return;
           setEditor(null);
           if (!item.id) {
@@ -633,21 +719,108 @@ export function TrainerKitTab({ program: p }) {
         busy={busy}
         onClose={() => setSetup(null)}
         onSave={async (item) => {
-          if (await save(() => trainerKitApi.saveItem(p.id, sectionOf(item.id), item, user?.name ?? 'You'), ['Pages saved', { description: item.title }])) setSetup(null);
+          if (await save(() => trainerKitApi.saveItem(p.id, no, sectionOf(item.id), item, me), ['Pages saved', { description: item.title }])) setSetup(null);
         }}
       />
       <ConfirmDialog
         open={Boolean(removing)}
         onClose={() => setRemoving(null)}
         title={`Delete ${shownRemoving?.title ?? 'this content'}?`}
-        description="Facilitators won’t see it any more."
+        description={versioned ? `It’s removed from ${versionNameLower(kit)} only. Other versions keep it.` : 'Facilitators won’t see it any more.'}
         confirmLabel="Delete"
         loading={busy}
         onConfirm={async () => {
-          if (await save(() => trainerKitApi.removeItem(p.id, removing.id), ['Content deleted', { description: removing.title }])) setRemoving(null);
+          if (await save(() => trainerKitApi.removeItem(p.id, no, removing.id), ['Content deleted', { description: removing.title }])) setRemoving(null);
+        }}
+      />
+      <ConfirmDialog
+        open={deleting}
+        onClose={() => setDeleting(false)}
+        title={`Delete ${versionNameLower(kit)}?`}
+        description={`${versionName(kit)} and its ${plural(total, 'item')} are deleted. Other versions stay as they are.`}
+        confirmLabel="Delete version"
+        loading={busy}
+        onConfirm={async () => {
+          if (await save(() => trainerKitApi.deleteVersion(p.id, no), `${versionName(kit)} deleted`)) setDeleting(false);
+        }}
+      />
+      <VersionNameModal
+        key={`n-${modalKey}`}
+        open={Boolean(naming)}
+        mode={shownNaming}
+        kit={kit}
+        busy={busy}
+        onClose={() => setNaming(null)}
+        onSave={async (name) => {
+          const next =
+            naming === 'copy'
+              ? await save(
+                  () => trainerKitApi.copyVersion(p.id, no, me, name),
+                  (made) => [`${versionName(made)} created`, { description: versioned ? `A copy of ${versionNameLower(kit)}, which stays as it is.` : 'A copy of this kit. The original is kept as the Standard version.' }],
+                )
+              : await save(() => trainerKitApi.renameVersion(p.id, no, name), (made) => [`Renamed to ${versionName(made)}`]);
+          if (next) setNaming(null);
         }}
       />
       <FilePreviewModal file={preview} onClose={() => setPreview(null)} />
     </div>
+  );
+}
+
+/**
+ * Names a version: "Make a copy" asks for the new version's name, ⋯ Rename changes it. Optional — left blank it's
+ * "Version n". The Standard version (the original) keeps its name.
+ */
+function VersionNameModal({ open, mode, kit, busy, onClose, onSave }) {
+  const copying = mode !== 'rename';
+  const nextNo = Math.max(...kit.versions.map((v) => v.no)) + 1;
+  const [name, setName] = useState(copying ? '' : (kit.name ?? ''));
+  const [checked, setChecked] = useState(false);
+  const inputRef = useRef(null);
+  // Put the cursor in the name field (from the ⋯ menu, the menu takes focus back as it closes, so autoFocus isn't enough)
+  useEffect(() => {
+    if (!open) return undefined;
+    const t = setTimeout(() => inputRef.current?.select(), 60);
+    return () => clearTimeout(t);
+  }, [open]);
+  const clean = name.replace(/\s+/g, ' ').trim();
+  const ownNo = copying ? nextNo : kit.no;
+  const taken = clean && kit.versions.some((v) => v.no !== ownNo && versionName(v).toLowerCase() === clean.toLowerCase());
+  const error = checked && taken ? `There’s already a version called “${clean}”` : undefined;
+  const submit = () => {
+    setChecked(true);
+    if (!taken) onSave(clean);
+  };
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      size="sm"
+      icon={copying ? Copy : PenLine}
+      title={copying ? 'Make a copy' : 'Rename version'}
+      description={copying ? `From ${versionNameLower(kit)}` : versionName(kit)}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button loading={busy} onClick={submit}>
+            {copying ? 'Make a copy' : 'Save name'}
+          </Button>
+        </>
+      }
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <FormField label="Version name" optional error={error}>
+          <Input ref={inputRef} value={name} maxLength={40} invalid={Boolean(error)} onChange={(e) => setName(e.target.value)} onBlur={() => setChecked(true)} placeholder={`Version ${ownNo}`} />
+        </FormField>
+      </form>
+    </Modal>
   );
 }

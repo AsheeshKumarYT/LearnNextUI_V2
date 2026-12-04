@@ -97,7 +97,7 @@ export function ContentPermissionsTab({ program, draft, setDraft, onOpenUpload }
 
   return (
     <Card tint="success" subtleTint flatOnMobile padding="none" className="flex flex-col">
-      <TabHeader icon={ShieldCheck} tone="success" title="Content Permissions" description="Choose what trainers and participants can do with the content." hideTitleOnMobile />
+      <TabHeader icon={ShieldCheck} tone="success" title="Element permissions" description="Choose what trainers and participants can do with each element." hideTitleOnMobile />
 
       {error && !data ? (
         <ErrorState compact title="Couldn’t load the content" description={error.message} onRetry={reload} />

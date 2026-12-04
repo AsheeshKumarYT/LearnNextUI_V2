@@ -15,4 +15,6 @@ export function useMediaQuery(query) {
 
 /** Breakpoints mirror Tailwind defaults */
 export const useIsMobile = () => !useMediaQuery('(min-width: 768px)');
+/** Phone layout (bottom tab bar, bottom-sheet menus): below Tailwind's sm, 640px */
+export const useIsPhone = () => !useMediaQuery('(min-width: 640px)');
 export const useIsDesktop = () => useMediaQuery('(min-width: 1024px)');

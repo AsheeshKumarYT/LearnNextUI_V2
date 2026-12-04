@@ -44,7 +44,7 @@ export function Radio({ label, description, icon: Icon, variant = 'default', cla
       id={id}
       type="radio"
       className={cn(
-        'size-4 shrink-0 cursor-pointer appearance-none rounded-full border border-control-border-hover bg-control shadow-xs transition-all',
+        'size-4 shrink-0 cursor-pointer appearance-none rounded-full border-[1.5px] border-text-muted/50 bg-control shadow-xs transition-all hover:border-text-muted/75',
         'checked:border-[5px] checked:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus',
         'disabled:cursor-not-allowed disabled:opacity-50',
       )}
