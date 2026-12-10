@@ -37,12 +37,13 @@ export function Switch({ checked, onChange, label, description, disabled, size =
 
   if (!label) return control;
   return (
-    <div className={cn('flex items-start justify-between gap-4', className)}>
+    // A single-line label sits level with the switch; with a description, the switch lines up with the label's first line
+    <div className={cn('flex justify-between gap-4', description ? 'items-start' : 'items-center', className)}>
       <label htmlFor={id} className="min-w-0 cursor-pointer">
         <span className="block text-[13px] font-medium text-text">{label}</span>
         {description && <span className="mt-0.5 block text-xs leading-5 text-text-muted">{phoneShort(description)}</span>}
       </label>
-      <span className="pt-0.5">{control}</span>
+      <span className={cn('flex', description && 'pt-0.5')}>{control}</span>
     </div>
   );
 }

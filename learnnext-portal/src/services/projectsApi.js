@@ -312,7 +312,7 @@ export const CHAPTERS = [
   { key: 'journey', label: 'Learning journey', steps: [['sessions', 'Sessions and schedule', 6, -21], ['content', 'Content and kits', 4, -14], ['assessments', 'Assessments and check-ins', 4, -10]] },
   { key: 'people', label: 'People', steps: [['facilitators', 'Facilitators', 3, -21], ['participants', 'Participants', 5, -10]] },
   { key: 'logistics', label: 'Logistics', steps: [['venue', 'Venue and room', 4, -14], ['travel', 'Trainer travel and stay', 5, -10], ['workbooks', 'Workbooks', 3, -7]] },
-  { key: 'communication', label: 'Communication', steps: [['invites', 'Invites and reminders', 3, -7], ['feedback', 'Feedback and certificate', 3, -3]] },
+  { key: 'communication', label: 'Communication', steps: [['invites', 'Invites and reminders', 3, -7], ['feedback', 'Feedback', 2, -5], ['certificate', 'Certificate', 4, -3]] },
   { key: 'golive', label: 'Go live', steps: [['readiness', 'Readiness check', 2, -1]] },
   { key: 'after', label: 'After delivery', steps: [['debrief', 'Attendance and debrief', 5, 3]] },
 ];
@@ -414,6 +414,10 @@ function seedWorkspace(project, pg, modules, library) {
       validTo: iso(lastDay),
       approvals,
       comment: stage === 'sent-back' ? `The PO is valid till ${short(lastDay)}, but the last session is on ${short(end)}. Upload an extended PO or a validity extension letter.` : null,
+      // Uploaded before the approvals came in (never in the future)
+      uploadedAt: iso(addDays(new Date(Math.min(Date.now(), ...approvals.filter((a) => a.at).map((a) => new Date(a.at).getTime()))), -3)),
+      // Earlier versions, newest first: { version, file, uploadedAt } — a new upload keeps the one it replaces here
+      history: [],
     },
     journey,
   };
@@ -517,7 +521,9 @@ function seedSteps(project, pg, base, setup, r) {
       alerts: Object.fromEntries(ALERT_EVENTS.map(([e, roles]) => [e, roles])),
       done: base.flags.invites,
     },
-    feedback: { form: 'byld', rateFacs: true, comments: true, client: false, scale: '1 to 5', template: 'classic', fields: ['Certificate ID', 'Completion date', 'Facilitator signature', 'CHO signature'], afterAll: true, done: base.flags.feedback },
+    feedback: { form: 'byld', rateFacs: true, comments: true, client: false, scale: '1 to 5', done: base.flags.feedback },
+    // Certificate: a template (or a saved design from the designer) and when it goes out — its own step since the designer
+    certificate: { template: 'heritage', afterAll: true, done: base.flags.feedback },
     launched: !upcoming,
     signOff: !upcoming || !base.basics.signOff ? 'done' : r(3) === 0 ? 'requested' : 'none',
     debrief: {
@@ -635,6 +641,8 @@ function stepState([key, , minutes, offset], chapterKey, pg, st, t, venueCity) {
       return st.invites.done ? done : byDate();
     case 'feedback':
       return st.feedback.done ? done : byDate();
+    case 'certificate':
+      return st.certificate.done ? done : byDate();
     case 'readiness':
       return st.launched ? { state: 'done', note: 'Launched', due: iso(dueDate) } : byDate();
     default:
@@ -715,6 +723,7 @@ function compose(project, pg, st, modules, library) {
     workbooks: st.workbooks,
     invites: st.invites,
     feedback: st.feedback,
+    certificate: st.certificate,
     launched: st.launched,
     signOff: st.signOff,
     launch: { blockers, signOffNeeded, left },
@@ -805,8 +814,11 @@ export const programWorkspaceApi = {
   async uploadPo(projectId, programId, file) {
     const st = stateOf(programId);
     const ag = st.agreement;
-    ag.version += 1;
+    // The replaced file isn't lost: it moves to the version history
+    if (ag.file) ag.history = [{ version: ag.version, file: ag.file, uploadedAt: ag.uploadedAt ?? null }, ...(ag.history ?? [])];
+    ag.version += ag.file ? 1 : 0;
     ag.file = file;
+    ag.uploadedAt = new Date().toISOString();
     ag.comment = null;
     ag.approvals = ag.approvals.map((a) => ({ ...a, status: 'waiting', at: new Date().toISOString() }));
     return load(projectId, programId);

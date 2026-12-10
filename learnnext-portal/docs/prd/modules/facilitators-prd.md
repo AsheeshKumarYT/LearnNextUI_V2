@@ -7,10 +7,10 @@
 | PRD title | Facilitators PRD |
 | Module name | Facilitators |
 | Document ID | PRD-FAC |
-| Version | 1.6 |
+| Version | 1.7 |
 | Documentation status | Draft (derived from the current build) |
 | Module implementation status | Partially Implemented (onboarding up to KYC approval, the facilitator's own public KYC form, and the payment setup sent to the facilitator for approval are implemented; the facilitator's approval or rejection of the payment setup, activation, agreement expiry and renewal outcomes happen outside this application or are not defined) |
-| Last updated | 2026-11-30 (v1.6: new public **Facilitator KYC form** at `/kyc/:id` — "Split welcome" page, 9 or 10 steps, Review & send, notice screens (sections 5.7–5.10, 6.7–6.8, 7.7–7.16, BR-FAC-035..047, AC-FAC-028..036, TC-FAC-055..074, OQ-FAC-021..026); a submitted form now moves the person to Approval pending inside this application; signed-in pages now sit under the `/training-partner/` address prefix) · 2026-11-05 (v1.5: naming: "Training Partner" replaces "Admin"; KYC approved / Sent back toasts appear once the list has loaded) · 2026-11-03 (v1.4: phone layout) |
+| Last updated | 2026-12-04 (v1.7: new **Trainer content** tab on Facilitator details: assign programs' trainer kits (Standard version or a picked version), Direct access with days and Program access, enable / disable per assignment, no delete (sections 5.11, 6.9, 7.17, BR-FAC-048..055, AC-FAC-037..042, TC-FAC-075..086, OQ-FAC-027..029); kits and their versions are made on Manage Content, see [manage-content-prd.md](manage-content-prd.md) 5.13–5.16) · 2026-11-30 (v1.6: new public **Facilitator KYC form** at `/kyc/:id` — "Split welcome" page, 9 or 10 steps, Review & send, notice screens (sections 5.7–5.10, 6.7–6.8, 7.7–7.16, BR-FAC-035..047, AC-FAC-028..036, TC-FAC-055..074, OQ-FAC-021..026); a submitted form now moves the person to Approval pending inside this application; signed-in pages now sit under the `/training-partner/` address prefix) · 2026-11-05 (v1.5: naming: "Training Partner" replaces "Admin"; KYC approved / Sent back toasts appear once the list has loaded) · 2026-11-03 (v1.4: phone layout) |
 | Phone layout (v1.4) | Facilitator details hero actions (All facilitators, View portfolio, Edit) in a vertical ⋮ menu; Overview stats without icon tiles; Entities / Industries / Certifications one per line; qualification, experience and partner-program tables become one card per row (title = course / industry / program); portfolio hero drops the board, bulb and plant drawings on phones; onboarding shown as a 3-circle "Progress journey" (no outline by default, 2 px ring on the picked step) with a compact waiting strip. See SH-013. |
 | Related modules/pages | [App shell & navigation](app-shell-navigation-prd.md), [Settings – Finance masters (Entity)](settings-finance-masters-prd.md), [Settings – Access masters (Roles & Access, Menu Mapping)](settings-access-masters-prd.md), [Support desk](support-desk-prd.md), [Shared requirements](../shared-requirements.md) |
 
@@ -41,7 +41,7 @@ The objective is to make onboarding visible and quick: who is waiting, for how l
 | Filter facilitators (drawer) | Narrows the list by entity, type and state. | Training Partner user | Choose filters, Reset, Show N facilitators | Facilitators list |
 | Verify KYC (`/facilitators/:id/verify`) | Review a submitted KYC section by section and decide on it. | Training Partner user | Mark each section Valid / Not valid, add notes, view documents, Approve KYC, Send back for changes, Cancel | Facilitators list |
 | Payment setup (modal) | Set a Payment setup pending person's agreement, fees and travel & stay in three steps and send it to them for approval; view a sent setup with its revision history; revise a rejected one. | Training Partner user | Continue, Back, Send for approval / Send again, Edit & resend, Show history, Close, Cancel | Facilitators list |
-| Facilitator details (`/facilitators/:id`) | An Active facilitator's profile, laid out like Client details: hero + tabs (Overview, Personal & address, Tax & bank, Qualifications, Experience, Partner firm), all from the approved KYC. | Training Partner user | Switch tabs, view documents, Edit, View portfolio, back to All facilitators | Facilitators list, Portfolio |
+| Facilitator details (`/facilitators/:id`) | An Active facilitator's profile, laid out like Client details: hero + tabs (Overview, Personal & address, Tax & bank, Qualifications, Experience, Partner firm), all from the approved KYC, plus a last **Trainer content** tab (after a divider) for the program kits they deliver from. | Training Partner user | Switch tabs, view documents, Edit, View portfolio, back to All facilitators; assign / edit / enable / disable trainer content | Facilitators list, Portfolio, Manage Content › Trainer content |
 | Portfolio (`/facilitators/:id/portfolio`) | A one-page portfolio website for the facilitator, opened in a new tab outside the app shell, to share with clients. | Training Partner user | Jump to sections, Get in touch, Download PDF | Facilitator details |
 | Facilitator KYC form: welcome page (`/kyc/:id`) | Public page (no sign-in, outside the app shell) opened from the KYC link. Greets the person, says who invited them, how long it takes and what to keep handy; after a send-back it lists what to change. | Facilitator / channel partner (anyone with the link) | Start KYC / Continue KYC | KYC form steps |
 | Facilitator KYC form: steps (`/kyc/:id`) | The form itself, one step at a time: 9 steps for a facilitator, 10 for a channel partner or Both (adds Partner firm), ending with Review & send. | Facilitator / channel partner | Fill in, Save & continue, Back, jump to a reached step, Edit from the review, Send for approval | Verify KYC (receives the submission) |
@@ -205,6 +205,31 @@ Shown first every time the form opens, before the steps. Two panels side by side
 | Confirmation checkbox | Declaration | Tick | "I, <Name>, confirm these details are correct and the documents are mine." The box turns red with the error when not ticked after Send. | Required | — |
 | Send for approval | Submit | Click | Checks only the Review step (comment and checkbox). If fine, sends with a spinner; the form is replaced by the Sent notice (5.7). On failure: error toast "Couldn’t send your KYC" with the reason. | BR-FAC-038, BR-FAC-045 | Person moves to **Approval pending** on the Facilitators list (BR-FAC-043) |
 
+### 5.11 Facilitator details: Trainer content tab
+
+The last tab on Facilitator details, separated from the KYC tabs by a thin divider. Card "Trainer content" / "The program kits \<first name> delivers from, and which version of each." The kits and their versions are made on Manage Content › program › Trainer content; this tab only assigns them.
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Empty state | Nothing assigned | — | "No trainer content yet" / "Assign a program’s trainer kit so \<first name> can deliver from it." with **Assign content** | — | — |
+| **Assign content** | Add an assignment | Click (card header, or empty state) | Opens the Assign trainer content modal | Header button shows once there is at least one assignment | — |
+| Assignment row | One program's kit | — | Program logo, program name, "\<entity> · assigned \<date> by \<first name>", and an access line when set ("Direct access until \<date>" / "Direct access ended \<date>" / "Direct access, no limit", " · Program access") | Rows sorted by program name A–Z | — |
+| Version menu | Switch the delivered version | Pick a version | Button "\<version name> · N items". Menu: each version ("Standard version", "Version N" or its own name, " · newest" on the newest) over "N items · \<date>" or "Disabled"; tick on the current one | Only when the kit has 2+ versions; a kit that was never copied shows just "N items". Disabled or empty versions can't be picked | Toast "\<first name> now delivers \<version>" — \<program> |
+| Version notes | Flag what needs attention | — | "\<newest version> is newer" (muted; when on a picked version that isn't the newest; hidden on phones); "\<version> was deleted" (red); "\<version> is disabled" / "Kit is disabled" (amber) | — | — |
+| Edit (pencil) | Change version or access | Click | Opens the modal as "Edit assignment" with the program name as its description | — | — |
+| Enable / disable switch | Turn an assignment off without deleting it | Toggle | A disabled row stays listed with a faded, greyscale logo and "· Disabled" after the name | There is no delete (BR-FAC-052) | Toast "Content enabled" — "\<first name> can deliver from \<program> again." / "Content disabled" — "\<first name> can’t see \<program> until it’s enabled." |
+| Loading | — | — | One placeholder block while loading | — | — |
+
+**Assign trainer content / Edit assignment modal**
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Title | — | — | "Assign trainer content" / "A program’s trainer kit for \<first name> to deliver from", or "Edit assignment" / \<program name> | — | — |
+| Program | Pick the kit | Search and pick (new assignments only) | Each option shows the program name over "\<entity> · N versions" | Only programs with an enabled version that has content, not already assigned to this facilitator (BR-FAC-049). With none left: "Every program with a kit is already assigned" and the field is disabled | Version and Access groups appear |
+| Version group | Which version | Pick a radio | **Allocate standard version** — "The program’s original kit" (disabled, "The Standard version is disabled", when it's off); **Pick a version** — "It stays on this version, even when a newer one is made", with a select of versions ("\<name> · N items · newest · disabled") | Shown only when the kit has 2+ versions. Default: Pick a version, newest enabled version | — |
+| Access group | The old system's access settings | Toggle | **Direct access** — "Allow direct temporary access"; when on, a required **Days** select (section 7.17) with the helper "From today, until \<date>". **Program access** — "Allow complete program access" | The two groups are separated by a thin line | — |
+| **Assign** / **Save** | Save | Click | Checks Program and Days (errors only after this click) | BR-FAC-050, BR-FAC-051 | Toast "Content assigned" / "Assignment saved" — "\<program> · \<version>" |
+
 ## 6. User Workflow
 
 ### 6.1 Add a facilitator and send the KYC link
@@ -294,6 +319,18 @@ Shown first every time the form opens, before the steps. Two panels side by side
 | 2 | Facilitator opens the link | Welcome page in its "back" form | BR-FAC-044 | "Welcome back, <first name>", "What to change" list, **Continue KYC** |
 | 3 | Click **Continue KYC** | Opens step 1 with the amber "Your Training Partner asked for a few changes" banner above every step | The form starts from the pre-filled values only, not from the earlier submission (OQ-FAC-024) | — |
 | 4 | Complete all steps again and send | As 6.7 | — | Approval pending again; the notes are cleared |
+
+### 6.9 Assign trainer content
+
+| Step | User Action | System Behavior | Validation/Condition | Expected Outcome |
+|---|---|---|---|---|
+| 1 | Open an Active facilitator, then the **Trainer content** tab | Assigned kits listed, or the empty state | — | — |
+| 2 | Click **Assign content**, pick a program | Version and Access groups appear | Program has an enabled kit with content | — |
+| 3 | Keep **Pick a version** (newest) or choose **Allocate standard version** | — | Standard can't be chosen while it's disabled | — |
+| 4 | Turn on **Direct access**, choose "15 days"; turn on **Program access** | Helper shows the end date | Days required when Direct access is on | — |
+| 5 | Click **Assign** | Saves | — | Toast "Content assigned"; row shows "Direct access until \<date> · Program access" |
+| 6 | Later, the program gets a newer version | Row stays on its version and shows "\<newest> is newer" | Not for Standard-version assignments | Switch from the version menu when ready |
+| 7 | Toggle the row's switch off | Row stays, faded, "· Disabled" | No delete | Toast "Content disabled" |
 
 ## 7. Forms and Field-Level Specifications
 
@@ -486,6 +523,19 @@ Optional step: with no certifications it shows "Certified or authorised to run a
 | Comment | Multi-line text (3 rows) with character count, helper "A note for your Training Partner — e.g. anything they should know while reviewing" | Note for the reviewer | Required | 1 non-space character | 500 characters | Free text; trimmed when sent | Empty | Not blank | — | "Add a short comment for your Training Partner" |
 | Confirmation | Checkbox: "I, <Name>, confirm these details are correct and the documents are mine." | Declaration | Required | N/A | N/A | Ticked | Not ticked | Must be ticked | — | "Please confirm the details are correct" |
 
+### 7.17 Assign trainer content / Edit assignment
+
+Validation timing: errors appear only after **Assign** / **Save** (SH-004).
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Program | Searchable select ("Choose a program"; search "Search programs") | The kit to assign | Required (new only) | N/A | N/A | Programs with an enabled kit version that has content, not yet assigned to this facilitator | Empty | — | Fixed (not shown) when editing | "Choose a program" |
+| Allocate standard version | Radio | Deliver the Standard version (version 1) | One of the two radios | N/A | N/A | — | Off (on when editing a standard assignment) | Disabled while the Standard version is disabled | Only when the kit has 2+ versions | N/A |
+| Pick a version | Radio + select | Deliver a chosen version | One of the two radios | N/A | N/A | The kit's versions with items; disabled versions hidden unless already assigned | Newest enabled version | — | Select shown only with this radio | N/A |
+| Direct access | Switch | Temporary direct access | Optional | N/A | N/A | On / off | Off | — | Turning it on shows Days | N/A |
+| Days | Select ("Select no. of days") | How long direct access lasts | Required when Direct access is on | N/A | N/A | 1 day, 3 days, 5 days, 7 days, 15 days, 30 days, No limit | Empty | Counted from when it's saved; changing it restarts the count | Helper "From today, until \<date>" (not for No limit) | "Choose how many days" |
+| Program access | Switch | Complete program access | Optional | N/A | N/A | On / off | Off | — | — | N/A |
+
 ## 8. Validation and Business Rules
 
 | Rule ID | Rule Name | Business Rule | When It Applies | Expected Behavior | Invalid Scenario | User Feedback |
@@ -537,6 +587,14 @@ Optional step: with no certifications it shows "Certified or authorised to run a
 | BR-FAC-045 | Submission guards | A send is refused when the record no longer exists, is no longer KYC pending, or is already submitted. | Send for approval | Form stays; error toast | Sent from two tabs | "Couldn’t send your KYC" — "This KYC link is no longer valid." / "Your KYC has already been approved." / "Your KYC is already submitted and waiting for review." |
 | BR-FAC-046 | Minimum age | The date of birth cannot be later than 18 years before today. | Personal details | Later dates cannot be picked | — | — |
 | BR-FAC-047 | Experience length | Fresher counts as 0 years. Experienced stores years + months ÷ 12, rounded to one decimal (e.g. 3 years 6 months → 3.5). | Sending | Stored with the submission | — | — |
+| BR-FAC-048 | One assignment per program | A facilitator has at most one assignment per program | Assign content | Assigned programs are left out of the picker | — | "Every program with a kit is already assigned" when none remain |
+| BR-FAC-049 | Assignable kits | Only programs whose kit has an enabled version with at least one item can be assigned (BR-CNT-040) | Assign content | Others not offered | Empty or fully disabled kit | — |
+| BR-FAC-050 | Fixed version | An assignment stays on its picked version when the kit gets newer versions; a "\<newest> is newer" note appears | Version picked | Changed only from the row's version menu or the modal | — | — |
+| BR-FAC-051 | Standard version | "Allocate standard version" delivers version 1, the program's original kit, which is always called "Standard version" and can't be deleted | Assign / edit | — | Standard version disabled | Radio disabled: "The Standard version is disabled" |
+| BR-FAC-052 | Enable / disable, no delete | Assignments are never deleted; a switch enables or disables each one | Row switch | Disabled rows stay listed, faded | — | "Content enabled" / "Content disabled" |
+| BR-FAC-053 | Disabled versions | A disabled version can't be newly assigned; an assignment already on it keeps it and shows "\<version> is disabled" | Assign / switch version | Refused | Picking a disabled version | "\<version> is disabled. Enable it on the program’s Trainer content first." |
+| BR-FAC-054 | Direct access days | Direct access lasts 1, 3, 5, 7, 15 or 30 days from when it's saved, or has no limit; changing the days restarts the count; turning it off clears it | Assign / edit | Row shows until / ended / no limit | No days chosen | "Choose how many days" |
+| BR-FAC-055 | Assigned versions protected | A version assigned to any facilitator can't be deleted on Manage Content (BR-CNT-035) | Delete version | Refused with the number of facilitators | — | "\<version> is assigned to N facilitators. Move them to another version first." |
 
 ## 9. Success Messages and User Feedback
 
@@ -571,6 +629,11 @@ Optional step: with no certifications it shows "Certified or authorised to run a
 | KYC form: bad link | Unknown id | Notice | "This link isn’t valid" / "It may have expired. Ask your Training Partner to send the KYC link again." | On opening the link | Ask for a new link |
 | KYC form: sent back | Notes stored | Welcome text and banner | "Welcome back, <first name>" / "Your Training Partner asked for a few changes. Fix them and send your KYC again."; banner "Your Training Partner asked for a few changes" | Welcome page; above every step | Continue KYC |
 | KYC form: welcome | Before starting | Information | "We’ll email you once your Training Partner has reviewed it." | Under Start KYC / Continue KYC | Start |
+| Assign trainer content | Saved | Success toast | "Content assigned" — "\<program> · \<version>" | After Assign | — |
+| Edit assignment | Saved | Success toast | "Assignment saved" — "\<program> · \<version>" | After Save | — |
+| Switch version on a row | Saved | Success toast | "\<first name> now delivers \<version>" — \<program> | After picking | — |
+| Enable / disable an assignment | Saved | Success toast | "Content enabled" — "\<first name> can deliver from \<program> again." / "Content disabled" — "\<first name> can’t see \<program> until it’s enabled." | After toggling | — |
+| Trainer content save fails | Refused or error | Error toast | "Couldn’t save that" — reason (for example BR-FAC-053) | After the action | Fix and retry |
 
 Toast behaviour per SH-005.
 
@@ -623,6 +686,9 @@ Toast behaviour per SH-005.
 | KYC form: sub-entity and program are independent | Entity chosen | Program list follows the entity only, not the chosen sub-entity; any program of the entity can be paired with any of its sub-entities | — | Requires Confirmation |
 | KYC form: non-Indian mobile | Record's mobile is not 10 digits starting 6–9 | Pre-filled mobile fails on Save & continue; review shows "+91" | "Enter a 10-digit mobile number" | Person must enter an Indian number (OQ-FAC-025) |
 | KYC form: demo data reset | Page reload after sending | Demo data restored (SH-001): the person is KYC pending again and the link opens the form | — | — |
+| Trainer content: assigned version deleted | Shouldn't happen (deletion is blocked), but older data may point to a missing version | Row shows "\<version> was deleted" in red | — | Pick another version from the menu |
+| Trainer content: assigned version disabled | Version disabled on Manage Content | Row keeps it; amber "\<version> is disabled" | — | Enable it there, or switch version |
+| Trainer content: direct access ended | Days have passed | Access line reads "Direct access ended \<date>" | — | Edit and choose new days (OQ-FAC-028) |
 | KYC form: no way to open it from the portal | Training Partner wants to see the form | The list has no "open / copy KYC link" action; the form opens only by typing `/kyc/<facilitator id>` | — | OQ-FAC-021 |
 
 ## 12. Cross-Module Dependencies
@@ -638,6 +704,7 @@ Toast behaviour per SH-005.
 | [Settings – Bank masters](settings-bank-masters-prd.md) | Source of the KYC form's **Bank name** list | Bank enabled / disabled | Only enabled banks can be chosen | 7.10 |
 | [Settings – Finance masters (Entity, Sub-entity)](settings-finance-masters-prd.md) and [Manage Content](manage-content-prd.md) (programs) | Source of the KYC form's BYLD certification Entity, Sub-entity and Program lists; "Invited by" shows the first onboarding entity | Entity / sub-entity status, programs added | Active entities, sub-entities that are not inactive, and the entity's programs are offered | 7.13 |
 | [System pages](system-pages-prd.md) / [App shell & navigation](app-shell-navigation-prd.md) | `/kyc/:id` is one of the public addresses with no portal prefix; it is never moved under `/training-partner/` | Opening the link | Opens as is, signed in or not | — |
+| [Manage Content](manage-content-prd.md) › program › Trainer content | Source of the kits and versions assigned on the Trainer content tab | Make a copy, rename, enable / disable or delete a version | New versions and names appear in the version menus; disabled versions can't be newly assigned; assigned versions can't be deleted | BR-FAC-048..055, BR-CNT-028..040 |
 | Facilitator-facing emails and payment approval (outside this application) | Delivers links, renewals, send-back notices and payment setups; supplies the approval or rejection (with reason) of payment setups | Send KYC, resend, renewal, send back, send payment setup | Requires Confirmation | OQ-FAC-001..004, OQ-FAC-017 |
 
 ## 13. Acceptance Criteria
@@ -866,6 +933,35 @@ Toast behaviour per SH-005.
 - Then the error shows at once ("Use a PDF, JPG or PNG file.", "Use a JPG or PNG image." for Signature and Logo, or "File must be under N MB.") and nothing is attached
 - When I choose a valid file, Then a file row appears whose name opens a preview, with Replace and Remove
 
+**AC-FAC-037: Assign trainer content**
+- Given an Active facilitator's Trainer content tab
+- When the user clicks **Assign content**, picks a program, keeps the newest version and clicks **Assign**
+- Then "Content assigned" — "\<program> · \<version>" appears and the row lists the program with that version
+
+**AC-FAC-038: Standard version**
+- Given a program with 2+ versions in the Assign modal
+- When the user picks **Allocate standard version** and assigns
+- Then the row's version button reads "Standard version · N items" and no "is newer" note shows
+
+**AC-FAC-039: Direct access days required (negative)**
+- Given the Assign modal with a program
+- When the user turns on **Direct access** without choosing days and clicks **Assign**
+- Then "Choose how many days" appears and nothing is saved
+- When "15 days" is chosen, Then the helper shows "From today, until \<date>" and after saving the row reads "Direct access until \<date>"
+
+**AC-FAC-040: Enable / disable, no delete**
+- Given an assignment row
+- Then it has a pencil and a switch but no delete
+- When the switch is turned off, Then "Content disabled" appears and the row stays, faded, with "· Disabled"
+
+**AC-FAC-041: Disabled version can't be picked (negative)**
+- Given Version 2 is disabled on Manage Content
+- Then it shows "Disabled" in the row's version menu and can't be picked, and it isn't in the modal's version select (unless already assigned)
+
+**AC-FAC-042: Never-copied kit**
+- Given a program whose kit has only one version
+- Then the row shows "N items" instead of a version menu, and the Assign modal has no Version group
+
 ## 14. QA Test Scenarios
 
 | Test Case ID | Related Requirement | Scenario | Preconditions | Test Data | Expected Result | Priority |
@@ -944,6 +1040,18 @@ Toast behaviour per SH-005.
 | TC-FAC-072 | AC-FAC-034, BR-FAC-043 | Send and see it on Verify KYC | All steps valid | Comment "Please review", tick, Send for approval; then, without reloading the page (demo data lasts until reload, SH-001), go to the Facilitators list and open Approval pending | Sent notice; person under Approval pending; Verify KYC shows the PAN, banks and qualifications entered; reopening the link shows "already sent" | P0 |
 | TC-FAC-073 | AC-FAC-035, BR-FAC-044 | Sent-back form | Send back the person from TC-FAC-072 with a note on Tax details | Open the link | "Welcome back", note under "What to change", **Continue KYC**, banner on every step | P1 |
 | TC-FAC-074 | AC-FAC-036, BR-FAC-041 | Document limits | Personal details | Signature as PDF; 6 MB PAN card | "Use a JPG or PNG image."; "File must be under 5 MB." | P2 |
+| TC-FAC-075 | 5.11 | Tab placement | Facilitator details | Look at the tabs | Trainer content is last, after a divider | P3 |
+| TC-FAC-076 | AC-FAC-037 | Assign newest version | Program with 2 versions | Assign with defaults | Toast; row on the newest version | P1 |
+| TC-FAC-077 | AC-FAC-038 | Allocate standard version | Same | Pick standard; assign | Row reads "Standard version · N items" | P1 |
+| TC-FAC-078 | BR-FAC-048 | Already assigned left out | One program assigned | Open Assign | That program isn't offered | P2 |
+| TC-FAC-079 | AC-FAC-039 | Days required and end date | Assign modal | Direct access on, no days; then 15 days | Error; then helper and "Direct access until \<date>" | P1 |
+| TC-FAC-080 | BR-FAC-054 | No limit | Edit an assignment | Days = No limit | Row reads "Direct access, no limit" | P3 |
+| TC-FAC-081 | BR-FAC-050 | Newer version note | Assignment on Version 2 | Make a copy on Manage Content | Row shows "Version 3 is newer" (not on phones) | P2 |
+| TC-FAC-082 | 5.11 | Switch version from the row | Kit with 3 versions | Pick another version | Toast "\<first name> now delivers \<version>" | P2 |
+| TC-FAC-083 | AC-FAC-040 | Disable / enable row | Assignment | Toggle off, then on | Faded "· Disabled", then normal; toasts | P1 |
+| TC-FAC-084 | AC-FAC-041, BR-FAC-053 | Disabled version | Disable Version 2 on Manage Content | Open the row menu and the modal | Not pickable; existing Version 2 row shows "Version 2 is disabled" | P2 |
+| TC-FAC-085 | AC-FAC-042 | Single-version kit | Never-copied kit | Assign | No Version group; row shows "N items" | P2 |
+| TC-FAC-086 | BR-FAC-055 | Assigned version delete blocked | Version assigned here | Delete it on Manage Content | Refused with "assigned to 1 facilitator" | P1 |
 
 ## 15. Open Questions and Gaps
 
@@ -975,6 +1083,9 @@ Toast behaviour per SH-005.
 | OQ-FAC-024 | KYC form: after a send-back | The form starts again from the pre-filled values only; the earlier submission (PAN, banks, qualifications, documents) is not loaded, even for sections marked Valid | The person must re-enter and re-upload everything to fix one section | Decide whether to pre-fill from the last submission and lock or highlight only the sections to change | Open |
 | OQ-FAC-025 | KYC form: country and mobile | Mobile numbers must be 10 digits starting 6–9 (Indian) whatever Country is chosen, and the review shows "+91"; the record's own mobile may follow another country's rule (Add facilitator allows 6–14 digits outside India) | Facilitators outside India cannot complete the form | Apply the country's dial code and length rule, as on Add facilitator | Open |
 | OQ-FAC-026 | KYC form: final check | **Send for approval** checks only the Review step; a step changed after it was passed and left via the stepper or an Edit link is not re-checked (BR-FAC-038). Upper limits for qualifications and industries are not defined | Incomplete or invalid KYC data could reach Verify KYC | Check every step on send and jump to the first step with errors (as Payment setup does); confirm item limits | Open |
+| OQ-FAC-027 | Trainer content | What "Direct access" and "Program access" allow the facilitator to do (they come from the old system) and what a disabled assignment hides is defined outside this application | The settings have no visible effect yet | Define both access types and the facilitator experience | Open |
+| OQ-FAC-028 | Trainer content | Nothing happens when direct access ends (no reminder, no automatic disable) | Expired access goes unnoticed | Decide on reminders or automatic changes | Open |
+| OQ-FAC-029 | Trainer content | Trainer content can be assigned only to Active facilitators (it's a Facilitator details tab); assignment history is not kept | Audit and onboarding | Confirm who can be assigned and what must be logged | Open |
 
 ## 16. PRD Completeness Checklist
 
@@ -997,3 +1108,4 @@ Toast behaviour per SH-005.
 - [x] Facilitator KYC form (welcome page, steps, field rules, review & send, notice screens): Complete (sections 5.7–5.10, 7.7–7.16)
 - [ ] KYC form security, draft saving and send-back pre-fill: Incomplete (see OQ-FAC-022..024)
 - [ ] KYC form final validation and non-Indian mobiles: Incomplete (see OQ-FAC-025, OQ-FAC-026)
+- [x] Trainer content assignment (tab, modal, access settings): Complete as built; meaning of the access settings undefined (OQ-FAC-027..029)

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Briefcase, Building2, Camera, CalendarDays, Check, Copy, Mail, MapPin, Palette, Phone, ShieldCheck, Sparkles } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { formatDate } from '@/utils/formatDate';
@@ -86,8 +86,25 @@ export function ProfileHero({ user, onChangeAvatar, onChangeCover, coverPaused, 
  * and the "Change cover" button bottom-right.
  */
 function Cover({ user, onChangeCover }) {
+  // The scene only moves while it can be seen: paused once scrolled out of view or when the tab is in the background
+  const ref = useRef(null);
+  const [onScreen, setOnScreen] = useState(true);
+  const [tabVisible, setTabVisible] = useState(() => document.visibilityState !== 'hidden');
+  useEffect(() => {
+    const el = ref.current;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
+    if (el) io.observe(el);
+    const onVis = () => setTabVisible(document.visibilityState !== 'hidden');
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
+
   return (
-    <div className="relative h-40 overflow-hidden bg-brand-navy sm:h-48">
+    // contain: the scene's constant repaints stay inside the cover instead of spreading to the glass card around it
+    <div ref={ref} className={cn('relative h-40 overflow-hidden bg-brand-navy [contain:layout_paint] sm:h-48', !(onScreen && tabVisible) && 'ln-anim-paused')}>
       {/* key: replay the fade when the scene changes */}
       <div key={user.cover ?? DEFAULT_COVER} className="absolute inset-0 animate-fade-in" aria-hidden="true">
         <CoverScene id={user.cover ?? DEFAULT_COVER} />
@@ -106,7 +123,7 @@ function Cover({ user, onChangeCover }) {
         onClick={onChangeCover}
         aria-haspopup="dialog"
         aria-label="Change cover"
-        className="absolute bottom-3 right-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-black/25 px-3 text-xs font-semibold text-white backdrop-blur-md transition-colors hover:bg-black/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:bottom-4 sm:right-4"
+        className="absolute bottom-3 right-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-white/25 bg-black/40 px-3 text-xs font-semibold text-white transition-colors hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:bottom-4 sm:right-4"
       >
         <Palette className="size-3.5" aria-hidden="true" />
         <span className="hidden sm:inline">Change cover</span>

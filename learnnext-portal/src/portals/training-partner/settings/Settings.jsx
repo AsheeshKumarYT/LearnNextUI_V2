@@ -541,7 +541,8 @@ function MasterList({ items, render, twoCol, ...props }) {
 /**
  * One master — a single link to its page (icon, name, description, chevron), plus a pin toggle at the
  * far right. The chevron is always there (muted); hover, keyboard focus and the filter's keyboard highlight (`active`)
- * all look the same: the row lifts onto a white tile (border + soft shadow), blue name, blue chevron nudged right. The pin shows on hover/focus and stays
+ * all look the same: a soft blue wash behind the row (no white tile / border / shadow — a white box on
+ * the white card looked stuck on), blue name, blue chevron nudged right. Hovering the pin keeps the row lit. The pin shows on hover/focus and stays
  * visible once pinned.
  */
 function MasterItem({ m, group, pinned, onPin, showGroup, groupInline, active, id, onHover, className }) {
@@ -557,7 +558,7 @@ function MasterItem({ m, group, pinned, onPin, showGroup, groupInline, active, i
       <Link
         to={`/settings/${m.slug}`}
         data-lit={active ? '' : undefined}
-        className="group/link flex cursor-pointer items-center gap-3.5 rounded-xl border border-transparent px-2 py-2.5 pr-12 max-sm:pr-2 transition-[background-color,border-color,box-shadow] duration-200 hover:border-border-strong hover:bg-surface hover:shadow-xs focus-visible:border-border-strong focus-visible:bg-surface focus-visible:shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus data-[lit]:border-border-strong data-[lit]:bg-surface data-[lit]:shadow-xs dark:hover:bg-surface-secondary dark:data-[lit]:bg-surface-secondary motion-reduce:transition-none"
+        className="group/link flex cursor-pointer items-center gap-3.5 rounded-xl px-2 py-2.5 pr-12 max-sm:pr-2 transition-colors duration-200 group-hover/item:bg-primary-soft/45 focus-visible:bg-primary-soft/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus data-[lit]:bg-primary-soft/45 motion-reduce:transition-none"
       >
         <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', t.tile)}>
           <m.icon className="size-4" aria-hidden="true" />

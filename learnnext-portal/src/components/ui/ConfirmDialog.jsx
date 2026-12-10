@@ -18,11 +18,12 @@ export function ConfirmDialog({
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
   tone = 'danger',
+  icon,
   loading,
   children,
 }) {
   const id = useId();
-  const Icon = tone === 'danger' ? AlertTriangle : Info;
+  const Icon = icon ?? (tone === 'danger' ? AlertTriangle : Info);
   return (
     <Overlay
       open={open}

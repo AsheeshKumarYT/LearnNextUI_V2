@@ -17,6 +17,7 @@ import { TravelStep } from './steps/TravelStep';
 import { WorkbooksStep } from './steps/WorkbooksStep';
 import { InvitesStep } from './steps/InvitesStep';
 import { FeedbackStep } from './steps/FeedbackStep';
+import { CertificateStep } from './steps/CertificateStep';
 import { ReadinessStep } from './steps/ReadinessStep';
 import { DebriefStep } from './steps/DebriefStep';
 
@@ -34,6 +35,7 @@ const BUILT = {
   workbooks: WorkbooksStep,
   invites: InvitesStep,
   feedback: FeedbackStep,
+  certificate: CertificateStep,
   readiness: ReadinessStep,
   debrief: DebriefStep,
 };

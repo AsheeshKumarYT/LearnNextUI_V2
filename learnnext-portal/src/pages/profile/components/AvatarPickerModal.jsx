@@ -93,6 +93,7 @@ export function AvatarPickerModal({ open, onClose, user, onSave }) {
       open={open}
       onClose={onClose}
       size="lg"
+      bodyClassName="flex flex-col overflow-hidden"
       title="Choose your profile picture"
       description="Pick an avatar or upload your own photo."
       footer={
@@ -111,8 +112,8 @@ export function AvatarPickerModal({ open, onClose, user, onSave }) {
         </div>
       }
     >
-      {/* Live preview */}
-      <div className="relative mb-5 flex items-center gap-4 overflow-hidden rounded-2xl bg-brand-navy p-4 sm:p-5">
+      {/* Live preview — stays put; only the pictures below scroll */}
+      <div className="relative mb-4 flex shrink-0 items-center gap-4 overflow-hidden rounded-2xl bg-brand-navy p-4 sm:p-5">
         <div className="absolute inset-0 bg-grid opacity-50" aria-hidden="true" />
         <div className="absolute -right-10 -top-16 size-48 rounded-full bg-primary opacity-50 blur-[60px]" aria-hidden="true" />
         <span className="relative flex shrink-0 rounded-full bg-[conic-gradient(from_0deg,var(--ln-primary),var(--ln-chart-2),var(--ln-chart-4),var(--ln-chart-3),var(--ln-primary))] p-[3px]">
@@ -130,6 +131,8 @@ export function AvatarPickerModal({ open, onClose, user, onSave }) {
       {/* One grid, no tabs (picked from previews: "Upload is the first tile"): a dashed "upload" circle leads, then your
           uploaded photo (pickable like the rest), then the illustrated avatars. A photo can also be dropped anywhere on
           the grid. */}
+      {/* The scrolling area keeps a little padding so selection rings and check marks aren't clipped */}
+      <div className="-mx-2 min-h-0 flex-1 overflow-y-auto px-2 pt-1.5">
       <div
         onDragOver={(ev) => {
           if (![...ev.dataTransfer.items].some((it) => it.kind === 'file')) return;
@@ -212,6 +215,7 @@ export function AvatarPickerModal({ open, onClose, user, onSave }) {
       <p className={cn('mt-3 text-xs', photoError ? 'text-danger' : 'text-text-muted')} role={photoError ? 'alert' : undefined}>
         {photoError ?? 'Photos: JPG, PNG or WebP · up to 5 MB · cropped to a square. Drop one on the grid or use Upload.'}
       </p>
+      </div>
     </Modal>
   );
 }

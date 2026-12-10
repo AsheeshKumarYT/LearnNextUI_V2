@@ -5,12 +5,12 @@
 | Item | Detail |
 |---|---|
 | PRD title | Manage Content PRD |
-| Module name | Manage Content (program list, program details and history, add / edit program, program content page with Upload Content and Content Permissions) |
+| Module name | Manage Content (program list, program details and history, add / edit program, program content page with Participant content (formerly Upload Content), Element permissions (formerly Content Permissions) and Trainer content) |
 | Document ID | PRD-CNT |
-| Version | 1.3 |
+| Version | 1.4 |
 | Documentation status | Draft (derived from the current build) |
-| Module implementation status | Partially Implemented. The program list, add / edit program, history, content upload and permission setting all work, and each program shows its own modules. Gaps: programs cannot be deleted or retired; a program's modules cannot be changed yet (Projects page, later); the permissions are stored but no trainer or participant experience uses them in this application; uploaded files are only held for the browser session (SH-001). |
-| Last updated | 2026-11-05 (v1.3: naming: "Training Partner" replaces "Admin"; Upload Content on phones = one module at a time via module chips, picked chip clearly visible in dark mode) · 2026-11-03 (v1.1: phone layout; v1.2: program cards use the standard list card, 3 per row, on every width) |
+| Module implementation status | Partially Implemented. The program list, add / edit program, history, content upload and permission setting all work, and each program shows its own modules. Gaps: programs cannot be deleted or retired; a program's modules cannot be changed yet (Projects page, later); the permissions are stored but no trainer or participant experience uses them in this application; uploaded files are only held for the browser session (SH-001). Trainer content (the facilitator kit, its versions and page setup) works; what facilitators see of it happens outside this application (OQ-CNT-019). |
+| Last updated | 2026-12-04 (v1.4: tabs renamed **Participant content** and **Element permissions**, with a divider before the new **Trainer content** tab: a versioned trainer kit of PDF / PowerPoint content in Training material and Other resources, Set up pages, Make a copy (named versions), Rename, Enable / Disable, Delete; version 1 is always called "Standard version" (sections 5.13–5.16, 6.6–6.7, 7.7–7.8, BR-CNT-026..040, AC-CNT-018..027, TC-CNT-041..058, OQ-CNT-019..023). Earlier sections still say "Upload Content" / "Content Permissions"; those are the same tabs) · 2026-11-05 (v1.3: naming: "Training Partner" replaces "Admin"; Upload Content on phones = one module at a time via module chips, picked chip clearly visible in dark mode) · 2026-11-03 (v1.1: phone layout; v1.2: program cards use the standard list card, 3 per row, on every width) |
 | Phone layout (v1.1) | Program content hero actions in a vertical ⋮ menu; Upload Content keeps its coloured lanes (only the outer card is flattened) and shows one module at a time, picked from a row of module chips (see 5.7); Content Permissions shows one card per module with each audience on one line; the sticky save bar sits above the bottom tab bar. See SH-013. |
 | Related modules/pages | [settings-program-content-masters-prd.md](settings-program-content-masters-prd.md), [settings-finance-masters-prd.md](settings-finance-masters-prd.md), [settings-access-masters-prd.md](settings-access-masters-prd.md), [app-shell-navigation-prd.md](app-shell-navigation-prd.md), [facilitators-prd.md](facilitators-prd.md), [Shared requirements](../shared-requirements.md) |
 
@@ -26,6 +26,7 @@ Objectives:
 - Let Training Partner users organise program content into three journey stages (Pre-program, During, Post-program) as named elements holding documents, videos and links.
 - Let Training Partner users set, per element, whether trainers and participants can view, download, or view and download the content.
 - Protect unsaved permission changes from being lost when the user leaves the page.
+- Keep each program's **trainer kit** (the guides and decks facilitators deliver from) in versions: copy a version to change it safely, name copies, and enable or disable each version for assignment to facilitators (assignment itself is on Facilitator details, see [facilitators-prd.md](facilitators-prd.md)).
 
 ## 3. Module and Page Overview
 
@@ -40,6 +41,10 @@ Objectives:
 | Add / Edit element modal | Create or change an element (name, description, documents, videos, links) | Training Partner user | Type name and description, add / name / remove files and links, save, cancel | Upload Content tab |
 | Element drawer | See an element in full | Training Partner user | Move up / down / to another stage, view / play / open files, Edit element, Delete element | Add / Edit element modal |
 | Content Permissions tab | Set what trainers and participants can do with each element | Training Partner user | Set per stage or per element, Customise per element, Discard, Save permissions | Upload Content tab |
+| Trainer content tab | Manage the program's trainer kit and its versions | Training Partner user | Add content, drag / move items, Set up pages, preview, edit, delete; switch version, Make a copy, Rename, Enable / Disable, Delete version | Add / Edit content modal, Set up pages, Facilitator details › Trainer content |
+| Add / Edit content modal (trainer kit) | Add or change one kit item | Training Partner user | Name, section, PDF / PowerPoint file, page count | Trainer content tab |
+| Set up pages | Per page: editable by facilitators, notes, videos | Training Partner user | Flip pages, toggle editable, write notes, upload / link videos, Save pages | Trainer content tab |
+| Make a copy / Rename version box | Name a new or existing version | Training Partner user | Type a name (optional), Make a copy / Save name | Trainer content tab |
 | File preview | View an uploaded file full size | Training Partner user | Open in new tab, Download, close | Program details drawer, Element drawer, program modal |
 
 ## 4. User Roles and Access
@@ -129,7 +134,7 @@ Opened from **Add content** (list row, card or drawer). The breadcrumb is "Manag
 | Hero | Identify the program | Hover the sub-entity | Logo, program name, and one line "● \<category> · \<sub-entity> · ₹\<fee> per person". Hovering the sub-entity shows the entity name | Soft wash in the logo's colour | — |
 | **All programs** | Go back | Click | Returns to the Manage Content list. With unsaved permission changes, asks first (section 5.11) | — | List opens |
 | **Edit** | Edit the program | Click | Opens the Edit program modal (section 5.5). After saving, the hero shows the new details | — | — |
-| Section tabs | Switch section | Click "Upload Content" or "Content Permissions" | Shows the chosen section. The chosen tab is kept in the page address, so a reload or a shared link opens the same tab | An unknown tab in the address opens Upload Content. While there are unsaved permission changes and Upload Content is shown, the Content Permissions tab shows a dot ("Unsaved changes") | — |
+| Section tabs | Switch section | Click "Participant content", "Element permissions" or "Trainer content" | Participant content (sections 5.7–5.10) and Element permissions (section 5.11) belong together; a thin vertical divider separates them from **Trainer content** (section 5.13), which is for facilitators. Element permissions' header reads "Element permissions" / "Choose what trainers and participants can do with each element." Shows the chosen section. The chosen tab is kept in the page address, so a reload or a shared link opens the same tab | An unknown tab in the address opens Upload Content. While there are unsaved permission changes and Upload Content is shown, the Content Permissions tab shows a dot ("Unsaved changes") | — |
 | Program not found | Bad link | Open a program address that does not exist | Page shows "Program not found" / "It may have been removed, or the link is out of date." with **All programs** | — | User returns to the list |
 
 ### 5.7 Upload Content tab
@@ -213,6 +218,66 @@ Opened from **Add content** (list row, card or drawer). The breadcrumb is "Manag
 | Unsupported type | For example Word, PowerPoint, Excel | — | "No preview for this file type" / "Download it to open it on your device." | — | — |
 | Video that will not play | — | — | "Your browser can’t play this video — download it instead." | — | — |
 
+### 5.13 Trainer content tab
+
+The program's **trainer kit**: what facilitators deliver from. It replaces the old system's Training Content Uploader. One card with a header, then two sections, **Training material** ("The guides and deck facilitators deliver from") and **Other resources** ("Extras such as activity cards, session plans or videos"), in the order facilitators see them.
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Header title | Identify the kit and the open version | — | "Trainer kit", followed in grey by " · \<version name>" (for example "Trainer kit · Version 2", "Trainer kit · Standard version") | The version name shows only once the kit has more than one version (BR-CNT-030) | — |
+| Header subtitle | Facts about the open version | — | "N items · copied from \<version> \<date> by \<first name>", or "N items · created \<date> by \<first name>" for the original. When the version is disabled the line starts with an amber dot and "Disabled ·" | — | — |
+| Version menu | Switch version | Click the button showing the open version's name; pick another | Lists every version, newest first: bold name (plus " · Disabled" when off) over "N items · \<created date>"; a tick marks the open one. Picking one opens it | Shown only when there are two or more versions. The tab always opens on the newest version | Items of that version shown |
+| **Make a copy** (copy icon, tooltip "Make a copy") | Start a new version from the open one | Click | Opens the Make a copy box (section 5.16) | Shown only when the open version has at least one item | New version created and opened |
+| ⋯ menu | Manage the open version | Click | Items in this order: **Rename**, **Disable** / **Enable**, **Delete** | Rename and Delete are not offered for the Standard version (BR-CNT-031) or a kit with only one version. Enable / Disable is always offered | See section 5.16 |
+| Empty kit | No items yet | — | Line "No content yet. Start with the facilitator guide, participant guide and deck." above the two sections | When the open version has no items | — |
+| Section heading | Name and size | — | "Training material 3" / "Other resources 2" with an **Add content** button | — | — |
+| Empty section | Invite the first item | Click, or drop a file | Dashed box "Add content or drop a file here" with the section's description | — | Opens Add content (section 5.14) |
+| Drop a file on a section | Quick add | Drag a file from the computer onto a section | The section tints while the file is over it; on drop, Add content opens with that file already chosen and the section set | File rules apply (BR-CNT-026) | — |
+| Item row | One kit item | — | Drag handle (hidden on phones), position number, file-type tile (PDF / PPT), name, and "\<pages> · \<N editable> · \<N videos> · \<size> · added \<date> by \<first name>", followed by " · modified \<date> by \<first name>" once the item has been edited (BR-CNT-038) | Long lines are cut with "…"; hovering shows the file name | — |
+| Reorder | Change the order | Drag a row up or down; or ⋯ › **Move up** / **Move down** | A blue line shows where it will land | Move up is disabled on the first row, Move down on the last. No toast | Order saved for this version only |
+| **Set up pages** | Per-page setup | Click (or ⋯ › Set up pages on phones) | Opens Set up pages (section 5.15) | Only for PDF / PowerPoint items with a page count | — |
+| Preview (eye) | See the file | Click | Opens the file preview (section 5.12) | Demo files without a stored copy show the toast "Preview isn’t available for this file" with the file name | — |
+| Row ⋯ menu | Other actions | Click | Set up pages, **Edit details**, Move up, Move down, **Move to \<other section>**, then red **Delete** | — | — |
+| Move to other section | Change section | ⋯ › Move to Other resources / Training material | The item goes to the end of the other section | — | Toast "Moved to \<section>" |
+| Delete item | Remove from this version | ⋯ › Delete | Confirmation "Delete \<name>?" — "It’s removed from \<version> only. Other versions keep it." (or "Facilitators won’t see it any more." when there is only one version); **Delete** | — | Toast "Content deleted" with the name |
+| Loading | — | — | A large placeholder block while the kit loads | — | — |
+| Phone layout | — | — | Drag handles and the Set up pages button are hidden (Set up pages stays in the ⋯ menu). Menus open as a bottom sheet only below 640 px (SH-013) | — | — |
+
+### 5.14 Add / Edit content modal (trainer kit)
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Title | — | — | "Add content" or "Edit content" | — | — |
+| Content name | Name facilitators see | Type | Filled in from the file name when empty (extension removed, underscores and hyphens turned into spaces) | Required; up to 80 characters | — |
+| Section | Where it goes | Pick Training material / Other resources | Pre-set to the section it was opened from | Changing it on edit moves the item to the end of the other section | — |
+| File drop zone | Choose the file | Click, or drop a file | Dashed box "Drop the file here or choose it" / "PDF or PowerPoint only" | Only .pdf, .ppt, .pptx (BR-CNT-026) | File card shown |
+| File card | Show the chosen file | **Replace** | File-type tile, file name, size and "N pages" ("counting pages…" while it counts) | Pages are counted from the file itself for PDF and .pptx; when they can't be counted, a "Pages" number box appears and the toast "Couldn’t count the pages" — "Enter how many pages the slides have." | A shorter replacement file drops editable pages, notes and videos set on pages it no longer has |
+| **Add content** / **Save changes** | Save | Click | Checks the fields (errors only after this click, SH-004) | — | Section 5.13 toasts; a new slide file goes straight on to Set up pages |
+
+### 5.15 Set up pages ("presenter view")
+
+Opened from **Set up pages**, or straight after adding a PDF or PowerPoint. A full-size window titled "\<name> · set up pages" / "What facilitators can edit, say and play on each page".
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Slide | See the page | — | PDFs show the real page; PowerPoint shows a placeholder "Slide N" / "A preview shows here for PDF slides" | — | — |
+| Page controls | Move between pages | ‹ / › buttons, or the left / right arrow keys | "N / Total" between the buttons | Arrow keys are ignored while typing in a field | — |
+| Page dots | Overview and jump | Click a dot | One dot per page; pages with something set are filled; the current page is larger | — | Jumps to that page |
+| "Facilitators can edit this page" | Allow editing | Toggle | Marks the page as editable by facilitators | — | Counted as "N editable" on the row |
+| Notes | What to say or do | Type | Optional; placeholder "What the facilitator says or does on this page" | Empty notes are not saved | — |
+| Videos | Play on this page | **Upload video** or **Paste a link** | With none: a dashed box "Show a video on this page" / "It plays when the facilitator reaches page N". Each video shows as a card with its name and link (or "Uploaded video") and a remove × | A link must be a full web address (BR-CNT-037) | — |
+| **Save pages** | Save | Click | Saves all pages at once | **Cancel** discards | Toast "Pages saved" with the item name |
+
+### 5.16 Versions: Make a copy, Rename, Enable / Disable, Delete
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Make a copy box | Name the new version | Make a copy | Box "Make a copy" / "From \<version>" with one field **Version name (optional)**, placeholder "Version N" (the next number). Enter or **Make a copy** creates it | Name rules: BR-CNT-033 | New version opened; toast "\<name> created" — "A copy of \<version>, which stays as it is." (first copy: "A copy of this kit. The original is kept as the Standard version.") |
+| Rename box | Change a copy's name | ⋯ › Rename | Box "Rename version" / "\<current name>" with the same field, the current name selected | Not for the Standard version | Toast "Renamed to \<name>" |
+| Duplicate name | Keep names unique | Leave the field, or submit | "There’s already a version called “\<name>”" under the field | Checked against every other version's shown name, ignoring case | Not saved |
+| Enable / Disable | Allow or stop assignment | ⋯ › Disable / Enable | Toast "\<version> disabled" — "It can’t be assigned to facilitators until it’s enabled." / "\<version> enabled" — "It can be assigned to facilitators." (says "Kit" instead of the version name when there is only one version) | BR-CNT-034 | Subtitle shows "● Disabled ·" while off |
+| Delete version | Remove a version | ⋯ › Delete | Confirmation "Delete \<version>?" — "\<Version> and its N items are deleted. Other versions stay as they are." with **Delete version** | Refused when it's the last version, the Standard version, or assigned to any facilitator (BR-CNT-035) | Toast "\<Version> deleted"; the newest remaining version opens |
+
 ## 6. User Workflow
 
 ### 6.1 Add a program
@@ -259,6 +324,27 @@ Opened from **Add content** (list row, card or drawer). The breadcrumb is "Manag
 | 3 | Click the sidebar's **Dashboard** | "Discard permission changes?" dialog | Unsaved changes exist | — |
 | 4a | Click **Stay** | Dialog closes | — | User stays; changes kept |
 | 4b | Click **Save permissions** | Saves | — | Toast "Permissions saved"; history "Content permissions updated" |
+
+### 6.6 Build a trainer kit
+
+| Step | User Action | System Behavior | Validation/Condition | Expected Outcome |
+|---|---|---|---|---|
+| 1 | Open the program's **Trainer content** tab | Kit shown with Training material and Other resources | — | Empty kit: "No content yet…" line |
+| 2 | Drop "Facilitator_Guide.pdf" on Training material | Add content opens with the file, name "Facilitator Guide" and page count filled in | PDF / PowerPoint only | — |
+| 3 | Click **Add content** | Saves at the end of the section | Name, file and pages present | Toast "Content added" — "Now set up its pages, or do it later from the list."; Set up pages opens |
+| 4 | Mark page 2 editable, write notes on page 1, paste a video link on page 4; **Save pages** | Saves all pages | Full web address for the link | Toast "Pages saved"; row reads "… 1 editable · 1 video …" |
+| 5 | Drag the item below another | Order changes | — | No toast |
+
+### 6.7 Make and manage versions
+
+| Step | User Action | System Behavior | Validation/Condition | Expected Outcome |
+|---|---|---|---|---|
+| 1 | On a kit that was never copied, click **Make a copy** | Box "Make a copy" / "From this kit" (no version names yet) | Kit has at least one item | — |
+| 2 | Type "Pilot batch" and press Enter | Creates version 2 named "Pilot batch" and opens it | Name unique (BR-CNT-033) | Toast "Pilot batch created"; title "Trainer kit · Pilot batch"; the original is now "Standard version" |
+| 3 | Change items in Pilot batch | Only this version changes | — | Standard version unchanged |
+| 4 | ⋯ › Rename → "Pilot batch 2026" | Renamed | — | Toast "Renamed to Pilot batch 2026" |
+| 5 | ⋯ › Disable | Version can't be newly assigned | — | Toast "Pilot batch 2026 disabled"; subtitle "● Disabled ·" |
+| 6 | ⋯ › Delete → **Delete version** | Deleted unless assigned | Not Standard, not assigned, not the last version | Toast "Pilot batch 2026 deleted"; newest remaining version opens |
 
 ## 7. Forms and Field-Level Specifications
 
@@ -320,6 +406,27 @@ Validation timing: every error appears only after **Add element** / **Save chang
 | Trainers (per element) | Dropdown | One element for trainers | Always has a value | N/A | N/A | View only, Download only, View & download | View & download for elements never set (BR-CNT-021) | None | Shown under Customise per element | N/A |
 | Participants (per element) | Dropdown | One element for participants | Always has a value | N/A | N/A | Same | View only for elements never set | None | Same | N/A |
 
+### 7.7 Trainer kit: Add / Edit content and Set up pages
+
+Validation timing: errors appear only after **Add content** / **Save changes** is clicked (SH-004).
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Content name | Text (placeholder "e.g. Facilitator guide") | Item title | Required | 1 non-space character | 80 characters | Any; trimmed on save | From the file name when empty | Spaces-only = empty | — | "Give it a name" |
+| Section | Two-way switch | Where the item sits | Required (always set) | N/A | N/A | Training material, Other resources | The section it was opened from | — | — | N/A |
+| File | File pick or drop (one file) | The item's file | Required | N/A | No size limit (OQ-CNT-021) | .pdf, .ppt, .pptx | — | Other types refused (BR-CNT-026) | — | "Choose a file"; refused type: toast "Only PDF or PowerPoint files" — "\<file> can’t be added here." |
+| Pages | Number | Page / slide count | Required for PDF / PowerPoint when not counted automatically | 1 | 500 | Whole number | Counted from the file (PDF, .pptx) | Clamped to 1–500 | Shown only when the count failed | "Enter the number of pages" |
+| Facilitators can edit this page | Switch (per page) | Editable page | Optional | N/A | N/A | On / off | Off | — | — | N/A |
+| Notes | Multi-line text (per page) | Speaker notes | Optional | N/A | Requires Confirmation | Any | Empty | Blank notes are dropped on save | — | N/A |
+| Video link | Text (per page; placeholder "Paste a YouTube, Vimeo or video link") | Video to play on the page | Optional | A full address | Requires Confirmation | Must start with http:// or https:// and contain a dot | Empty | Checked on Add / Enter | Named after the site (for example "youtube.com") | Toast "That link looks incomplete" — "Paste the full video link." |
+| Video file | File pick (per page) | Uploaded video | Optional | N/A | No limit (OQ-CNT-021) | Any video file | — | — | Named from the file name | N/A |
+
+### 7.8 Trainer kit: version name
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Version name | Text (placeholder "Version N") | Name of a copy | Optional | N/A | 40 characters | Any; extra spaces collapsed and trimmed | Empty (Make a copy); current name (Rename) | Unique among the kit's versions, ignoring case, including the default names "Standard version" and "Version N" (BR-CNT-033) | Blank = "Version N" | "There’s already a version called “\<name>”" (on leaving the field and on submit) |
+
 ## 8. Validation and Business Rules
 
 | Rule ID | Rule Name | Business Rule | When It Applies | Expected Behavior | Invalid Scenario | User Feedback |
@@ -349,6 +456,21 @@ Validation timing: every error appears only after **Add element** / **Save chang
 | BR-CNT-023 | Unsaved permissions guard | Leaving the program content page with unsaved permission changes asks first | All programs, breadcrumbs, sidebar, search, user menu; browser reload / close | Dialog or browser warning | Browser Back button (not guarded) | "Discard permission changes?" |
 | BR-CNT-024 | Permissions save logged | A permission save adds one history entry naming how many elements changed | Save permissions | Entry "Content permissions updated" with "N elements" | — | Toast "Permissions saved" |
 | BR-CNT-025 | Creator recorded | New programs and elements record the signed-in user's name and the time | Add | Shown in Created / drawer header | — | — |
+| BR-CNT-026 | Trainer kit file types | Trainer kit items are PDF or PowerPoint only (.pdf, .ppt, .pptx) | Add / Edit content, drop on a section | Other files refused | A .docx or .mp4 | Toast "Only PDF or PowerPoint files" — "\<file> can’t be added here." |
+| BR-CNT-027 | Page count | A PDF / PowerPoint item needs its page count (1–500); it's read from the file where possible | Add / Edit content | Not saved without it | Count fails and the box is empty | "Enter the number of pages" |
+| BR-CNT-028 | Versions are made here, used elsewhere | The kit is kept as numbered versions. Nothing on this page is "current" or published: which version a facilitator delivers is assigned on Facilitator details › Trainer content | Trainer content | Every version is fully editable; the tab opens on the newest | — | — |
+| BR-CNT-029 | Versions only through a copy | A new version is only made by **Make a copy** of the open version; the copy gets its own items (changing one version never changes another), keeping their added / modified details | Make a copy | Version number = highest + 1 | Kit with no items | Make a copy not shown |
+| BR-CNT-030 | No versions until the first copy | A kit that was never copied shows no version menu, no version name in the title, and its ⋯ menu has only Enable / Disable. The first copy turns the original into the Standard version | Trainer content | — | — | — |
+| BR-CNT-031 | Standard version | Version 1, the original kit, is always called **"Standard version"** (in menus, titles, toasts, facilitator pages and errors). It can't be renamed or deleted | Everywhere versions show | No Rename / Delete in its ⋯ menu; the server refuses too | Rename / delete attempt | "The Standard version keeps its name." / "The Standard version (the original kit) can’t be deleted." |
+| BR-CNT-032 | Version names | Copies can be named; a copy without a name is shown as "Version N" | Make a copy, Rename | Names show everywhere the version is listed | — | — |
+| BR-CNT-033 | Unique version names | A version name must differ from every other version's shown name, ignoring case; up to 40 characters | Make a copy, Rename | Not saved | "standard version" or an existing "Pilot batch" | "There’s already a version called “\<name>”" |
+| BR-CNT-034 | Enable / Disable per version | A disabled version can't be newly assigned to facilitators. Existing assignments stay, and Facilitator details shows "\<version> is disabled" on them | ⋯ › Disable / Enable | Toast; subtitle "● Disabled ·" | Assigning a disabled version | "\<version> is disabled. Enable it on the program’s Trainer content first." |
+| BR-CNT-035 | Delete version guards | A version can be deleted only if it isn't the last one, isn't the Standard version and isn't assigned to any facilitator | ⋯ › Delete | Refused with a reason | Version 2 assigned to 2 facilitators | Toast "Couldn’t save that" — "Version 2 is assigned to 2 facilitators. Move them to another version first." |
+| BR-CNT-036 | Item changes stay in their version | Adding, editing, moving, reordering and deleting items affect only the open version | Trainer content | Other versions unchanged | — | Delete confirmation says "It’s removed from \<version> only. Other versions keep it." |
+| BR-CNT-037 | Video links | A page's video link must be a full web address | Set up pages | Not added | "youtube" | "That link looks incomplete" |
+| BR-CNT-038 | Modified recorded | Saving an item's details or its pages records who and when ("modified \<date> by \<name>"). Reordering and moving between sections do not | Edit content, Set up pages | Row shows the latest change | — | — |
+| BR-CNT-039 | Trainer kit not in history [Requires Confirmation] | Trainer kit changes (items, versions) are not added to the program's history | Trainer content | — | — | — (OQ-CNT-020) |
+| BR-CNT-040 | Kits with content can be assigned | Only programs whose kit has an enabled version with at least one item are offered on Facilitator details › Assign content | Facilitators | — | Empty or fully disabled kit | Not offered |
 
 ## 9. Success Messages and User Feedback
 
@@ -371,6 +493,18 @@ Validation timing: every error appears only after **Add element** / **Save chang
 | Save permissions | Saved | Success toast | "Permissions saved" — "N elements updated" | After save | — |
 | Save permissions fails | Error | Error toast | "Couldn’t save the permissions" — reason | After save | Retry |
 | Unsaved permissions | Changes exist | Save bar | "N changes not saved yet" | While changes exist | Save or Discard |
+| Add kit content | Saved | Success toast | "Content added" — "\<name> · \<section>"; for PDF / PowerPoint: "Now set up its pages, or do it later from the list." | After save | Set up pages opens for slides |
+| Edit kit content | Saved | Success toast | "Content saved" | After save | — |
+| Set up pages | Saved | Success toast | "Pages saved" — \<item name> | After Save pages | — |
+| Move kit item | To the other section | Success toast | "Moved to \<section>" | After the move | — |
+| Delete kit item | Confirmed | Success toast | "Content deleted" — \<item name> | After confirm | — |
+| Kit file refused | Not PDF / PowerPoint | Error toast | "Only PDF or PowerPoint files" — "\<file> can’t be added here." | On pick or drop | Pick another file |
+| Page count unknown | Couldn't read it | Info toast | "Couldn’t count the pages" — "Enter how many pages the slides have." | After choosing the file | Type the number |
+| Make a copy | Created | Success toast | "\<name> created" — "A copy of \<version>, which stays as it is." (first copy: "A copy of this kit. The original is kept as the Standard version.") | After create | — |
+| Rename version | Saved | Success toast | "Renamed to \<name>" | After save | — |
+| Enable / Disable version | Saved | Success toast | "\<version> enabled" — "It can be assigned to facilitators." / "\<version> disabled" — "It can’t be assigned to facilitators until it’s enabled." ("Kit" when there's one version) | After choosing | — |
+| Delete version | Deleted | Success toast | "\<version> deleted" | After confirm | Newest remaining version opens |
+| Any trainer kit save fails | Refused or error | Error toast | "Couldn’t save that" — reason (for example BR-CNT-035) | After the action | Fix and retry |
 
 Toasts follow SH-005.
 
@@ -407,6 +541,13 @@ Toasts follow SH-005.
 | Lane order | Element order within a stage | New elements are added at the end; order changes by drag and drop or Move | No sorting or search | Empty lane: large Add element slot |
 | Permissions rows | Stage and element levels | Stage rows in journey order; element rows in lane order | — | No elements at all: "No content yet" state |
 
+### 10.4 Trainer kit listings
+
+| Element/Column | Purpose | Behavior | Available Options/Rules | Empty/Error Behavior |
+|---|---|---|---|---|
+| Section items | Kit order | Numbered in the order facilitators see them; new items go to the end; drag or Move up / down to reorder | No search or sort | Empty section: "Add content or drop a file here" |
+| Version menu | All versions | Newest first; bold name, "N items · \<created date>", tick on the open one, " · Disabled" when off | Only with 2+ versions | — |
+
 ## 11. Empty States, Errors, and Edge Cases
 
 | Scenario | When It Occurs | Expected Page Behavior | User-Facing Message | Recovery/Next Step |
@@ -430,6 +571,12 @@ Toasts follow SH-005.
 | Modal backdrop click | Program or element modal open | Nothing happens | — | Use Cancel / × |
 | Reload the page | Any time | Demo data restored; added programs, elements and files are lost (SH-001) | — | — |
 | Many items in one element | Large uploads | No count limit | — | OQ-CNT-009 |
+| Delete an assigned version | Trainer content ⋯ › Delete | Refused | "\<version> is assigned to N facilitators. Move them to another version first." | Move those facilitators on Facilitator details, then delete |
+| Delete the only / Standard version | Trainer content | Delete not offered | — | — |
+| Disable an assigned version | Trainer content | Allowed; existing assignments stay and are flagged on Facilitator details | "\<version> is disabled" on the facilitator row | Enable it again, or move the facilitator |
+| Kit item deleted elsewhere | Edit of a missing item | Save fails | "This content no longer exists." | Reload |
+| Version deleted elsewhere | Opening or editing a missing version | Action fails | "That version no longer exists." | Reload |
+| PowerPoint preview | Set up pages on a .ppt / .pptx | Placeholder instead of the slide | "A preview shows here for PDF slides" | Work from page numbers (OQ-CNT-022) |
 
 ## 12. Cross-Module Dependencies
 
@@ -441,6 +588,8 @@ Toasts follow SH-005.
 | Roles & Access ([settings-access-masters-prd.md](settings-access-masters-prd.md)) | Manage Content menu item with View, Add, Edit, Export actions | Edit a role | Not enforced; no Export exists on the page | SH-002, OQ-CNT-018 |
 | App shell ([app-shell-navigation-prd.md](app-shell-navigation-prd.md)) | Sidebar item "Manage Content"; breadcrumb "Manage Content › Program content"; leave guard checked by breadcrumbs, sidebar, search and user menu | Navigate | Unsaved permission changes intercept navigation | BR-CNT-023, SH-006, SH-009 |
 | Facilitators ([facilitators-prd.md](facilitators-prd.md)) | Demo facilitator certifications name a program from this catalogue | Data load | Read-only reference; later changes here are not reflected in existing facilitator records [Inferred] | — |
+| Facilitator details › Trainer content ([facilitators-prd.md](facilitators-prd.md)) | Assigns this module's trainer kits to facilitators, one version each | Make a copy, Rename, Enable / Disable, Delete version | New versions and names appear in the facilitator's version menu; disabled versions can't be newly assigned; assigned versions can't be deleted | BR-CNT-031, BR-CNT-034, BR-CNT-035, BR-CNT-040 |
+| App shell menus ([app-shell-navigation-prd.md](app-shell-navigation-prd.md)) | All dropdown menus and pickers | Screen width | Bottom sheet only below 640 px (phones); from 640 px up they drop down from their button | SH-013 |
 
 ## 13. Acceptance Criteria
 
@@ -531,6 +680,56 @@ Toasts follow SH-005.
 - When the user presses Esc
 - Then "Discard this program?" appears with **Keep editing** and **Discard**
 
+**AC-CNT-018: Trainer kit takes PDF / PowerPoint only (negative)**
+- Given the Add content modal on Trainer content
+- When the user drops a .docx file
+- Then the toast "Only PDF or PowerPoint files" — "\<file> can’t be added here." appears and no file is chosen
+
+**AC-CNT-019: Add a deck and set up its pages**
+- Given Training material
+- When the user adds a 32-page PDF and clicks **Add content**
+- Then "Content added" appears, Set up pages opens, and after marking page 2 editable and **Save pages** the row reads "32 pages · 1 editable · …"
+
+**AC-CNT-020: No versions until the first copy**
+- Given a kit that was never copied
+- Then the title reads "Trainer kit" with no version menu, and ⋯ offers only Enable / Disable
+- When the user clicks **Make a copy** and creates it with no name
+- Then "Version 2 created" — "A copy of this kit. The original is kept as the Standard version." appears, the title reads "Trainer kit · Version 2" and the version menu lists Version 2 and Standard version
+
+**AC-CNT-021: Named copy**
+- Given a kit on Version 2
+- When the user makes a copy named "Pilot batch"
+- Then "Pilot batch created" — "A copy of version 2, which stays as it is." appears and the new version opens with the same items
+
+**AC-CNT-022: Duplicate version name (negative)**
+- Given the Make a copy box
+- When the user types "standard version" and leaves the field
+- Then "There’s already a version called “standard version”" appears and nothing is created
+
+**AC-CNT-023: Rename**
+- Given a named copy
+- When the user chooses ⋯ › Rename, types a new name and presses Enter
+- Then "Renamed to \<name>" appears and the title and version menu show the new name
+
+**AC-CNT-024: Standard version protected**
+- Given the Standard version is open
+- Then its ⋯ menu shows only Disable / Enable (no Rename, no Delete)
+
+**AC-CNT-025: Disable a version**
+- Given an enabled version
+- When the user chooses ⋯ › Disable
+- Then "\<version> disabled" appears, the subtitle starts with "● Disabled ·", and the version can't be picked when assigning on Facilitator details
+
+**AC-CNT-026: Assigned version can't be deleted (negative)**
+- Given Version 2 is assigned to a facilitator
+- When the user chooses ⋯ › Delete and confirms
+- Then "Couldn’t save that" — "Version 2 is assigned to 1 facilitator. Move them to another version first." appears and the version stays
+
+**AC-CNT-027: Modified shown**
+- Given an item with no edits
+- When the user edits its details and saves
+- Then its row ends with "· modified \<today> by \<first name>"
+
 ## 14. QA Test Scenarios
 
 | Test Case ID | Related Requirement | Scenario | Preconditions | Test Data | Expected Result | Priority |
@@ -575,6 +774,24 @@ Toasts follow SH-005.
 | TC-CNT-038 | BR-CNT-019 | Delete element with unsaved permission | Permission change on element X | Delete X | Change count drops | P3 |
 | TC-CNT-039 | BR-CNT-005 | New category offered | Category added in Settings | Open Add program | Category listed | P2 |
 | TC-CNT-040 | 5.2 | Phone layout | 375 px | Open list | Cards only; no view switch; Edit visible on cards | P3 |
+| TC-CNT-041 | 5.6 | Tabs and divider | Program content page | Look at the tab bar | "Participant content", "Element permissions", divider, "Trainer content" | P3 |
+| TC-CNT-042 | AC-CNT-018 | Refused file types | Add content | .docx, .mp4, .zip | Each refused with the toast | P1 |
+| TC-CNT-043 | BR-CNT-027 | Page count fallback | Add content | A PDF whose pages can't be read | "Pages" box and info toast; save blocked until filled | P2 |
+| TC-CNT-044 | 5.13 | Drop on a section | Trainer content | Drop a PDF on Other resources | Add content opens with the file and Other resources set | P2 |
+| TC-CNT-045 | AC-CNT-019 | Set up pages | Slide item | Flip with arrow keys; set notes, editable, a video link | Dots fill; "Pages saved"; row counts update | P1 |
+| TC-CNT-046 | BR-CNT-037 | Bad video link | Set up pages | "youtube" | "That link looks incomplete" | P3 |
+| TC-CNT-047 | 5.13 | Reorder and move | Two items | Drag; ⋯ › Move to Other resources | Order changes silently; "Moved to Other resources" | P2 |
+| TC-CNT-048 | BR-CNT-036 | Item delete stays in version | Two versions | Delete an item in Version 2; open Standard version | Item still in Standard version | P1 |
+| TC-CNT-049 | AC-CNT-020 | First copy | Never-copied kit with items | Make a copy, no name | Version 2 created; original named Standard version | P1 |
+| TC-CNT-050 | AC-CNT-021 | Named copy | Versioned kit | "Pilot batch" | Created and opened with that name | P1 |
+| TC-CNT-051 | AC-CNT-022 | Duplicate name | Make a copy | "STANDARD VERSION"; an existing name; "Version 2" while Version 2 exists | Error each time | P2 |
+| TC-CNT-052 | AC-CNT-023 | Rename via Enter | Named copy | ⋯ › Rename, type, Enter | Saved; the cursor was in the field when the box opened | P2 |
+| TC-CNT-053 | AC-CNT-024 | Standard version menu | Standard version open | Open ⋯ | Only Disable / Enable | P1 |
+| TC-CNT-054 | AC-CNT-025 | Disable / Enable | Versioned kit | Disable, then Enable | Toasts; "● Disabled ·" shown then gone | P2 |
+| TC-CNT-055 | AC-CNT-026 | Delete assigned version | Version assigned on Facilitator details | Delete | Refused with the count | P1 |
+| TC-CNT-056 | 5.16 | Delete unassigned version | Unassigned Version 3 | Delete → Delete version | "Version 3 deleted"; newest remaining opens | P2 |
+| TC-CNT-057 | AC-CNT-027 | Modified line | Item never edited | Edit details; save | "· modified \<today> by \<name>"; reordering doesn't change it | P3 |
+| TC-CNT-058 | 5.13 | Menus on a tablet | 740 px wide | Open ⋯ and the version menu | They drop down from the button; at 375 px they open as a bottom sheet | P3 |
 
 ## 15. Open Questions and Gaps
 
@@ -598,6 +815,11 @@ Toasts follow SH-005.
 | OQ-CNT-016 | Search | Maximum search length not defined | Minor | Confirm | Open |
 | OQ-CNT-017 | Files | Uploaded files are held only for the browser session (SH-001); storage, retention and virus scanning are not defined | Production readiness | Define file storage requirements | Open |
 | OQ-CNT-018 | Roles & Access | An "Export" action is listed for Manage Content, but the page has no export | Dead permission | Confirm whether export is needed | Open |
+| OQ-CNT-019 | Trainer content | How facilitators see and use the kit (editable pages, notes, videos, Direct / Program access) is outside this application | The settings have no visible effect yet | Define the facilitator experience | Open |
+| OQ-CNT-020 | Trainer content | Kit changes (items, versions, enable / disable) are not added to the program's history | Audit completeness | Confirm which kit changes must be logged | Open |
+| OQ-CNT-021 | Trainer content | No file size limit for kit files or page videos; no limit on items or versions | Storage cost | Define limits | Open |
+| OQ-CNT-022 | Set up pages | PowerPoint slides aren't previewed (placeholder only); only PDFs show the real page | Harder to set up decks | Decide whether to convert PowerPoint for preview | Open |
+| OQ-CNT-023 | Versions | A disabled version stays on facilitators already assigned to it; what they can see meanwhile is not defined | Unclear effect of Disable | Confirm whether Disable should also hide it from assigned facilitators | Open |
 
 ## 16. PRD Completeness Checklist
 
@@ -613,5 +835,6 @@ Toasts follow SH-005.
 - [ ] Program lifecycle (delete / retire): Incomplete (not implemented, see OQ-CNT-005)
 - [ ] Permission enforcement for trainers and participants: Incomplete (see OQ-CNT-011)
 - [ ] Managing a program's modules: Incomplete (see OQ-CNT-008)
+- [x] Trainer content (kit, page setup, versions): Complete as built; facilitator-side use undefined (OQ-CNT-019)
 - [x] Cross-module dependencies: Complete
 - [x] Acceptance criteria and QA scenarios: Complete

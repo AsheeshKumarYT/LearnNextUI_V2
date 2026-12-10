@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Eye, FileText, Lock, ShieldCheck, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/useToast';
 import { programWorkspaceApi } from '@/services/api';
-import { Avatar, Badge, Button } from '@/components/ui';
+import { Avatar, Badge, Button, ConfirmDialog } from '@/components/ui';
 import { FilePreviewModal } from '@/shared/clients/components/FilePreview';
 import { longDate, rangeLabel, shortDate } from '../../components/projectMeta';
 import { Panel } from './Panel';
@@ -13,7 +13,7 @@ const APPROVAL = {
   waiting: { tone: 'warning', label: 'Waiting' },
   'sent-back': { tone: 'danger', label: 'Sent back' },
 };
-const kb = (size) => `${Math.max(1, Math.round(size / 1024))} KB`;
+const kb = (size) => (size >= 1024 * 1024 ? `${(size / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(size / 1024))} KB`);
 
 /**
  * Foundation › Agreement and approval: the client's purchase order (view / upload a new version), Finance and Audit's
@@ -25,6 +25,7 @@ export function AgreementStep({ ws, slot, onChange }) {
   const inputRef = useRef(null);
   const [preview, setPreview] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [confirming, setConfirming] = useState(false); // replacing an approved agreement asks first
   const approved = ag.approvals.every((a) => a.status === 'approved');
 
   const pick = () => inputRef.current?.click();
@@ -60,11 +61,11 @@ export function AgreementStep({ ws, slot, onChange }) {
   return (
     <div className="flex flex-col gap-4 px-5 py-5 sm:px-6">
       <input ref={inputRef} type="file" accept="application/pdf" className="hidden" onChange={upload} />
+      {/* A new agreement can be uploaded at any time; once approved, it asks first (both approvals start again) */}
       {slot &&
         ag.file &&
-        !approved &&
         createPortal(
-          <Button size="sm" variant="secondary" leftIcon={Upload} onClick={pick} loading={uploading}>
+          <Button size="sm" variant="secondary" leftIcon={Upload} onClick={approved ? () => setConfirming(true) : pick} loading={uploading}>
             Upload new version
           </Button>,
           slot,
@@ -92,6 +93,29 @@ export function AgreementStep({ ws, slot, onChange }) {
             <Button variant="secondary" size="sm" leftIcon={Upload} onClick={pick} loading={uploading}>
               Upload PDF
             </Button>
+          </div>
+        )}
+        {/* Earlier versions stay viewable: quieter rows under the current file, newest first */}
+        {ag.history?.length > 0 && (
+          <div className="mt-4 border-t border-border pt-3">
+            <p className="mb-1 text-xs font-medium text-text-secondary">Earlier versions</p>
+            <ul className="divide-y divide-border">
+              {ag.history.map((h) => (
+                <li key={h.version} className="flex items-center gap-3 py-2">
+                  <span className="w-7 shrink-0 font-mono text-xs text-text-muted">v{h.version}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13px] text-text-secondary">{h.file.name}</p>
+                    <p className="text-xs text-text-muted">
+                      {kb(h.file.size)}
+                      {h.uploadedAt ? ` · uploaded ${shortDate(h.uploadedAt)}` : ''}
+                    </p>
+                  </div>
+                  <Button variant="ghost" size="sm" leftIcon={Eye} onClick={() => setPreview(h.file)} aria-label={`View v${h.version}, ${h.file.name}`}>
+                    View
+                  </Button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </Panel>
@@ -128,6 +152,18 @@ export function AgreementStep({ ws, slot, onChange }) {
         </dl>
       </Panel>
 
+      <ConfirmDialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        tone="info"
+        title="Upload a new agreement?"
+        description={`It replaces v${ag.version} and goes to Finance and Audit for approval again. Until they approve it, this step isn’t done.`}
+        confirmLabel="Choose PDF"
+        onConfirm={() => {
+          setConfirming(false);
+          pick();
+        }}
+      />
       <FilePreviewModal file={preview} onClose={() => setPreview(null)} />
     </div>
   );

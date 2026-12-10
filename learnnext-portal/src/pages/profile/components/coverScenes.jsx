@@ -23,11 +23,12 @@ const makeStars = (n, seed, maxY = 100) => {
   return Array.from({ length: n }, () => ({ x: r() * 100, y: r() * maxY, s: 1 + r() * 1.8, delay: r() * 4000, dur: 2.4 + r() * 3.2 }));
 };
 
+// Only every third star twinkles; the rest shine steadily (dozens of separately animated dots made the page lag)
 function Stars({ stars, className }) {
   return stars.map((st, i) => (
     <span
       key={i}
-      className={cn('absolute rounded-full bg-white motion-safe:animate-twinkle', className)}
+      className={cn('absolute rounded-full bg-white', i % 3 === 0 ? 'motion-safe:animate-twinkle' : 'opacity-60', className)}
       style={{ left: `${st.x}%`, top: `${st.y}%`, width: st.s, height: st.s, animationDelay: `${st.delay}ms`, animationDuration: `${st.dur}s` }}
       aria-hidden="true"
     />

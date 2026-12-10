@@ -35,8 +35,8 @@ This report is the final audit of the LearnNext Portal PRD set (Phase 4 and Phas
 | [My Profile](modules/profile-prd.md) | Partially Implemented (password change is simulated) | 29 | 15 | 35 | 16 | 3 |
 | [All Clients](modules/clients-prd.md) | Implemented (CRM portal simulated) | 35 | 27 | 68 | 19 | 3 |
 | [Client Details](modules/client-detail-prd.md) | Partially Implemented (Invoices placeholder) | 31 | 25 | 55 | 14 | 3 |
-| [Manage Content](modules/manage-content-prd.md) | Partially Implemented (no program retirement; permissions unused) | 25 | 17 | 40 | 18 | 4 |
-| [Facilitators](modules/facilitators-prd.md) | Partially Implemented (the facilitator's payment setup approval and later steps are outside the app; the public KYC form is built but its link cannot be opened from the portal) | 47 | 36 | 74 | 26 | 5 |
+| [Manage Content](modules/manage-content-prd.md) | Partially Implemented (no program retirement; permissions unused; trainer kit built, its use by facilitators outside the app) | 40 | 27 | 58 | 23 | 4 |
+| [Facilitators](modules/facilitators-prd.md) | Partially Implemented (the facilitator's payment setup approval and later steps are outside the app; the public KYC form is built but its link cannot be opened from the portal; trainer content assignment built, access settings undefined) | 55 | 42 | 86 | 29 | 5 |
 | [Support Desk](modules/support-desk-prd.md) | Partially Implemented (ticket intake and requester side are outside the app) | 20 | 17 | 37 | 17 | 3 |
 | [Settings Hub](modules/settings-hub-prd.md) | Partially Implemented (18 of 19 masters built) | 9 | 11 | 23 | 5 | 1 |
 | [Finance masters](modules/settings-finance-masters-prd.md) | Implemented (links to other modules partial) | 25 | 16 | 36 | 15 | 5 |
@@ -49,7 +49,7 @@ This report is the final audit of the LearnNext Portal PRD set (Phase 4 and Phas
 | [Settings: Bank masters](modules/settings-bank-masters-prd.md) | Implemented (not yet used by any other page) | 15 | 12 | 30 | 7 | 3 |
 | [Projects](modules/projects-prd.md) | Partially Implemented ("Add a program" coming soon; replies from other people are recorded by hand; several workspace values are demo assumptions or sample data) | 43 | 38 | 108 | 21 | 5 |
 | [Participant portal](modules/participant-portal-prd.md) | Not Implemented (placeholder: Dashboard and My Learnings are empty; My Profile works) | 4 | 3 | 8 | 4 | 1 |
-| **Total** | | **481** | **368** | **853** | **283** | **66** |
+| **Total** | | **504** | **384** | **883** | **291** | **66** |
 
 Counts are the requirement rows in each PRD (My Profile includes the sub-numbered rows BR-PROF-014 ×2 and TC-PROF-019a / 019b). The open-question count includes five resolved questions (OQ-AUTH-013, OQ-CLI-018, OQ-SET-004, OQ-SA-015, OQ-PRJ-005).
 
