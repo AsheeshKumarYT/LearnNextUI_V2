@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Lock } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { Button, Card } from '@/components/ui';
@@ -100,27 +100,6 @@ function Bubble({ step, index, active }) {
   );
 }
 
-/** Pinned under the tab bar? (to float the steps panel as a card while it sticks) */
-function useStuck(ref) {
-  const [stuck, setStuck] = useState(false);
-  useEffect(() => {
-    const check = () => {
-      const el = ref.current;
-      if (!el) return;
-      const top = parseFloat(getComputedStyle(el).top) || 0;
-      setStuck(el.getBoundingClientRect().top <= top + 0.5 && window.scrollY > 0 && getComputedStyle(el).position === 'sticky');
-    };
-    check();
-    window.addEventListener('scroll', check, { passive: true });
-    window.addEventListener('resize', check);
-    return () => {
-      window.removeEventListener('scroll', check);
-      window.removeEventListener('resize', check);
-    };
-  }, [ref]);
-  return stuck;
-}
-
 /**
  * One chapter (Foundation … After delivery): its steps on the left (progress ring, numbered list), the open step on
  * the right — its title and state, the step's own screen (or "on its way"), and Back / Next that move across chapters.
@@ -135,20 +114,14 @@ export function ChapterTab({ ws, chapterKey, stepKey, onOpen, onChange }) {
   const prev = flat[at - 1];
   const next = flat[at + 1];
   const [slot, setSlot] = useState(null); // the header's action area — a step puts its button there
-  const asideRef = useRef(null);
-  const stuck = useStuck(asideRef);
   const Body = BUILT[step.key];
 
   return (
     <Card padding="none" flatOnMobile className="grid md:grid-cols-[272px_minmax(0,1fr)] lg:flex-1">
       <aside className="border-border max-md:rounded-t-card max-md:border-b md:rounded-l-card md:border-r md:bg-surface-sunken/70 dark:md:bg-surface-sunken/40">
-        <div
-          ref={asideRef}
-          className={cn(
-            'transition-[margin,border-radius,box-shadow,background-color] duration-300 md:sticky md:top-[calc(var(--app-header-h)+var(--page-bar-h,0px))]',
-            stuck && 'md:m-2 md:rounded-xl md:border md:border-glass-border md:bg-surface/90 md:shadow-raised md:backdrop-blur-xl dark:md:bg-surface-secondary/90',
-          )}
-        >
+        {/* Stays in view while the step scrolls — flat, as part of the column (it used to lift into a floating card when
+            pinned, which looked like a box stuck inside the box) */}
+        <div className="md:sticky md:top-[calc(var(--app-header-h)+var(--page-bar-h,0px))]">
           <div className="flex items-center gap-3 px-4 pb-3 pt-5">
             <ProgressRing done={doneN} total={chapter.steps.length} icon={Icon} />
             <div className="min-w-0">

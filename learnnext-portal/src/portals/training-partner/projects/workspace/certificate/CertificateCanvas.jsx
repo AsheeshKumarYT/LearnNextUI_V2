@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { memo, useEffect, useId, useRef, useState } from 'react';
 import { CERT_H, CERT_W, fillFields, fontStack, sealHeight, useCertFonts } from './certModel';
 import { CertBackground } from './certTemplates';
 
@@ -125,8 +125,12 @@ export const placeStyle = (el) => ({
 
 /* ---------------------------------------------------------------- the certificate */
 
-/** A whole certificate at full size (1123 × 794). Fixed colours — it's paper, the same in light and dark mode. */
-export function CertificatePage({ design, data }) {
+/**
+ * A whole certificate at full size (1123 × 794). Fixed colours — it's paper, the same in light and dark mode.
+ * Memoised: a page shows 8+ of these (template tiles) and they're costly to draw, so they only redraw when their own
+ * design or data changes — not on every toggle / toast / save elsewhere on the step.
+ */
+export const CertificatePage = memo(function CertificatePage({ design, data }) {
   useCertFonts();
   return (
     <div className="relative overflow-hidden bg-white text-left" style={{ width: CERT_W, height: CERT_H }}>
@@ -138,14 +142,17 @@ export function CertificatePage({ design, data }) {
       ))}
     </div>
   );
-}
+});
 
-/** A certificate shrunk to a set width (template tiles) */
+/**
+ * A certificate shrunk to a set width (template tiles). The shrunk page is its own cached layer (will-change) with its
+ * painting contained, so hovering the tile, scrolling or anything else on the page doesn't re-draw the certificate.
+ */
 export function CertificateThumb({ design, data, width }) {
   const scale = width / CERT_W;
   return (
-    <div className="relative overflow-hidden" style={{ width, height: CERT_H * scale }} aria-hidden="true">
-      <div className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ transform: `scale(${scale})` }}>
+    <div className="relative overflow-hidden [contain:strict]" style={{ width, height: CERT_H * scale }} aria-hidden="true">
+      <div className="pointer-events-none absolute left-0 top-0 origin-top-left [contain:layout_paint] [will-change:transform]" style={{ transform: `scale(${scale})` }}>
         <CertificatePage design={design} data={data} />
       </div>
     </div>

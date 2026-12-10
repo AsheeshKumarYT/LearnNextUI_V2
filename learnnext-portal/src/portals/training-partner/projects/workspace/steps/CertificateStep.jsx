@@ -39,7 +39,11 @@ export function CertificateStep({ ws, onChange }) {
   const [switchTo, setSwitchTo] = useState(null); // a template waiting for "replace my design?"
 
   const facilitator = ws.facilitators.trainers.find((x) => x.state === 'confirmed')?.person.name;
-  const data = sampleCertData({ program: ws.program.program, end: ws.program.end, facilitator, client: ws.project.client?.name, longDate });
+  // Kept stable between renders so the (memoised) certificate thumbnails don't all redraw on every change
+  const program = ws.program.program;
+  const end = ws.program.end;
+  const client = ws.project.client?.name;
+  const data = useMemo(() => sampleCertData({ program, end, facilitator, client, longDate }), [program, end, facilitator, client]);
   // The saved design, or the chosen template's starting layout
   const design = useMemo(() => c.design ?? designFrom(c.template), [c.design, c.template]);
   const uploads = useMemo(() => c.uploads ?? [], [c.uploads]);

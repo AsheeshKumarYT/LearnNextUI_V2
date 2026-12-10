@@ -9,6 +9,8 @@ import {
   Bold,
   CaseUpper,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Copy,
   Image as ImageIcon,
@@ -30,7 +32,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { useToast } from '@/hooks/useToast';
-import { Button, ConfirmDialog, IconButton, Input, Select, Switch, Textarea } from '@/components/ui';
+import { Button, ConfirmDialog, IconButton, Input, SearchableSelect, Select, Switch, Textarea } from '@/components/ui';
 import { Overlay } from '@/components/ui/Overlay';
 import {
   CERT_FONTS,
@@ -226,7 +228,17 @@ function FilePick({ onFile, children, className, accept = IMAGE_ACCEPT }) {
 
 const TYPE_LABEL = { text: 'Text', signature: 'Signature', image: 'Image', seal: 'Seal', line: 'Line' };
 const TYPE_ICON = { text: Type, signature: SignatureIcon, image: ImageIcon, seal: Award, line: Minus };
-const FONT_OPTIONS = CERT_FONTS.map((f) => ({ value: f.family, label: `${f.family} · ${f.kind}` }));
+// All 20 fonts in one searchable list (type to filter, the list scrolls); the style shows under each name
+const FONT_OPTIONS = CERT_FONTS.map((f) => ({ value: f.family, label: f.family, description: f.kind }));
+
+function FontPicker({ value, onChange }) {
+  return <SearchableSelect options={FONT_OPTIONS} value={value} onChange={(v) => v && onChange(v)} searchPlaceholder="Search fonts…" emptyText="No font with that name" />;
+}
+/** The next / previous font in the list (wraps around) */
+const stepFont = (family, dir) => {
+  const i = CERT_FONTS.findIndex((f) => f.family === family);
+  return CERT_FONTS[(i + dir + CERT_FONTS.length) % CERT_FONTS.length].family;
+};
 const WEIGHTS = [
   { value: 300, label: 'Light' },
   { value: 400, label: 'Regular' },
@@ -772,10 +784,15 @@ function Inspector({ el, update, onDuplicate, onRemove, onRestack, textRef, toas
             <FieldChips onInsert={insertInto('text')} />
           </Section>
           <Section title="Font">
-            <Select size="sm" options={FONT_OPTIONS} value={el.font} onChange={(e) => update({ font: e.target.value })} aria-label="Font" />
-            <p className="truncate rounded-md bg-surface-sunken px-2 py-1.5 text-center text-lg text-text" style={{ fontFamily: fontStack(el.font) }}>
-              The quick brown fox
-            </p>
+            <FontPicker value={el.font} onChange={(font) => update({ font }, `${el.id}:font`)} />
+            {/* Sample with arrows: step through the fonts and watch the certificate change */}
+            <div className="flex items-center gap-1 rounded-md bg-surface-sunken p-1">
+              <IconButton icon={ChevronLeft} label="Previous font" size="xs" tooltip={false} onClick={() => update({ font: stepFont(el.font, -1) }, `${el.id}:font`)} />
+              <p className="min-w-0 flex-1 truncate text-center text-lg text-text" style={{ fontFamily: fontStack(el.font) }} title={el.font}>
+                The quick brown fox
+              </p>
+              <IconButton icon={ChevronRight} label="Next font" size="xs" tooltip={false} onClick={() => update({ font: stepFont(el.font, 1) }, `${el.id}:font`)} />
+            </div>
             <Row label="Weight">
               <Select size="sm" options={WEIGHTS} value={el.weight} onChange={(e) => update({ weight: Number(e.target.value) })} aria-label="Weight" />
             </Row>
@@ -840,7 +857,7 @@ function Inspector({ el, update, onDuplicate, onRemove, onRestack, textRef, toas
               <Input size="sm" value={el.role} onChange={(e) => update({ role: e.target.value })} aria-label="Role" />
             </Row>
             <Row label="Font">
-              <Select size="sm" options={FONT_OPTIONS} value={el.font} onChange={(e) => update({ font: e.target.value })} aria-label="Font" />
+              <FontPicker value={el.font} onChange={(font) => update({ font }, `${el.id}:font`)} />
             </Row>
             <Row label="Line">
               <Switch size="sm" checked={el.line} onChange={(v) => update({ line: v })} aria-label="Show signature line" />

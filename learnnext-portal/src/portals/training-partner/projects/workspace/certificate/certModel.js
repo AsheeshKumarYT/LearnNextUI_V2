@@ -21,14 +21,22 @@ export const CERT_FONTS = [
   { family: 'Cormorant Garamond', kind: 'Serif' },
   { family: 'Libre Baskerville', kind: 'Serif' },
   { family: 'Lora', kind: 'Serif' },
+  { family: 'EB Garamond', kind: 'Serif' },
   { family: 'Cinzel', kind: 'Display' },
+  { family: 'Cinzel Decorative', kind: 'Display' },
+  { family: 'Marcellus', kind: 'Display' },
   { family: 'Montserrat', kind: 'Sans' },
   { family: 'Poppins', kind: 'Sans' },
   { family: 'Public Sans', kind: 'Sans' },
+  { family: 'Raleway', kind: 'Sans' },
+  { family: 'Josefin Sans', kind: 'Sans' },
   { family: 'Great Vibes', kind: 'Script' },
   { family: 'Pinyon Script', kind: 'Script' },
   { family: 'Allura', kind: 'Script' },
   { family: 'Dancing Script', kind: 'Script' },
+  { family: 'Parisienne', kind: 'Script' },
+  { family: 'Alex Brush', kind: 'Script' },
+  { family: 'Italianno', kind: 'Script' },
 ];
 const FALLBACK = { Serif: 'Georgia, serif', Display: 'Georgia, serif', Sans: 'system-ui, sans-serif', Script: 'cursive' };
 export const fontStack = (family) => {
@@ -44,14 +52,19 @@ const FONTS_HREF =
   '&family=Cinzel:wght@400;500;600;700' +
   '&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400' +
   '&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400' +
-  '&family=Great+Vibes&family=Pinyon+Script&family=Allura&family=Dancing+Script:wght@400;500;600;700&display=swap';
+  '&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600' +
+  '&family=Cinzel+Decorative:wght@400;700&family=Marcellus' +
+  '&family=Raleway:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400' +
+  '&family=Josefin+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400' +
+  '&family=Great+Vibes&family=Pinyon+Script&family=Allura&family=Dancing+Script:wght@400;500;600;700' +
+  '&family=Parisienne&family=Alex+Brush&family=Italianno&display=swap';
 
 /** Loads the certificate fonts once (a <link> in <head>) */
 export function useCertFonts() {
   useEffect(() => {
-    if (document.getElementById('ln-cert-fonts')) return;
+    if (document.getElementById('ln-cert-fonts-v2')) return;
     const link = document.createElement('link');
-    link.id = 'ln-cert-fonts';
+    link.id = 'ln-cert-fonts-v2';
     link.rel = 'stylesheet';
     link.href = FONTS_HREF;
     document.head.appendChild(link);
