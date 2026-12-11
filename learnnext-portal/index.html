@@ -13,9 +13,8 @@
     <meta name="apple-mobile-web-app-title" content="LearnNext" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>LearnNext</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Public Sans is served by the app (see the @font-face in src/styles/index.css); fetched early so text never reflows -->
+    <link rel="preload" href="/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       // Apply the saved theme before first paint to avoid a flash of the wrong theme.
       (function () {

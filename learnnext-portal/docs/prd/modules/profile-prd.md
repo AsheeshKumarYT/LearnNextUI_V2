@@ -7,10 +7,10 @@
 | PRD title | My Profile PRD |
 | Module name | My Profile |
 | Document ID | PRD-PROF |
-| Version | 1.4 |
+| Version | 1.6 |
 | Documentation status | Draft (derived from the current build) |
 | Module implementation status | Partially Implemented (personal details, profile picture and cover are saved and remembered in this browser; the password change is a simulation with a fixed demo code that does not change the sign-in password; "My activity" records only profile and password changes made on this page) |
-| Last updated | 2026-11-30 (v1.4: portal pages now carry the role prefix in their address; see the page-address note under section 3). 2026-11-05 (v1.3: naming: LearnNext Portal, "Training Partner" replaces "Admin"; page also used by Super Admin) · 2026-11-03 (v1.1: phone layout; v1.2: cover picker with Static / Animated covers and a live preview, 12 static covers, slim drag-and-drop photo uploader, avatar tweaks, tabbed layout on phones) |
+| Last updated | 2026-12-10 (v1.6: avatar picker rewritten to match the build — no tabs; one grid led by a dashed **Upload** tile, then the uploaded photo, then 22 illustrated avatars labelled "Avatar 1"–"Avatar 22"; preview line reads "Avatar"; photos can be dropped anywhere on the grid; only JPG, PNG and WebP are accepted, with the errors "That file isn’t a JPG, PNG or WebP photo." and "That photo is over 5 MB — pick a smaller one." (5.5, 6.2, 7.2, BR-PROF-008, BR-PROF-009, AC-PROF-007, AC-PROF-008, TC-PROF-012 to TC-PROF-015); OQ-PROF-005 file types resolved, minimum size and crop adjustment still open). 2026-12-10 (v1.5: smoother page — the animated cover pauses when scrolled out of view or when the browser tab is hidden, only one star in three twinkles, and **Change cover** uses a solid see-through dark background instead of a live blur (5.2, BR-PROF-029); in the avatar picker the live preview stays fixed and only the pictures (and the photo hint under them) scroll (5.5)). 2026-11-30 (v1.4: portal pages now carry the role prefix in their address; see the page-address note under section 3). 2026-11-05 (v1.3: naming: LearnNext Portal, "Training Partner" replaces "Admin"; page also used by Super Admin) · 2026-11-03 (v1.1: phone layout; v1.2: cover picker with Static / Animated covers and a live preview, 12 static covers, slim drag-and-drop photo uploader, avatar tweaks, tabbed layout on phones) |
 | Phone layout (v1.1–1.2) | **Tabs like Client details:** the profile banner with section tabs joined to its bottom edge — **Personal details** (the form), **Security** (Security + Account cards), **Activity** (summary + timeline, its own heading hidden) — one section at a time, the open tab kept in the address (/profile?tab=security / activity) and the tab bar pinned under the top bar while scrolling. Desktop keeps the one-page layout. Contact strip, password panel and activity summary lose their inner boxes (rows under dashed lines; the activity summary shows only the period, count and comparison — no "By type" list on phones); password key tile and the one-time-code hint hidden; shorter card sub-texts ("Your details on LearnNext.", "Password and sign-in.", "Set by your organisation.", "Your latest actions."). See SH-013. |
 | Related modules/pages | [Authentication](authentication-prd.md), [App shell and navigation](app-shell-navigation-prd.md), [Dashboard](dashboard-prd.md), [Client detail](client-detail-prd.md) (Activity tab), [System pages](system-pages-prd.md), [Settings: access masters](settings-access-masters-prd.md), [Support desk](support-desk-prd.md), [Shared requirements](../shared-requirements.md) |
 
@@ -20,7 +20,7 @@ My Profile is the signed-in user's own page. It is the same page in the Training
 
 - see how they appear to colleagues (name, role, designation, department, contact details, length of membership);
 - edit their personal details (name, email address, mobile number, location, department, designation and a short "About" line);
-- choose a profile picture (one of 18 built-in illustrated avatars, an uploaded photo, or plain initials) and a cover banner (a still artwork or an animated scene);
+- choose a profile picture (one of 22 built-in illustrated avatars, an uploaded photo, or plain initials) and a cover banner (a still artwork or an animated scene);
 - check password health and change the password after confirming their identity with a one-time code;
 - view read-only account facts managed by the organisation (employee ID, access level, last sign-in);
 - review their own recent activity in a filterable timeline.
@@ -37,7 +37,7 @@ In the current build all data is demo data (SH-001). Profile changes are remembe
 | Profile banner | Show who the user is | Training Partner user | View cover, avatar, name, role, designation, department; **Change cover**; **Change avatar**; click the picture; copy email/mobile; email/call links | Cover picker, Avatar picker |
 | Cover picker ("Choose a cover") | Choose one of 12 static or 6 animated covers | Training Partner user | Switch **Static** / **Animated**, select a cover, **Apply cover**, **Cancel** | Profile banner |
 | Profile picture view | See the current picture large | Training Partner user | **Close**, **Change photo** | Avatar picker |
-| Avatar picker ("Choose your profile picture") | Choose an illustrated avatar, upload a photo or use initials | Training Partner user | **Avatars** tab, **Upload photo** tab, **Use initials**, **Save avatar**, **Cancel** | Profile banner, header user menu |
+| Avatar picker ("Choose your profile picture") | Choose an illustrated avatar, upload a photo or use initials | Training Partner user | Pick a picture in the grid, **Upload** tile (or drop a photo on the grid), **Use initials**, **Save avatar**, **Cancel** | Profile banner, header user menu |
 | Personal details | Edit own details | Training Partner user | Edit fields, **Save changes**, **Discard** | Profile banner, header user menu |
 | Security | Password health and entry to the password change | Training Partner user | **Change password**, **Renew** | Change password dialog |
 | Change password dialog | Change the password after one-time-code verification | Training Partner user | Choose channel, **Send code**, enter code, **Verify code**, **Resend code**, enter new password, **Update password**, **Done** | Security, My activity |
@@ -72,8 +72,8 @@ No role-specific restrictions apply on this page (SH-002).
 
 | Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
 |---|---|---|---|---|---|
-| Cover | Personal touch | View | The chosen cover (a still artwork or an animated scene) fills the top of the banner. While any profile dialog (cover, avatar, password) is open, an animated cover pauses and resumes when it closes. "My profile" appears as a small label top-left | Default cover is "Firefly night". Animations stop when the device asks for reduced motion. Same in light and dark themes | — |
-| **Change cover** (bottom-right of the cover) | Change the cover | Click | Opens "Choose a cover" (5.3) | On phones only the palette icon shows (label "Change cover") | Cover picker open |
+| Cover | Personal touch | View | The chosen cover (a still artwork or an animated scene) fills the top of the banner. While any profile dialog (cover, avatar, password) is open, an animated cover pauses and resumes when it closes. It also pauses while the banner is scrolled out of view or the browser tab is in the background, and carries on when it is seen again. In starry scenes only one star in three twinkles; the rest shine steadily (BR-PROF-029). "My profile" appears as a small label top-left | Default cover is "Firefly night". Animations stop when the device asks for reduced motion. Same in light and dark themes | — |
+| **Change cover** (bottom-right of the cover) | Change the cover | Click | Opens "Choose a cover" (5.3) | A white pill on a solid, see-through dark background with a thin light edge (no live blur behind it; darker on hover). On phones only the palette icon shows (label "Change cover") | Cover picker open |
 | Profile picture (in a slowly turning colour ring) | Show and change the picture | Click | If a picture is set: opens the large view (5.4). If no picture: opens the avatar picker directly (5.5) | Accessible label "View profile picture" or "Add profile picture". Without a picture, initials are shown. A picture that fails to load falls back to initials | Dialog open |
 | Name | Identity | View | The user's full name as the page heading | Updates as soon as Personal details are saved | — |
 | Role pill | Access level | View | Shows the role the user is currently continuing as ("Training Partner" or "Super Admin") with a shield icon | Read-only | — |
@@ -109,11 +109,13 @@ No role-specific restrictions apply on this page (SH-002).
 | Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
 |---|---|---|---|---|---|
 | Dialog | Choose a picture | Open via **Change avatar**, **Change photo** or the picture (when none is set) | Title "Choose your profile picture", description "Pick an avatar or upload your own photo." Nothing is saved until **Save avatar** | Closes with ×, Esc, backdrop or **Cancel** without saving (SH-006). Each opening starts from the current picture | — |
-| Preview panel | Show the result before saving | View | Shows the selected picture with the user's name and one of: "<avatar name> · Avatar", "Your photo" or "Initials" | Updates on every selection | — |
-| Tabs **Avatars** / **Upload photo** | Choose the source | Click | Switch between the avatar grid and the upload area | Opens on **Upload photo** when the current picture is an uploaded photo (the demo user's starting picture is a photo), otherwise on **Avatars** | — |
-| Avatar grid | Pick a built-in illustration | Click an avatar | Selects it (gradient ring and tick); preview updates | 18 illustrated people in man/woman pairs on pastel backgrounds: Arjun, Aanya, Kabir, Sara, Rohan, Meera, Harpreet, Ira, Dev, Zoya, Aditya, Kiara, Vikram, Tara, Rahul, Leela, Kunal, Nisha. Each has a tooltip and accessible label "<name> avatar" | — |
-| Upload area | Use own photo | Click or drag and drop a file | A slim dashed row: image icon, "Drag & drop a photo, or browse" and the hint "JPG, PNG or WebP · up to 5 MB · cropped to a square". While a file is dragged over it the row turns soft blue and reads "Drop to upload". A valid image is centre-cropped to a square and selected | See 7.2 and BR-PROF-008 | Photo selected |
-| "Your photo" card | Re-select the uploaded photo | Click | Shows the uploaded photo with "Selected — save to apply" when selected, or "Click to use this photo" after choosing something else | Appears once a photo is uploaded (or when the current picture is a photo) | Photo selected |
+| Preview panel | Show the result before saving | View | A navy panel with the label "Preview", the selected picture in a colour ring, the user's name and one of: "Avatar" (a built-in avatar), "Your photo" or "Initials" | Updates on every selection. Stays fixed at the top of the dialog: only the pictures below it (and the photo hint under them) scroll, so the preview is always in view | — |
+| Picture grid | Choose the source and the picture in one place | View | One grid of round tiles, no tabs (4 per row on phones, 6 on wider screens), in this order: the **Upload** tile, then the uploaded photo (if there is one), then the 22 built-in avatars | Opens with the current picture selected (gradient ring and tick); when the current picture is an uploaded photo it appears as the second tile, already selected | — |
+| **Upload** tile (first tile) | Use own photo | Click | A dashed circle with an image icon reading "Upload" (accessible label "Upload a photo"); once a photo is there it reads "Change" (label "Upload a different photo"). Opens the file picker, which offers only JPG, PNG and WebP files. A valid photo is centre-cropped to a square and selected | See 7.2, BR-PROF-008 and BR-PROF-009 | Photo selected |
+| Drop on the grid | Use own photo | Drag a file over the grid and drop it | While a file is dragged over it, the whole grid gets a soft blue background and a dashed blue outline. The dropped file is checked like an uploaded one | Dragging something that is not a file does nothing | Photo selected |
+| Uploaded photo tile | Re-select the uploaded photo | Click | Shows the uploaded photo as a round tile (accessible label "Your photo"); selected = gradient ring and tick; preview reads "Your photo" | Appears once a photo is uploaded (or when the current picture is a photo). A new upload replaces it | Photo selected |
+| Built-in avatars | Pick a built-in illustration | Click an avatar | Selects it (gradient ring and tick); preview updates and reads "Avatar" | 22 illustrated people in man/woman pairs on pastel backgrounds. They have no visible names or tooltips; each has the accessible label "Avatar 1" to "Avatar 22" in grid order | — |
+| Photo hint / error line | Explain the photo rules | View | Under the grid: "Photos: JPG, PNG or WebP · up to 5 MB · cropped to a square. Drop one on the grid or use Upload." A rejected file replaces the hint with a red error (announced to screen readers): "That file isn’t a JPG, PNG or WebP photo." or "That photo is over 5 MB — pick a smaller one." | The error clears when a valid photo is chosen or the dialog is reopened. Scrolls with the grid | — |
 | **Use initials** (red text button) | Remove the picture | Click | Selects "no picture"; preview shows initials | Disabled when no picture is selected | — |
 | **Save avatar** | Save the choice | Click | Spinner, then the dialog closes and a toast appears: "Profile picture updated", or "Profile picture removed" when initials were chosen. An entry is added to My activity. The new picture appears in the banner and the header user menu immediately | Disabled until the selection differs from the current picture | Picture changed |
 | **Cancel** | Abandon | Click | Closes without saving | — | — |
@@ -204,8 +206,8 @@ No role-specific restrictions apply on this page (SH-002).
 | Step | User Action | System Behavior | Validation/Condition | Expected Outcome |
 |---|---|---|---|---|
 | 1 | Clicks **Change avatar** (or the picture, then **Change photo**) | Opens "Choose your profile picture" | — | Current picture in the preview |
-| 2a | Picks an avatar on **Avatars** | Preview shows it | — | — |
-| 2b | Uploads a photo on **Upload photo** | Checks type and size; crops to a square; selects it | BR-PROF-008 | "Selected — save to apply" |
+| 2a | Picks one of the built-in avatars in the grid | Preview shows it | — | Preview reads "Avatar" |
+| 2b | Clicks the **Upload** tile and chooses a photo, or drops a photo on the grid | Checks type and size; crops to a square; adds it as a tile after **Upload** and selects it | BR-PROF-008, BR-PROF-009 | Preview reads "Your photo"; a rejected file shows "That file isn’t a JPG, PNG or WebP photo." or "That photo is over 5 MB — pick a smaller one." |
 | 2c | Clicks **Use initials** | Preview shows initials | — | — |
 | 3 | Clicks **Save avatar** | Saves, closes, toast | Disabled if unchanged | "Profile picture updated" or "Profile picture removed" |
 
@@ -256,9 +258,8 @@ For a forgotten password (signed out), see the Forgot/Reset password journey in 
 
 | Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Picture source | Tabs ("Avatars", "Upload photo") | Choose where the picture comes from | Optional | N/A | N/A | Avatars / Upload photo | Upload photo when the current picture is a photo; otherwise Avatars | None | Switching tabs keeps the current selection | N/A |
-| Avatar | Grid of 18 selectable pictures | Built-in illustration | Optional (one picture choice) | N/A | N/A | One of the 18 named avatars (5.5) | Current avatar ticked, if it is one | None | Selecting replaces any other selection | N/A |
-| Photo upload | File picker with drag and drop ("Upload image") | Own photo | Optional | N/A | 5 MB (5,242,880 bytes) | Hint says "JPG, PNG or WebP"; the check accepts any image type (OQ-PROF-005). Result is centre-cropped to a square | Current photo, when the current picture is a photo | Type and size checked immediately on choosing a file | A valid photo is selected automatically; the "Your photo" card appears | "Please choose an image file." (not an image); "Image must be under 5.0 MB." (too large) |
+| Picture | One grid of selectable round tiles (no tabs): **Upload** tile, uploaded photo (if any), 22 built-in avatars | The profile picture | Optional (one picture choice) | N/A | N/A | One of the 22 built-in avatars ("Avatar 1"–"Avatar 22", 5.5), the uploaded photo, or none (initials) | Current picture ticked | None | Selecting replaces any other selection | N/A |
+| Photo upload | **Upload** tile (file picker) or drop on the grid | Own photo | Optional | N/A | 5 MB (5,242,880 bytes; exactly 5 MB is accepted) | JPG, PNG or WebP only (BR-PROF-009); the file picker offers only these types, and a dropped file of any other type is rejected. Result is centre-cropped to a 320 × 320 square. No minimum dimensions (OQ-PROF-005) | Current photo, when the current picture is a photo | Type, then size, checked immediately on choosing or dropping a file | A valid photo is selected automatically and appears as a tile after **Upload**, which now reads "Change". The error replaces the photo hint in red | "That file isn’t a JPG, PNG or WebP photo." (wrong type); "That photo is over 5 MB — pick a smaller one." (too large) |
 | Use initials | Button | Remove the picture | Optional | N/A | N/A | — | — | None | Disabled when no picture is selected | N/A |
 
 ### 7.3 Cover picker
@@ -294,8 +295,8 @@ For a forgotten password (signed out), see the Forgot/Reset password journey in 
 | BR-PROF-005 | About length | At most 240 characters | Typing | Input stops at 240; counter "240/240" | — | Counter |
 | BR-PROF-006 | Trimming and change detection | Values are saved without surrounding spaces; adding only spaces does not count as a change | Save changes | **Save changes** stays disabled if only spaces were added | — | Status "All changes saved" |
 | BR-PROF-007 | Profile changes are global | Saved name, email and picture replace the signed-in user's details everywhere at once and are remembered in this browser across reloads (SH-001) | After any save | Header user menu, Dashboard greeting, error screens and new-record attribution use the new values | — | — |
-| BR-PROF-008 | Photo upload limits | Image files only, up to 5 MB, centre-cropped to a square | Upload photo | Rejected files are not selected | PDF; 6 MB JPG | "Please choose an image file."; "Image must be under 5.0 MB." |
-| BR-PROF-009 | Accepted image types [Requires Confirmation] | Hint lists JPG, PNG or WebP, but any image type is accepted | Upload photo | GIF and other image types are accepted | — | OQ-PROF-005 |
+| BR-PROF-008 | Photo upload limits | JPG, PNG or WebP photos up to 5 MB, centre-cropped to a square | **Upload** tile, drop on the grid | Rejected files are not selected; the current selection stays | PDF; 6 MB JPG | "That file isn’t a JPG, PNG or WebP photo."; "That photo is over 5 MB — pick a smaller one." |
+| BR-PROF-009 | Accepted image types | Only JPG, PNG and WebP are accepted, matching the hint "Photos: JPG, PNG or WebP · up to 5 MB · cropped to a square." | **Upload** tile, drop on the grid | GIF, SVG and other files are rejected (the file picker does not offer them; a dropped one shows the error) | Small GIF dropped on the grid | "That file isn’t a JPG, PNG or WebP photo." |
 | BR-PROF-010 | Saving only on confirmation | Avatar and cover choices are saved only on **Save avatar** / **Apply cover**; those buttons are disabled when nothing changed | Pickers | Closing discards | — | — |
 | BR-PROF-011 | Initials fallback | With no picture, or when the picture cannot load, the user's initials are shown | Everywhere the user's picture appears | — | — | — |
 | BR-PROF-012 | Cover catalogue | Twelve static covers — Aurora ("Soft northern lights over a starry navy sky"), Dawn hills, Alpine, Topography, Facets, Paper waves, Dunes, Bloom, Moon lake, Terrazzo, Leaves, Seascape — and six animated covers: Firefly night ("Moonlit forest with glowing fireflies"), Lantern festival ("Sky lanterns rising over a dusk lake"), Galaxy ("Nebula, shooting stars & a ringed planet"), Deep ocean ("Light rays, rising bubbles & rolling waves"), Synthwave ("Retro sun, mountains & a neon grid"), Midnight city ("Skyline windows, a blinking tower & a passing plane"). Default Firefly night | Cover picker, banner | An unknown stored cover shows Firefly night | — | — |
@@ -316,6 +317,7 @@ For a forgotten password (signed out), see the Forgot/Reset password journey in 
 | BR-PROF-026 | Activity recording | Saving details ("Updated your …", detail "Personal details"), the picture ("Changed your profile picture" / "Removed your profile picture", detail "Visible across LearnNext"), the cover ("Switched your profile cover", detail "New animated cover") and the password ("Changed your password", detail "Verified with a one-time code") add an entry dated now | After each save | For details, up to two changed field names are listed ("name & email"); more show "name, email +N more". No entry if no field actually changed | — | Entry appears under "Today" |
 | BR-PROF-027 | Activity scope [Partially Implemented] | My activity should show everything the user did across LearnNext; only actions on this page are recorded; other entries are fixed demo entries | My activity | — | Creating a client elsewhere | Not listed (OQ-PROF-007) |
 | BR-PROF-028 | Read-only account facts | Employee ID, Access level, Member since and Last sign-in cannot be edited by the user | Account card, banner | — | — | — |
+| BR-PROF-029 | Cover only moves while seen | The animated profile cover runs only while the banner is on screen and the browser tab is visible; it pauses when scrolled out of view, when the tab is hidden, or while a profile dialog is open. In starry scenes only every third star twinkles. The **Change cover** button uses a solid see-through background, not a live blur | Banner | Keeps scrolling and dialogs smooth | — | — |
 
 ## 9. Success Messages and User Feedback
 
@@ -333,7 +335,8 @@ For a forgotten password (signed out), see the Forgot/Reset password journey in 
 | Copy email / mobile / employee ID | Clipboard available | Inline icon change | Button label "Copied" with a tick | About 1.5–1.6 s | — |
 | Unsaved edits | Any field changed | Inline status | "You have unsaved changes" | While edits are pending | Save or Discard |
 | No unsaved edits | — | Inline status | "All changes saved" | Default and after saving | — |
-| Uploaded photo | Valid file | Inline card | "Your photo" / "Selected — save to apply" | After upload | **Save avatar** |
+| Uploaded photo | Valid file | Inline selection | The photo appears as a ticked tile after **Upload** (which now reads "Change"); the preview reads "Your photo" | After upload | **Save avatar** |
+| Photo rejected | Wrong type or over 5 MB | Inline error (replaces the photo hint, in red) | "That file isn’t a JPG, PNG or WebP photo." / "That photo is over 5 MB — pick a smaller one." | On choosing or dropping the file | Choose another photo |
 
 ## 10. Search, Filters, Tables, and Listings
 
@@ -362,8 +365,8 @@ My activity is the only listing. It is a timeline, not a table, and does not use
 | Email with a leading space | " atul@learnnext.io" | Format error | "Enter a valid email address" | Remove the space |
 | Profile email changed | User saves a new email | Banner, header and code destination use it; sign-in still uses the original demo email | — | OQ-PROF-001 |
 | Navigating away with unsaved details | Sidebar, breadcrumb or user menu | Page changes without warning; edits lost | — | OQ-PROF-009 |
-| Wrong file type | PDF chosen in Upload photo | Not selected | "Please choose an image file." | Choose an image |
-| File too large | 6 MB image | Not selected | "Image must be under 5.0 MB." | Choose a smaller image |
+| Wrong file type | PDF, GIF or another non-JPG/PNG/WebP file dropped on the picture grid | Not selected; the hint line turns into a red error | "That file isn’t a JPG, PNG or WebP photo." | Choose a JPG, PNG or WebP photo |
+| File too large | 6 MB photo | Not selected; the hint line turns into a red error | "That photo is over 5 MB — pick a smaller one." | Choose a smaller photo |
 | Very large photo not remembered | Browser storage full | The photo shows for this tab but may be lost after reload; no message | — | OQ-PROF-006 |
 | Picture fails to load | Broken or removed image | Initials shown | — | Choose a new picture |
 | Code expired | 5 minutes pass on the Code step | Verification refused | "This code has expired. Send a new one." | **Resend code** |
@@ -427,16 +430,21 @@ My activity is the only listing. It is a timeline, not a table, and does not use
 
 **AC-PROF-007: Choose an illustrated avatar**
 - Given I open **Change avatar**
-- When I select "Meera" and click **Save avatar**
+- Then I see one picture grid with no tabs, starting with the **Upload** tile, followed by 22 avatars
+- When I select "Avatar 6"
+- Then it gets a gradient ring and tick, and the preview reads "Avatar"
+- When I click **Save avatar**
 - Then the dialog closes, the toast "Profile picture updated" appears
-- And the banner and header show the Meera avatar
+- And the banner and header show that avatar
 
 **AC-PROF-008: Upload a photo**
-- Given I am on the **Upload photo** tab
-- When I choose a 6 MB image
-- Then "Image must be under 5.0 MB." appears and nothing is selected
-- When I choose a 1 MB JPG
-- Then it is cropped to a square, the card shows "Selected — save to apply"
+- Given the avatar picker is open
+- When I drop a 6 MB JPG on the grid
+- Then "That photo is over 5 MB — pick a smaller one." replaces the photo hint in red and nothing is selected
+- When I drop a PDF on the grid
+- Then "That file isn’t a JPG, PNG or WebP photo." appears and nothing is selected
+- When I click the **Upload** tile and choose a 1 MB JPG
+- Then it is cropped to a square, appears as a ticked tile after **Upload** (which now reads "Change") and the preview reads "Your photo"
 - And **Save avatar** saves it
 
 **AC-PROF-009: Remove the picture**
@@ -501,10 +509,10 @@ My activity is the only listing. It is a timeline, not a table, and does not use
 | TC-PROF-009 | BR-PROF-006 | Spaces only change | On My Profile | Add trailing spaces to Location | **Save changes** stays disabled | P3 |
 | TC-PROF-010 | AC-PROF-005 | Discard | Edits pending | — | Values restored; "All changes saved" | P2 |
 | TC-PROF-011 | AC-PROF-006 | Name propagation and reload | — | Full name "Priya Sharma" | Header and Dashboard updated; persists after reload | P1 |
-| TC-PROF-012 | AC-PROF-007 | Choose avatar | Avatar picker open | "Meera" | Toast "Profile picture updated"; header updated | P2 |
-| TC-PROF-013 | AC-PROF-008 | Upload size boundary | Upload tab | 5.0 MB and 5.1 MB images | First accepted; second "Image must be under 5.0 MB." | P2 |
-| TC-PROF-014 | BR-PROF-008 | Non-image | Upload tab | PDF | "Please choose an image file." | P2 |
-| TC-PROF-015 | BR-PROF-009 | GIF accepted | Upload tab | Small GIF | Accepted and cropped (contradicts hint; OQ-PROF-005) | P3 |
+| TC-PROF-012 | AC-PROF-007 | Choose avatar | Avatar picker open | "Avatar 6" | No tabs; **Upload** is the first tile; preview reads "Avatar"; toast "Profile picture updated"; header updated | P2 |
+| TC-PROF-013 | AC-PROF-008 | Upload size boundary | Avatar picker open | 5.0 MB (5,242,880 bytes) and 5.1 MB JPGs via the **Upload** tile | First accepted and selected; second "That photo is over 5 MB — pick a smaller one." | P2 |
+| TC-PROF-014 | BR-PROF-008 | Non-image | Avatar picker open | PDF dropped on the grid | "That file isn’t a JPG, PNG or WebP photo."; nothing selected | P2 |
+| TC-PROF-015 | BR-PROF-009 | GIF rejected | Avatar picker open | Small GIF dropped on the grid; then open the **Upload** file picker | "That file isn’t a JPG, PNG or WebP photo."; nothing selected. The file picker offers only JPG, PNG and WebP files | P3 |
 | TC-PROF-016 | AC-PROF-009 | Use initials | Picture set | — | Toast "Profile picture removed"; initials everywhere | P2 |
 | TC-PROF-017 | BR-PROF-010 | Cancel picker | Avatar picker open, avatar selected | Click **Cancel** | Picture unchanged; no toast | P3 |
 | TC-PROF-018 | 5.4 | Large picture view | Picture set | Click picture | "Profile picture" dialog; **Change photo** opens picker | P3 |
@@ -525,6 +533,8 @@ My activity is the only listing. It is a timeline, not a table, and does not use
 | TC-PROF-031 | AC-PROF-015 | Secure your account | Alert entry visible | Click link | Change password dialog opens | P2 |
 | TC-PROF-032 | 5.2 | Copy email | Clipboard allowed | Click copy on Email | Label "Copied" with tick; email in clipboard | P3 |
 | TC-PROF-033 | OQ-PROF-009 | Leave with unsaved edits | Edits pending | Click a sidebar item | Page changes without warning | P3 |
+| TC-PROF-034 | BR-PROF-029 | Cover pauses when not seen | Animated cover | Scroll the banner out of view and back; switch to another browser tab and back | The scene stops while hidden and carries on when seen again; only some stars twinkle | P3 |
+| TC-PROF-035 | 5.5 | Avatar picker scrolling | Short window (e.g. phone) | Open **Change avatar**, scroll the pictures | The preview stays fixed at the top; the pictures and the photo hint scroll beneath it | P3 |
 
 ## 15. Open Questions and Gaps
 
@@ -534,7 +544,7 @@ My activity is the only listing. It is a timeline, not a table, and does not use
 | OQ-PROF-002 | Personal details | No maximum lengths for Full name, Email, Mobile, Location or Designation; mobile has no country or length rule; name minimum counts spaces | Data quality, layout overflow | Define limits and the mobile number format | Open |
 | OQ-PROF-003 | Change password | The change does not alter the sign-in password; no current-password field; no check that the new password differs from the current or previous ones | The flow reports a success that did not happen | Confirm the one-time code fully replaces the current password, and the password-history rule | Open |
 | OQ-PROF-004 | Change password: code | 5-minute expiry and 30-second resend wait exist, but no limit on wrong attempts or resends; the demo code is shown on screen | Brute-force risk; must not reach production | Define attempt and resend limits, lockout and message; remove the demo note | Open |
-| OQ-PROF-005 | Avatar picker: upload | Hint says JPG, PNG or WebP, but any image type is accepted; no minimum dimensions; crop is automatic centre-square with no adjustment | Inconsistent rule; poor crops | Confirm allowed types, minimum size and whether users can adjust the crop | Open |
+| OQ-PROF-005 | Avatar picker: upload | Resolved 2026-12-10 (file types): only JPG, PNG and WebP are accepted, matching the hint; other files show "That file isn’t a JPG, PNG or WebP photo." (BR-PROF-009). Still open: no minimum dimensions; crop is automatic centre-square with no adjustment | Poor crops | Confirm the minimum size and whether users can adjust the crop | Open |
 | OQ-PROF-006 | Avatar picker: upload | If the browser cannot store a large photo, it shows now but is silently lost after reload | Unexpected loss | Define storage of photos and a failure message | Open |
 | OQ-PROF-007 | My activity | Only profile, picture, cover and password changes are recorded; actions elsewhere and sign-ins are not; session entries disappear on reload while profile changes persist | Header promises "Everything you’ve done across LearnNext" | Define which actions are logged, retention and the source of sign-in/device entries | Open |
 | OQ-PROF-008 | Account: Last sign-in | Fixed demo value, not the actual last sign-in | Misleading security information | Confirm it should show the real previous sign-in (time, device, location) | Open |

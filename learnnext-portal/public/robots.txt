@@ -1,0 +1,4 @@
+# LearnNext is a private, signed-in portal: only the sign-in page may be crawled
+User-agent: *
+Allow: /login
+Disallow: /

@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Share, X } from 'lucide-react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { useToast } from '@/hooks/useToast';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 import { Button } from '@/components/ui';
 import { LogoMark } from '@/components/brand/Logo';
 
@@ -11,8 +12,6 @@ const DISMISS_KEY = 'ln.pwa.installDismissedAt';
 const SNOOZE_DAYS = 14;
 const CHECK_EVERY_MS = 60 * 60 * 1000; // look for a new version hourly while the app is open
 
-const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 /**
  * PWA glue. PwaUpdater sits at the app root (registers the service worker on every page, sign-in included);
@@ -51,40 +50,20 @@ export function PwaUpdater() {
 export function InstallCard() {
   const mobile = useIsMobile();
   const [dismissedAt, setDismissedAt] = useLocalStorage(DISMISS_KEY, 0);
-  const [deferred, setDeferred] = useState(null); // Chrome / Android's saved install prompt
-  const [installed, setInstalled] = useState(isStandalone);
-  const ios = isIos();
-
-  useEffect(() => {
-    const onPrompt = (e) => {
-      e.preventDefault(); // keep the browser's own mini-bar away; we offer it in our card
-      setDeferred(e);
-    };
-    const onInstalled = () => setInstalled(true);
-    window.addEventListener('beforeinstallprompt', onPrompt);
-    window.addEventListener('appinstalled', onInstalled);
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('appinstalled', onInstalled);
-    };
-  }, []);
+  const { installed, canPrompt, ios, promptInstall } = useInstallPrompt(); // the saved Chrome / Android prompt, shared
 
   const snoozed = dismissedAt && Date.now() - dismissedAt < SNOOZE_DAYS * 864e5;
-  if (!mobile || installed || snoozed || (!deferred && !ios)) return null;
+  if (!mobile || installed || snoozed || (!canPrompt && !ios)) return null;
 
   const install = async () => {
-    deferred.prompt();
-    const { outcome } = await deferred.userChoice.catch(() => ({ outcome: 'dismissed' }));
-    setDeferred(null);
-    if (outcome === 'accepted') setInstalled(true);
-    else setDismissedAt(Date.now());
+    if ((await promptInstall()) !== 'accepted') setDismissedAt(Date.now());
   };
 
   return (
     <div
       role="dialog"
       aria-label="Install LearnNext"
-      className="fixed inset-x-3 bottom-[calc(5.125rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-3 rounded-2xl border border-border bg-elevated p-3 shadow-pop motion-safe:animate-slide-up md:hidden"
+      className="fixed inset-x-3 bottom-[calc(5.125rem+env(safe-area-inset-bottom))] sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 flex items-center gap-3 rounded-2xl border border-border bg-elevated p-3 shadow-pop motion-safe:animate-slide-up md:hidden"
     >
       <LogoMark className="size-10 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">

@@ -118,11 +118,13 @@ export function ChapterTab({ ws, chapterKey, stepKey, onOpen, onChange }) {
 
   return (
     <Card padding="none" flatOnMobile className="grid md:grid-cols-[272px_minmax(0,1fr)] lg:flex-1">
-      <aside className="border-border max-md:rounded-t-card max-md:border-b md:rounded-l-card md:border-r md:bg-surface-sunken/70 dark:md:bg-surface-sunken/40">
+      {/* Phones (the outer card goes flat there): the chapter, its steps and the open step's title (the header below)
+          share one card of their own — picked from previews ("One card, compact list") */}
+      <aside className="border-border max-md:rounded-t-card max-md:border-b max-sm:bg-[color-mix(in_srgb,var(--ln-surface)_90%,transparent)] max-sm:mx-3 max-sm:mt-3 max-sm:border max-sm:border-x-glass-border max-sm:border-t-glass-border max-sm:border-b-border md:rounded-l-card md:border-r md:bg-surface-sunken/70 dark:md:bg-surface-sunken/40">
         {/* Stays in view while the step scrolls — flat, as part of the column (it used to lift into a floating card when
             pinned, which looked like a box stuck inside the box) */}
         <div className="md:sticky md:top-[calc(var(--app-header-h)+var(--page-bar-h,0px))]">
-          <div className="flex items-center gap-3 px-4 pb-3 pt-5">
+          <div className="flex items-center gap-3 px-4 pb-3 pt-5 max-sm:border-b max-sm:border-border max-sm:px-3 max-sm:py-3">
             <ProgressRing done={doneN} total={chapter.steps.length} icon={Icon} />
             <div className="min-w-0">
               <p className="text-[15px] font-semibold text-text">{chapter.label}</p>
@@ -131,7 +133,7 @@ export function ChapterTab({ ws, chapterKey, stepKey, onOpen, onChange }) {
               </p>
             </div>
           </div>
-          <ol className="flex flex-col px-2 pb-4">
+          <ol className="flex flex-col px-2 pb-4 max-sm:px-1.5 max-sm:py-1.5">
             {chapter.steps.map((s, i) => {
               const active = s.key === step.key;
               return (
@@ -139,24 +141,25 @@ export function ChapterTab({ ws, chapterKey, stepKey, onOpen, onChange }) {
                   {/* Hairline from this bubble to the next, with a small gap at each end. Bubble centre: 8px row
                       padding + 24px (half the 48px column) = 32px across; 10px row padding + 18px = 28px down */}
                   {i < chapter.steps.length - 1 && (
-                    <span className={cn('absolute left-8 top-11 -bottom-3 w-px -translate-x-1/2', s.state === 'done' ? 'bg-success-main/35' : 'bg-border-strong')} aria-hidden="true" />
+                    <span className={cn('absolute left-8 top-11 -bottom-3 w-px -translate-x-1/2 max-sm:hidden', s.state === 'done' ? 'bg-success-main/35' : 'bg-border-strong')} aria-hidden="true" />
                   )}
                   <button
                     type="button"
                     onClick={() => onOpen(chapter.key, s.key)}
                     aria-current={active ? 'step' : undefined}
                     className={cn(
-                      'flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                      'flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left transition-colors max-sm:gap-2.5 max-sm:py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
                       active ? 'bg-primary-soft/70' : 'hover:bg-surface/70 dark:hover:bg-surface-secondary/60',
                     )}
                   >
                     {/* Same width as the chapter's ring above, so bubbles sit under its centre and labels line up with its name */}
-                    <span className="flex w-12 shrink-0 justify-center">
+                    <span className="flex w-12 shrink-0 justify-center max-sm:w-7">
                       <Bubble step={s} index={i} active={active} />
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={cn('block text-[13px] leading-[18px]', active ? 'font-semibold text-primary-text' : 'font-medium text-text')}>{s.label}</span>
-                      <span className={cn('mt-0.5 block truncate text-xs leading-4', stateText[s.state] ?? 'text-text-muted')}>{stateLine(s)}</span>
+                    {/* Phones: name and state on one line, the state on the right */}
+                    <span className="min-w-0 flex-1 max-sm:flex max-sm:items-baseline max-sm:justify-between max-sm:gap-3">
+                      <span className={cn('block text-[13px] leading-[18px] max-sm:min-w-0 max-sm:truncate', active ? 'font-semibold text-primary-text' : 'font-medium text-text')}>{s.label}</span>
+                      <span className={cn('mt-0.5 block truncate text-xs leading-4 max-sm:mt-0 max-sm:shrink-0', stateText[s.state] ?? 'text-text-muted')}>{stateLine(s)}</span>
                     </span>
                   </button>
                 </li>
@@ -167,7 +170,8 @@ export function ChapterTab({ ws, chapterKey, stepKey, onOpen, onChange }) {
       </aside>
 
       <section className="flex min-w-0 flex-col" aria-label={step.label}>
-        <div className="flex min-h-[3.75rem] flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-5 py-3 sm:px-6">
+        {/* Phones: the bottom of the steps card above (same glass, rounded bottom corners) */}
+        <div className="flex min-h-[3.75rem] flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-5 py-3 max-sm:bg-[color-mix(in_srgb,var(--ln-surface)_90%,transparent)] max-sm:mx-3 max-sm:min-h-0 max-sm:rounded-b-card max-sm:border-x max-sm:border-x-glass-border max-sm:border-b-glass-border max-sm:px-3 sm:px-6">
           <h2 className="text-base font-semibold text-text">{step.label}</h2>
           <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', STATE_PILL[step.state])}>{stateLine(step)}</span>
           <div ref={setSlot} className="ml-auto flex items-center gap-2 empty:hidden" />

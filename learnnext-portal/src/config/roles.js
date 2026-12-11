@@ -49,7 +49,8 @@ export const PORTAL_ROLES = {
     tint: 'bg-[#f3eefe] text-[#6d4fc2] dark:bg-[#6d4fc2]/20 dark:text-[#c4b2f5]',
     ready: true,
     home: '/dashboard',
-    allow: ['/dashboard', '/my-learnings', '/profile'],
+    // + their facilitator's portfolio (opened from a program's header) — only that page, not the Facilitators list
+    allow: ['/dashboard', '/my-learnings', '/profile', /^\/facilitators\/[^/]+\/portfolio$/],
   },
   spoc: {
     label: 'Client SPOC',
@@ -65,10 +66,10 @@ export const PORTAL_ROLES = {
 /** The user's roles (known ones only); accounts without a list are Training Partners */
 export const rolesOf = (user) => (user?.roles?.length ? user.roles : ['admin']).filter((r) => PORTAL_ROLES[r]);
 
-/** May this role open `path`? (no `allow` list = everything) */
+/** May this role open `path`? (no `allow` list = everything; an entry is a path prefix or a RegExp for one page) */
 export function roleCanOpen(role, path) {
   const allow = PORTAL_ROLES[role]?.allow;
   if (!allow) return true;
   const p = path.split(/[?#]/)[0];
-  return allow.some((a) => p === a || p.startsWith(`${a}/`));
+  return allow.some((a) => (a instanceof RegExp ? a.test(p) : p === a || p.startsWith(`${a}/`)));
 }

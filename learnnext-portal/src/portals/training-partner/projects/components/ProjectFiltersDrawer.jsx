@@ -16,15 +16,16 @@ const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [.
 
 /**
  * Filter projects. Edits a draft; nothing changes until "Show N projects", which counts live over the list as the
- * pills and search already narrow it (`base`). `projects` = every project (for the client / owner / delivery choices).
+ * pills and search already narrow it (`base` — the active projects, or `archivedBase` while Archived is picked).
+ * `projects` = every project (for the client / owner / delivery choices).
  */
-export function ProjectFiltersDrawer({ open, onClose, filters, onApply, projects, base }) {
+export function ProjectFiltersDrawer({ open, onClose, filters, onApply, projects, base, archivedBase = [] }) {
   const [draft, setDraft] = useState(filters);
   useEffect(() => {
     if (open) setDraft(filters);
   }, [open, filters]);
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
-  const count = filterProjects(base, draft).length;
+  const count = filterProjects(draft.archived ? archivedBase : base, draft).length;
 
   const clients = useMemo(() => {
     const map = new Map(projects.map((p) => [p.client.id, p.client.name]));
@@ -62,13 +63,18 @@ export function ProjectFiltersDrawer({ open, onClose, filters, onApply, projects
       }
     >
       <div className="flex flex-col gap-4">
-        <Section icon={CircleCheck} tone="green" title="Status" onClear={draft.stages.length ? () => set({ stages: [] }) : undefined}>
-          <div className="flex flex-wrap gap-2">
+        <Section icon={CircleCheck} tone="green" title="Status" onClear={draft.stages.length || draft.archived ? () => set({ stages: [], archived: false }) : undefined}>
+          <div className="flex flex-wrap items-center gap-2">
             {STAGES.map((s) => (
               <button key={s} type="button" aria-pressed={draft.stages.includes(s)} onClick={() => set({ stages: toggle(draft.stages, s) })} className={chip(draft.stages.includes(s))}>
                 {STAGE_LABEL[s]}
               </button>
             ))}
+            {/* Archived projects are kept out of the list; this shows them instead (each can be restored from its … menu) */}
+            <span className="mx-0.5 h-5 w-px bg-border-strong" aria-hidden="true" />
+            <button type="button" aria-pressed={draft.archived} onClick={() => set({ archived: !draft.archived })} className={chip(draft.archived)}>
+              Archived{archivedBase.length > 0 && <span className="ml-1.5 tabular-nums text-text-muted">{archivedBase.length}</span>}
+            </button>
           </div>
         </Section>
 

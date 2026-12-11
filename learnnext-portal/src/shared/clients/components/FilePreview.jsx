@@ -46,9 +46,10 @@ const KIND_ICON = { pdf: FileText, image: FileImage, video: PlayCircle, embed: P
 /**
  * Full-view preview of an uploaded file — images fit the window, PDFs open in the built-in viewer, videos play in a
  * player with the usual controls, YouTube / Vimeo links in their own embedded player (no Download for those). `file` = { name, url, type?, size? } (null = closed). Open in a new tab / Download in
- * the footer.
+ * the footer. `canDownload={false}` hides Download (a participant allowed to read only); `missingText` replaces the
+ * "attached before previews" note for a file with no stored copy.
  */
-export function FilePreviewModal({ file, onClose }) {
+export function FilePreviewModal({ file, onClose, canDownload = true, missingText }) {
   const kind = fileKind(file);
   const Icon = KIND_ICON[kind];
   return (
@@ -59,14 +60,16 @@ export function FilePreviewModal({ file, onClose }) {
       icon={Icon}
       title={file?.name ?? 'Preview'}
       description={[KIND_LABEL[kind], file?.size ? formatFileSize(file.size) : null].filter(Boolean).join(' · ')}
-      bodyClassName="px-3 pb-3 sm:px-4"
+      // A viewer fills the window between title and buttons (same padding and rounded frame) — no inner scroll, nothing cut off
+      panelClassName={file?.url && kind !== 'other' ? 'h-[calc(100%-1.5rem)] sm:h-full' : undefined}
+      bodyClassName={file?.url && kind !== 'other' ? 'flex flex-col overflow-hidden px-3 pb-3 sm:px-4' : 'px-3 pb-3 sm:px-4'}
       footer={
         file?.url && (
           <>
             <Button as="a" href={file.url} target="_blank" rel="noreferrer" variant="secondary" leftIcon={ExternalLink}>
               Open in new tab
             </Button>
-            {kind !== 'embed' && (
+            {kind !== 'embed' && canDownload && (
               <Button as="a" href={file.url} download={file.name} leftIcon={Download}>
                 Download
               </Button>
@@ -77,17 +80,17 @@ export function FilePreviewModal({ file, onClose }) {
     >
       {file &&
         (!file.url ? (
-          <EmptyState icon={FileQuestion} title="Preview isn’t available" description="This file was attached before previews were supported. Replace it to view it here." />
+          <EmptyState icon={FileQuestion} title="Preview isn’t available" description={missingText ?? 'This file was attached before previews were supported. Replace it to view it here.'} />
         ) : kind === 'image' ? (
           // Checkerboard-free soft canvas so transparent logos stay visible
-          <div className="flex h-[70dvh] items-center justify-center rounded-xl border border-border bg-surface-sunken/60 p-6">
+          <div className="flex min-h-0 flex-1 items-center justify-center rounded-xl border border-border bg-surface-sunken/60 p-6">
             <img src={file.url} alt={file.name} className="max-h-full max-w-full object-contain drop-shadow-sm" />
           </div>
         ) : kind === 'pdf' ? (
-          <iframe src={file.url} title={file.name} className="h-[72dvh] w-full rounded-xl border border-border bg-white" />
+          <iframe src={file.url} title={file.name} className="min-h-0 w-full flex-1 rounded-xl border border-border bg-white" />
         ) : kind === 'embed' ? (
           // A YouTube / Vimeo link plays in that site's own player
-          <div className="flex h-[72dvh] items-center justify-center overflow-hidden rounded-xl bg-black">
+          <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl bg-black">
             <iframe
               key={file.url}
               src={embedUrl(file.url)}
@@ -100,7 +103,7 @@ export function FilePreviewModal({ file, onClose }) {
           </div>
         ) : kind === 'video' ? (
           // A dark stage so the picture reads like a player; the video keeps its shape and fits the window
-          <div className="flex h-[72dvh] items-center justify-center overflow-hidden rounded-xl bg-black">
+          <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-xl bg-black">
             <video key={file.url} src={file.url} controls playsInline preload="metadata" className="max-h-full max-w-full">
               Your browser can’t play this video — download it instead.
             </video>

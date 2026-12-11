@@ -246,7 +246,7 @@ export default function VerifyFacilitator() {
       </div>
 
       {/* Progress and the way out — sticks to the bottom while you work through the sections */}
-      <div className="sticky bottom-4 z-10 max-md:bottom-[calc(5.125rem+env(safe-area-inset-bottom))] -mt-20 flex flex-wrap items-center gap-3 rounded-xl border border-border-strong bg-elevated/95 px-4 py-3 shadow-raised backdrop-blur sm:px-5">
+      <div className="sticky bottom-4 z-10 max-sm:bottom-[calc(5.125rem+env(safe-area-inset-bottom))] -mt-20 flex flex-wrap items-center gap-3 rounded-xl border border-border-strong bg-elevated/95 px-4 py-3 shadow-raised backdrop-blur sm:px-5">
         <p className="min-w-0 flex-1 text-[13px] text-text-secondary">
           {!allChecked ? (
             <>

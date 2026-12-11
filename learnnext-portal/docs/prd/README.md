@@ -5,7 +5,7 @@ These are the functional PRDs for **LearnNext Portal**, the single application f
 The documents describe **behaviour, not implementation**: there is no code, API, database or architecture detail. Every PRD was derived from the current build. Unknown rules are marked `Requires Confirmation` rather than assumed.
 
 - **Version:** 1.0 (Draft)
-- **Last updated:** 2026-11-30 (new module PRD 20 Participant portal (PRD-PTP); role-prefixed page addresses in SH-009, PRD-SHELL, PRD-AUTH and PRD-SA, with a page-address note in the other affected PRDs; the public Facilitator KYC form added to PRD-FAC; all 15 Program workspace steps now documented in PRD-PRJ; corner sizes in SH-010). 2026-11-19 (new module PRDs 18 Settings: Bank masters (PRD-BNK) and 19 Projects (PRD-PRJ); Bank master, House bank master and Projects are no longer placeholders). 2026-11-06 (Settings group "Others" replaced by "Users & Access" and groups reordered; new Manage Users master in module 15, renamed "Settings: Users & Access"; Settings moved after Reports in the menu). 2026-11-05 (product renamed LearnNext Portal; the former "Admin" portal and role is now **Training Partner**; multi-role sign-in with the "Continue as" role picker; new Super Admin PRD)
+- **Last updated:** 2026-12-10 (PRD-PRJ v1.2: agreement versions, editable welcome email, Feedback and Certificate as two steps (16 workspace steps) and the certificate designer; PRD-SHELL v1.9 and PRD-AUTH v1.4: danger-toned Log out confirmation, and the phone breakpoint corrected to 640 px; PRD-PROF v1.5: cover and avatar-picker performance; PRD-SET v1.6: master row highlight; SH-005, SH-006 and SH-010 updated). 2026-11-30 (new module PRD 20 Participant portal (PRD-PTP); role-prefixed page addresses in SH-009, PRD-SHELL, PRD-AUTH and PRD-SA, with a page-address note in the other affected PRDs; the public Facilitator KYC form added to PRD-FAC; all 15 Program workspace steps now documented in PRD-PRJ; corner sizes in SH-010). 2026-11-19 (new module PRDs 18 Settings: Bank masters (PRD-BNK) and 19 Projects (PRD-PRJ); Bank master, House bank master and Projects are no longer placeholders). 2026-11-06 (Settings group "Others" replaced by "Users & Access" and groups reordered; new Manage Users master in module 15, renamed "Settings: Users & Access"; Settings moved after Reports in the menu). 2026-11-05 (product renamed LearnNext Portal; the former "Admin" portal and role is now **Training Partner**; multi-role sign-in with the "Continue as" role picker; new Super Admin PRD)
 
 ## Start here
 
@@ -15,7 +15,7 @@ The documents describe **behaviour, not implementation**: there is no code, API,
 | [Module inventory](module-inventory.md) | Every module, page, tab, Settings master and placeholder menu item, with its status and PRD, plus the user roles |
 | [Shared requirements](shared-requirements.md) | Behaviour common to all modules (SH-001 to SH-013): roles, validation timing, toasts, dialogs, lists, states, formats, phone layout |
 | [PRD template and conventions](prd-template.md) | The 16-section structure, ID formats, status labels and priority levels used by every PRD |
-| [Open questions](open-questions.md) | 14 cross-cutting business decisions and all 283 module-level open questions (278 open, 5 resolved) |
+| [Open questions](open-questions.md) | 14 cross-cutting business decisions and all 294 module-level open questions (288 open, 6 resolved) |
 | [Coverage report](coverage-report.md) | Final audit: counts, per-module coverage, cross-module inconsistencies, missing rules and messages |
 
 ## Module PRDs

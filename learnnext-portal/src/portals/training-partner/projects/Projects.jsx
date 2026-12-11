@@ -10,7 +10,7 @@ import { projectsApi } from '@/services/api';
 import { Button, ConfirmDialog, DataTable, ListToolbar } from '@/components/ui';
 import { EmptyState } from '@/components/feedback';
 import { StatPills } from '@/shared/clients/components/ClientStats';
-import { projectColumns } from './components/projectColumns';
+import { ProjectCardFacts, projectColumns } from './components/projectColumns';
 import { ProjectDrawer } from './components/ProjectDrawer';
 import { ProjectFiltersDrawer } from './components/ProjectFiltersDrawer';
 import { EMPTY_FILTERS, PILLS, activeChips, applyAll, clearFilter, searchProjects } from './components/projectFilters';
@@ -27,8 +27,10 @@ export default function Projects() {
   const { user } = useAuth();
   const userName = user?.name;
   const [params, setParams] = useSearchParams();
-  const { data, loading, error, reload, setData } = useAsync(() => projectsApi.list(), []);
-  const all = useMemo(() => data ?? [], [data]);
+  const { data, loading, error, reload, setData } = useAsync(() => projectsApi.list({ withArchived: true }), []);
+  // The list, pills and counts are the active projects; archived ones only show with Filters › Status › Archived
+  const all = useMemo(() => (data ?? []).filter((p) => !p.archivedAt), [data]);
+  const archivedAll = useMemo(() => (data ?? []).filter((p) => p.archivedAt), [data]);
 
   const [pill, setPill] = useState('all');
   const [search, setSearch] = useState('');
@@ -58,9 +60,11 @@ export default function Projects() {
     );
   }, [linkQ, data, setParams]);
 
-  const rows = useMemo(() => applyAll(all, pill, q, filters), [all, pill, q, filters]);
-  // What the drawer counts over: the list as the pill and search already narrow it
+  const source = filters.archived ? archivedAll : all;
+  const rows = useMemo(() => applyAll(source, pill, q, filters), [source, pill, q, filters]);
+  // What the drawer counts over: the list as the pill and search already narrow it (active, or archived)
   const base = useMemo(() => searchProjects(all.filter(PILLS[pill]), q), [all, pill, q]);
+  const archivedBase = useMemo(() => searchProjects(archivedAll.filter(PILLS[pill]), q), [archivedAll, pill, q]);
   const clientName = (id) => all.find((p) => p.client.id === id)?.client.name ?? id;
   const chips = activeChips(filters, clientName);
   const filtered = chips.length > 0 || pill !== 'all' || q.trim() !== '';
@@ -87,14 +91,24 @@ export default function Projects() {
       toast.error('Couldn’t copy the link', { description: url });
     }
   };
+  const restore = async (p) => {
+    try {
+      await projectsApi.restore(p.id);
+      setData((list) => list.map((x) => (x.id === p.id ? { ...x, archivedAt: undefined } : x)));
+      toast.success('Project restored', { description: p.name });
+    } catch (e) {
+      toast.error('Couldn’t restore it', { description: e.message });
+    }
+  };
   const archive = async () => {
     const p = archiving;
     setBusy(true);
     try {
-      await projectsApi.archive(p.id);
-      setData((list) => list.filter((x) => x.id !== p.id));
+      const at = await projectsApi.archive(p.id);
+      setData((list) => list.map((x) => (x.id === p.id ? { ...x, archivedAt: at } : x)));
       if (openId === p.id) setOpenId(null);
-      toast.success('Project archived', { description: p.name });
+      // Undo right here; later, Filters › Status › Archived › Restore
+      toast.success('Project archived', { description: p.name, action: { label: 'Undo', onClick: () => restore(p) } });
       setArchiving(null);
     } catch (e) {
       toast.error('Couldn’t archive it', { description: e.message });
@@ -104,7 +118,7 @@ export default function Projects() {
   };
 
   const columns = useMemo(
-    () => projectColumns({ userName, onAddProgram: comingSoon, onOpenClient: openClient, onCopyLink: copyLink, onArchive: setArchiving }),
+    () => projectColumns({ userName, onAddProgram: comingSoon, onOpenClient: openClient, onCopyLink: copyLink, onArchive: setArchiving, onRestore: restore }),
     [userName], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
@@ -154,7 +168,7 @@ export default function Projects() {
             addLabel="Add project"
             onAdd={() => navigate('/projects/new')}
             filtered={!loading && !error && filtered}
-            result={{ shown: rows.length, total: all.length, noun: 'projects' }}
+            result={{ shown: rows.length, total: source.length, noun: filters.archived ? 'archived projects' : 'projects' }}
             chips={chips.map((chip) => ({ ...chip, onRemove: () => setFilters((f) => clearFilter(f, chip.key)) }))}
             onClearAll={clearAll}
           />
@@ -172,11 +186,12 @@ export default function Projects() {
           pagination={{ pageSize: 10, pageSizeOptions: [10, 20, 50, 'all'] }}
           emptyState={emptyState}
           mobileCards
+          mobileFacts={(p) => <ProjectCardFacts project={p} />}
           caption="Projects"
         />
       </div>
 
-      <ProjectFiltersDrawer open={filtersOpen} onClose={() => setFiltersOpen(false)} filters={filters} onApply={setFilters} projects={all} base={base} />
+      <ProjectFiltersDrawer open={filtersOpen} onClose={() => setFiltersOpen(false)} filters={filters} onApply={setFilters} projects={data ?? []} base={base} archivedBase={archivedBase} />
 
       <ProjectDrawer
         open={!!open}
@@ -194,7 +209,7 @@ export default function Projects() {
         onConfirm={archive}
         loading={busy}
         title="Archive this project?"
-        description={archived ? `${archived.name} (${archived.code}) and its ${archived.programs.length} program${archived.programs.length === 1 ? '' : 's'} will leave the list.` : ''}
+        description={archived ? `${archived.name} (${archived.code}) and its ${archived.programs.length} program${archived.programs.length === 1 ? '' : 's'} leave the list. You can restore it from Filters › Status › Archived.` : ''}
         confirmLabel="Archive"
       />
     </div>

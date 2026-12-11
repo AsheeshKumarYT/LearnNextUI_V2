@@ -1268,6 +1268,42 @@ export const programModules = {
   'prg-5': [['pre'], ['during'], ['circles', 'Peer circles', 'Small groups that meet between sessions'], ['mentoring', 'Mentoring', 'One-to-one time with a senior leader'], ['post']],
 };
 
+// Every program's Pre / During / Post lanes topped up to at least 3 elements of demo content (documents, slides,
+// videos, links), so each journey session carries several materials. Programs with hand-written content above keep it
+// first; these generic ones follow. [name, description, created (days ago), by, files]
+const GENERIC_CONTENT = (short) => ({
+  pre: [
+    ['Welcome pack', 'What to expect and how to get ready.', 28, 'Neha Verma', [['document', `${short} welcome letter.pdf`, 220_000], ['document', 'Program guide.pdf', 1_300_000], ['url', 'Joining checklist', 'https://example.com/learn/checklist']]],
+    ['Pre-read', 'A short read before the first session.', 26, 'Atul Kumar', [['document', `${short} pre-read.pdf`, 860_000], ['video', 'Introduction from your facilitator.mp4', 24_000_000]]],
+    ['Self-assessment', 'Ten minutes on where you are today.', 25, 'Priya Sharma', [['url', 'Self-assessment form', 'https://forms.example.com/learn/self-check'], ['document', 'How to read your results.pdf', 310_000]]],
+  ],
+  during: [
+    ['Session slides', 'The deck used in the room.', 18, 'Neha Verma', [['document', `${short} slides.pptx`, 5_800_000], ['document', 'Facilitator notes.pdf', 640_000]]],
+    ['Session videos', 'Clips played during the day.', 17, 'Vikram Rao', [['video', 'Case study.mp4', 46_000_000], ['video', 'Role play demo.mp4', 39_000_000]]],
+    ['Practice worksheets', 'Exercises for pairs and groups.', 16, 'Atul Kumar', [['document', 'Practice worksheet.pdf', 420_000], ['document', 'Group activity cards.pdf', 380_000], ['url', 'Shared whiteboard', 'https://example.com/learn/board']]],
+  ],
+  post: [
+    ['Action plan', 'Turn the learning into three actions at work.', 9, 'Priya Sharma', [['document', 'Action plan template.docx', 120_000], ['document', 'Manager conversation guide.pdf', 280_000]]],
+    ['Recap', 'The key ideas on one page, and the session recording.', 8, 'Neha Verma', [['document', `${short} one-page recap.pdf`, 190_000], ['video', 'Session highlights.mp4', 31_000_000]]],
+    ['Further reading', 'Articles and a short reading list.', 6, 'Atul Kumar', [['url', 'Reading list', 'https://example.com/learn/reading'], ['document', 'Recommended articles.pdf', 540_000]]],
+  ],
+});
+// "Women in Leadership Journey" → "Women in Leadership", "Crucial Conversations® for …" → "Crucial Conversations"
+const shortName = (name) => {
+  const words = name.replace(/[®™]/g, '').split(/\s+[–-]\s+/)[0].split(/\s+/).slice(0, 3);
+  while (words.length > 1 && /^(in|for|of|the|and|to|a|program)$/i.test(words.at(-1))) words.pop();
+  return words.join(' ');
+};
+PROGRAMS.forEach(([name], i) => {
+  const id = `prg-${i + 1}`;
+  const generic = GENERIC_CONTENT(shortName(name));
+  const own = (CONTENT[id] ??= {});
+  ['pre', 'during', 'post'].forEach((stage) => {
+    const list = (own[stage] ??= []);
+    for (const item of generic[stage]) if (list.length < 3) list.push(item);
+  });
+});
+
 export const programContent = Object.fromEntries(
   Object.entries(CONTENT).map(([id, stages]) => [id, Object.fromEntries(Object.entries(stages).map(([stage, list]) => [stage, list.map(element(id, stage))]))]),
 );

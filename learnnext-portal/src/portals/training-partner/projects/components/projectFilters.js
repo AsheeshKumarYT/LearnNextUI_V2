@@ -5,8 +5,9 @@ import { STAGE_LABEL } from './projectMeta';
  * Projects list filtering: the summary pills (all / live / need action), the quick search and the Filters drawer.
  * Order: projects → pill → search → drawer filters.
  * Drawer filters: stages, runs (preset key + range), clients (ids), owners, program types, delivered by (sub-entities).
+ * `archived` switches the whole list to the archived projects (the page picks the list; the other filters then apply).
  */
-export const EMPTY_FILTERS = { stages: [], runsKey: null, range: null, clients: [], owners: [], types: [], units: [] };
+export const EMPTY_FILTERS = { stages: [], archived: false, runsKey: null, range: null, clients: [], owners: [], types: [], units: [] };
 
 /** The summary pills' filters (in-setup / completed are defined too but not shown as pills) */
 export const PILLS = {
@@ -73,6 +74,7 @@ const many = (label, [first, ...rest]) => `${label}: ${first}${rest.length ? ` +
 /** Every drawer filter that is set, as removable chips. `clientName(id)` names a client. */
 export function activeChips(f, clientName) {
   const chips = [];
+  if (f.archived) chips.push({ key: 'archived', label: 'Archived' });
   if (f.stages.length) chips.push({ key: 'stages', label: many('Status', f.stages.map((s) => STAGE_LABEL[s])) });
   if (f.range?.from) {
     const preset = RUN_PRESETS.find((p) => p.key === f.runsKey);

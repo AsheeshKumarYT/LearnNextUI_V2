@@ -58,7 +58,9 @@ export function AdminLayout() {
 
       <div className={cn('flex min-h-dvh min-w-0 flex-col transition-[padding] duration-200 ease-out max-sm:pb-[calc(4.375rem+env(safe-area-inset-bottom))]', collapsed || !isDesktop ? 'sm:pl-[72px]' : 'sm:pl-[228px]')}>
         <Header onOpenSearch={() => setSearchOpen(true)} />
-        <main id="main" className="min-w-0 flex-1 py-3.5 sm:py-6" tabIndex={-1}>
+        {/* Phones: little bottom padding — the footer line right under it already gives the page's end room (there was a
+            lot of empty space between the last thing on the page and the tab bar) */}
+        <main id="main" className="min-w-0 flex-1 py-3.5 max-sm:pb-1 sm:py-6" tabIndex={-1}>
           <ContentContainer>
             <Suspense fallback={<LoadingState fullPage />}>
               {/* Large screens: every page is at least the window's height (minus the header + page padding — the same as the

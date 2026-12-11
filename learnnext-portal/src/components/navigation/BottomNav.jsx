@@ -6,7 +6,7 @@ import { interceptLeave } from '@/utils/leaveGuard';
 import { usePortal } from '@/hooks/usePortal';
 
 /**
- * App-style tab bar fixed to the bottom on phones / small tablets (below md, where the sidebar is hidden): the signed-in
+ * App-style tab bar fixed to the bottom on phones (below sm / 640px; small tablets get the sidebar drawer instead): the signed-in
  * portal's everyday pages (its `tabs` — Training Partner: Home, Clients, Facilitators, Content) + More. The active tab gets a soft pill behind its icon and the primary colour — no glow.
  * (The user tried several more creative styles and went back to this first, simple one.)
  */

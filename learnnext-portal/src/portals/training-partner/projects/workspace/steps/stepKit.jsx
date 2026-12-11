@@ -40,7 +40,8 @@ export function useStepSave(ws, onChange) {
 
 /** The step's body wrapper (same padding as the built steps) */
 export function StepBody({ children, className }) {
-  return <div className={cn('flex flex-1 flex-col gap-4 px-5 py-5 sm:px-6', className)}>{children}</div>;
+  // Phones: 12px sides, so the step's panels line up with the steps card above them and the page edge
+  return <div className={cn('flex flex-1 flex-col gap-4 px-3 py-5 sm:px-6', className)}>{children}</div>;
 }
 
 /** A decision the step hangs on: title, why, and 2–3 option tiles */

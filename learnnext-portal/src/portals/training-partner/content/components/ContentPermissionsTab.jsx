@@ -161,7 +161,7 @@ export function ContentPermissionsTab({ program, draft, setDraft, onOpenUpload }
 
           {/* Save bar — only while there are unsaved changes */}
           {changedCount > 0 && (
-            <div className="sticky bottom-4 z-10 max-md:bottom-[calc(5.125rem+env(safe-area-inset-bottom))] mx-5 mb-6 mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-border-strong bg-elevated/95 px-4 py-3 shadow-raised backdrop-blur animate-fade-in sm:mx-6">
+            <div className="sticky bottom-4 z-10 max-sm:bottom-[calc(5.125rem+env(safe-area-inset-bottom))] mx-5 mb-6 mt-2 flex flex-wrap items-center gap-3 rounded-xl border border-border-strong bg-elevated/95 px-4 py-3 shadow-raised backdrop-blur animate-fade-in sm:mx-6">
               <span className="inline-flex items-center gap-2 text-[13px] text-text-secondary">
                 <span className="size-2 rounded-full bg-primary" aria-hidden="true" />
                 <span className="font-semibold tabular-nums text-text">{plural(changedCount, 'change')}</span> not saved yet

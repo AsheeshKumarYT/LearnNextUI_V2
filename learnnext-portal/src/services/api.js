@@ -26,3 +26,4 @@ export { projectsApi, programWorkspaceApi, PROGRAM_TYPES, COMMS, ALERT_EVENTS, A
 export { scheduleApi, messagesApi, activityApi, analyticsApi, coachingApi, securityApi, dashboardApi, notificationsApi, lookupsApi } from './dashboardApi';
 export { searchAll } from './searchApi';
 export { partnersApi, DEFAULT_SETTINGS as PARTNER_DEFAULT_SETTINGS } from './partnersApi';
+export { learnerApi } from './learnerApi';

@@ -175,10 +175,13 @@ function ensure() {
 
 const byModified = (a, b) => new Date(b.modifiedAt) - new Date(a.modifiedAt);
 
-/** Every project (with today's statuses), last updated first — synchronous, for the ⌘K search */
-export function allProjects() {
+/** Every project that isn't archived (with today's statuses), last updated first — synchronous, for the ⌘K search */
+export function allProjects({ withArchived = false } = {}) {
   const t = today();
-  return ensure().map((p) => projectView(p, t)).sort(byModified);
+  return ensure()
+    .filter((p) => withArchived || !p.archivedAt)
+    .map((p) => projectView(p, t))
+    .sort(byModified);
 }
 
 /** A CRM opportunity (mock: built from its number; ones ending in 0 aren't in the CRM) */
@@ -208,19 +211,26 @@ function opportunity(id) {
 }
 
 export const projectsApi = {
-  /** Every project, last updated first */
-  list: () => mock(allProjects()),
+  /** Every project, last updated first. `withArchived` adds the archived ones (each has `archivedAt`). */
+  list: (opts) => mock(allProjects(opts)),
 
   /** Same, without the wait */
   all: allProjects,
 
-  /** Takes a project off the list (its programs go with it) */
+  /** Archives a project (its programs go with it): it leaves the list and search, but is kept and can be restored */
   async archive(id) {
-    const list = ensure();
-    const i = list.findIndex((p) => p.id === id);
-    if (i < 0) throw new Error('This project no longer exists.');
-    list.splice(i, 1);
-    return mock(true, 600);
+    const p = ensure().find((x) => x.id === id);
+    if (!p) throw new Error('This project no longer exists.');
+    p.archivedAt = new Date().toISOString();
+    return mock(p.archivedAt, 600);
+  },
+
+  /** Brings an archived project back to the list */
+  async restore(id) {
+    const p = ensure().find((x) => x.id === id);
+    if (!p) throw new Error('This project no longer exists.');
+    delete p.archivedAt;
+    return mock(true, 400);
   },
 
   /** Choices for Add project: active clients, the program catalogue, who delivers */
@@ -363,16 +373,18 @@ function seedWorkspace(project, pg, modules, library) {
   // The default learning journey
   const mod = (name) => modules.find((m) => m.name.toLowerCase() === name)?.id ?? modules[0]?.id ?? null;
   const duration = Math.max(1, daysBetween(start, end));
-  const elementIds = (stageKey, k) => (setup.content || !upcoming ? (library?.stages[stageKey] ?? []).slice(0, k).map((e) => e.id) : []);
+  // A step's content: k elements of a stage, from a position (every step carries a few — demo data)
+  const elementIds = (stageKey, k, from = 0) => (library?.stages[stageKey] ?? []).slice(from, from + k).map((e) => e.id);
   const venueSet = setup.logistics || !upcoming;
   const journey = [
-    { type: 'self', name: `Pre-work: ${pg.program} basics`, module: mod('pre'), date: addDays(start, -6), minutes: 60, items: elementIds('pre', 2) },
+    { type: 'self', name: 'Pre-work basics', module: mod('pre'), date: addDays(start, -6), minutes: 60, items: elementIds('pre', 2) },
     {
       type: 'assessment',
       name: 'Behavioural assessment',
       module: mod('pre'),
       date: addDays(start, -3),
       minutes: 30,
+      items: elementIds('pre', 2, 1),
       assessment: { name: 'Behavioural assessment', timeLimit: 30, passScore: 70, attempts: 2, reports: true, shuffle: true, showScore: true },
     },
     { type: 'inperson', name: 'Day 1: Foundations', module: mod('during'), date: start, time: '09:30', minutes: 360, venueSet, items: elementIds('during', 2), ekit: elementIds('during', 1) },
@@ -385,12 +397,12 @@ function seedWorkspace(project, pg, modules, library) {
       minutes: 120,
       platform: 'Google Meet',
       link: upcoming && !setup.logistics ? null : `https://meet.learnnext.in/${pg.oppId}-${100 + r(900)}`,
-      items: elementIds('during', 1),
+      items: elementIds('during', 2, 1),
       ekit: [],
     },
-    ...(duration >= 5 && r(2) ? [{ type: 'inperson', name: 'Day 2: Putting it to work', module: mod('during'), date: addDays(start, Math.round(duration * 0.75)), time: '09:30', minutes: 360, venueSet, items: [], ekit: [] }] : []),
-    { type: 'self', name: 'Reflection and action plan', module: mod('post'), date: addDays(end, 1), minutes: 60, items: elementIds('post', 1) },
-    ...(r(2) ? [{ type: 'feedback', name: '360 feedback', module: mod('post'), date: addDays(end, 14), minutes: 20, closesAfter: 7 }] : []),
+    ...(duration >= 5 && r(2) ? [{ type: 'inperson', name: 'Day 2: Putting it to work', module: mod('during'), date: addDays(start, Math.round(duration * 0.75)), time: '09:30', minutes: 360, venueSet, items: elementIds('during', 2, 1), ekit: [] }] : []),
+    { type: 'self', name: 'Reflection and action plan', module: mod('post'), date: addDays(end, 1), minutes: 60, items: elementIds('post', 2) },
+    ...(r(2) ? [{ type: 'feedback', name: '360 feedback', module: mod('post'), date: addDays(end, 14), minutes: 20, closesAfter: 7, items: elementIds('post', 2, 1) }] : []),
   ].map((s, k) => ({ items: [], ekit: [], time: null, ...s, id: `${pg.id}-j${k + 1}`, date: iso(s.date) }));
 
   const base = {

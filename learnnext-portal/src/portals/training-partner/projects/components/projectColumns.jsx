@@ -1,4 +1,4 @@
-import { Archive, Building2, Link2, MoreHorizontal, Plus } from 'lucide-react';
+import { Archive, ArchiveRestore, Building2, Link2, MoreHorizontal, Plus } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { formatRelative } from '@/utils/formatDate';
 import { Avatar, Dropdown, IconButton, StatusBadge, Tooltip } from '@/components/ui';
@@ -17,7 +17,7 @@ const dotClass = (pg) =>
         : 'border-info bg-surface';
 
 /** The Programs cell: a dot per program in date order (3 + "+N" when there are more than 4) and a short summary */
-export function ProgramsCell({ project }) {
+export function ProgramsCell({ project, inline }) {
   const list = byStart(project.programs);
   const nextIdx = list.findIndex((g) => g.status !== 'completed');
   let shown = list;
@@ -30,6 +30,9 @@ export function ProgramsCell({ project }) {
   }
   const next = nextIdx >= 0 ? list[nextIdx] : null;
   const n = list.length;
+  const summary = !next ? 'All delivered' : next.status === 'in-progress' ? 'Running now' : `Next · ${shortDate(next.start)}`;
+  // The phone card's one line already has a "·" before it: "3 programs · next 24 Dec" / "· running now"
+  const inlineSummary = !next ? 'all delivered' : next.status === 'in-progress' ? 'running now' : `next ${shortDate(next.start)}`;
 
   return (
     <div className="flex min-w-0 items-center gap-3">
@@ -58,26 +61,58 @@ export function ProgramsCell({ project }) {
           </li>
         )}
       </ol>
-      <div className="min-w-0">
-        <p className="text-[13px] font-medium text-text">
-          {n} program{n === 1 ? '' : 's'}
+      {inline ? (
+        // Phone card: count and what's next on one line
+        <p className="min-w-0 truncate text-[13px]">
+          <span className="font-medium text-text">
+            {n} program{n === 1 ? '' : 's'}
+          </span>
+          <span className="text-text-muted"> · {inlineSummary}</span>
         </p>
-        <p className="max-w-[12rem] truncate text-xs text-text-muted">{!next ? 'All delivered' : next.status === 'in-progress' ? 'Running now' : `Next · ${shortDate(next.start)}`}</p>
-      </div>
+      ) : (
+        <div className="min-w-0">
+          <p className="text-[13px] font-medium text-text">
+            {n} program{n === 1 ? '' : 's'}
+          </p>
+          <p className="max-w-[12rem] truncate text-xs text-text-muted">{summary}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A project's phone card, under the dashed line: one row — the program dots with their summary on the left, the status on
+ * the right — instead of the labelled two-column grid (the "Programs" / "Status" labels and two-line cells scattered it)
+ */
+export function ProjectCardFacts({ project }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <ProgramsCell project={project} inline />
+      <span className="shrink-0">
+        <StatusBadge status={project.archivedAt ? 'archived' : project.stage} />
+      </span>
     </div>
   );
 }
 
 /** The row's "…" menu */
-const menuItems = (p, actions) => [
-  { label: 'Add a program', icon: Plus, onSelect: () => actions.onAddProgram(p) },
-  { label: 'Open client', icon: Building2, onSelect: () => actions.onOpenClient(p) },
-  { label: 'Copy link', icon: Link2, onSelect: () => actions.onCopyLink(p) },
-  { type: 'separator' },
-  { label: 'Archive', icon: Archive, danger: true, onSelect: () => actions.onArchive(p) },
-];
+const menuItems = (p, actions) =>
+  p.archivedAt
+    ? // An archived project: nothing to add to it — bring it back, or look at its client
+      [
+        { label: 'Restore', icon: ArchiveRestore, onSelect: () => actions.onRestore(p) },
+        { label: 'Open client', icon: Building2, onSelect: () => actions.onOpenClient(p) },
+      ]
+    : [
+        { label: 'Add a program', icon: Plus, onSelect: () => actions.onAddProgram(p) },
+        { label: 'Open client', icon: Building2, onSelect: () => actions.onOpenClient(p) },
+        { label: 'Copy link', icon: Link2, onSelect: () => actions.onCopyLink(p) },
+        { type: 'separator' },
+        { label: 'Archive', icon: Archive, danger: true, onSelect: () => actions.onArchive(p) },
+      ];
 
-/** Column set for the projects DataTable. `userName` shows as "You"; actions = { onAddProgram, onOpenClient, onCopyLink, onArchive } */
+/** Column set for the projects DataTable. `userName` shows as "You"; actions = { onAddProgram, onOpenClient, onCopyLink, onArchive, onRestore } */
 export function projectColumns({ userName, ...actions }) {
   return [
     {
@@ -118,7 +153,7 @@ export function projectColumns({ userName, ...actions }) {
         );
       },
     },
-    { key: 'stage', header: 'Status', sortable: true, accessor: (p) => ['in-setup', 'live', 'completed'].indexOf(p.stage), cell: (p) => <StatusBadge status={p.stage} /> },
+    { key: 'stage', header: 'Status', sortable: true, accessor: (p) => ['in-setup', 'live', 'completed'].indexOf(p.stage), cell: (p) => <StatusBadge status={p.archivedAt ? 'archived' : p.stage} /> },
     {
       key: 'owner',
       header: 'Owner',

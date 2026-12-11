@@ -7,10 +7,10 @@
 | PRD title | Projects PRD |
 | Module name | Projects (project list, project drawer, Add project, Program workspace) |
 | Document ID | PRD-PRJ |
-| Version | 1.1 |
+| Version | 1.2 |
 | Documentation status | Draft (derived from the current build) |
-| Module implementation status | Partially Implemented (the list, drawer, Archive, Add project and the Program workspace's Overview and all 15 setup steps work; "Add a program" is coming soon; replies from facilitators, client contacts and Logistics are recorded by hand, and several workspace values are demo assumptions or sample data, see section 15) |
-| Last updated | 2026-11-30 (v1.1: the ten steps that were "on its way" are built — Assessments and check-ins, Facilitators, Participants, Venue and room, Trainer travel and stay, Workbooks, Invites and reminders, Feedback and certificate, Readiness check, Attendance and debrief (5.16–5.26); new step states "Not needed" and "Waiting on …"; Program basics always counts as done; the list's setup ticks follow the workspace; addresses sit under the `/training-partner` prefix). 2026-11-19 (v1.0: first version — the Projects page replaces the "Nothing here yet" placeholder described in PRD-SHELL) |
+| Module implementation status | Partially Implemented (the list, drawer, Archive, Add project and the Program workspace's Overview and all 16 setup steps work, including a full-screen certificate designer; "Add a program" is coming soon; replies from facilitators, client contacts and Logistics are recorded by hand, no certificate file is produced, and several workspace values are demo assumptions or sample data, see section 15) |
+| Last updated | 2026-12-10 (v1.2: Agreement and approval keeps earlier PO versions ("Earlier versions" list with View), **Upload new version** is always offered once a file exists and asks first when the agreement is already approved, file sizes show in MB from 1 MB (5.13, BR-PRJ-044); the Welcome email message can be edited with merge fields (5.23, 7.16, BR-PRJ-045); "Feedback and certificate" is split into two steps, **Feedback** and **Certificate**, so Communication has 3 steps, the workspace 16 and Setup done counts 14 (5.24, 5.25); the Certificate step has 8 built-in templates, your own uploaded designs and a full-screen **certificate designer** (5.25, 5.26, 7.17, BR-PRJ-046 to BR-PRJ-048); the chapter steps panel stays pinned while the step scrolls, flat as part of the left column (5.10); Readiness check and Attendance and debrief are now 5.27 and 5.28). 2026-11-30 (v1.1: the ten steps that were "on its way" are built — Assessments and check-ins, Facilitators, Participants, Venue and room, Trainer travel and stay, Workbooks, Invites and reminders, Feedback and certificate, Readiness check, Attendance and debrief (5.16–5.26); new step states "Not needed" and "Waiting on …"; Program basics always counts as done; the list's setup ticks follow the workspace; addresses sit under the `/training-partner` prefix). 2026-11-19 (v1.0: first version — the Projects page replaces the "Nothing here yet" placeholder described in PRD-SHELL) |
 | Related modules/pages | [client-detail-prd.md](client-detail-prd.md), [clients-prd.md](clients-prd.md), [manage-content-prd.md](manage-content-prd.md), [facilitators-prd.md](facilitators-prd.md), [settings-program-content-masters-prd.md](settings-program-content-masters-prd.md), [settings-finance-masters-prd.md](settings-finance-masters-prd.md), [settings-industry-job-masters-prd.md](settings-industry-job-masters-prd.md), [app-shell-navigation-prd.md](app-shell-navigation-prd.md), [dashboard-prd.md](dashboard-prd.md), [Shared requirements](../shared-requirements.md) |
 
 ## 2. Purpose and Objective
@@ -45,8 +45,8 @@ The sidebar item **Projects** opens the list. The header breadcrumb is the page 
 | Foundation and Learning journey steps | Program basics, Client contacts, Agreement and approval, Sessions and schedule, Content and kits, Assessments and check-ins | Training Partner user | See 5.11–5.15 and 5.17 | Manage Content, Settings › Modules |
 | People steps | Facilitators (who delivers, requests, confirm, brief), Participants (add, client list, CSV import, archive) | Training Partner user | See 5.18–5.19 | Facilitators, Client details › Participants |
 | Logistics steps | Venue and room, Trainer travel and stay, Workbooks (locked until the agreement is approved) | Training Partner user | See 5.20–5.22 | — |
-| Communication steps | Invites and reminders, Feedback and certificate | Training Partner user | See 5.23–5.24 | — |
-| Go live and After delivery | Readiness check (Launch program), Attendance and debrief (Mark program completed) | Training Partner user | See 5.25–5.26 | — |
+| Communication steps | Invites and reminders, Feedback, Certificate (with the full-screen certificate designer) | Training Partner user | See 5.23–5.26 | — |
+| Go live and After delivery | Readiness check (Launch program), Attendance and debrief (Mark program completed) | Training Partner user | See 5.27–5.28 | — |
 
 ## 4. User Roles and Access
 
@@ -172,7 +172,7 @@ The signed-in user's own name is shown as **You** wherever an owner or creator i
 
 | Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
 |---|---|---|---|---|---|
-| Key numbers | Four headline figures | Click a figure | "<N>% Setup done" → the first chapter with open work; "<N> Participants" → People; "<N> Journey steps" → Learning journey; fourth → Go live: "<N> Days to go" (upcoming), "Day <N> Running now" (running) or "✓ Delivered" | Setup done = done steps ÷ the 13 steps of Foundation, Learning journey, People, Logistics and Communication; "Not needed" steps count as done (BR-PRJ-020, BR-PRJ-029). Participants shows the program's participant count, which follows the Participants step's list | Tab opens |
+| Key numbers | Four headline figures | Click a figure | "<N>% Setup done" → the first chapter with open work; "<N> Participants" → People; "<N> Journey steps" → Learning journey; fourth → Go live: "<N> Days to go" (upcoming), "Day <N> Running now" (running) or "✓ Delivered" | Setup done = done steps ÷ the 14 steps of Foundation, Learning journey, People, Logistics and Communication; "Not needed" steps count as done (BR-PRJ-020, BR-PRJ-029). Participants shows the program's participant count, which follows the Participants step's list | Tab opens |
 | **UP NEXT** | What to do now | Click **Open step** | The next open step (as Continue setup, so "Waiting on …" steps are skipped) with its chapter icon in a tile (blue; amber when due, red when overdue), label and chapter; for a due or overdue step, its note in amber or red ("Due tomorrow", "3 days overdue"). When nothing is open: "Every setup step is done — this program is ready." | — | Step opens |
 | **PROGRAM DETAILS** | Reference facts | Hover; copy | Program type · Delivered by (hover: legal entity) · Facilitator · Opportunity ("OPP-3664" with a copy button: "Copy" / "Copied") · Starts (hover: relative day) · Ends · Cohort · Project. Empty values show "—" | — | — |
 | **KEY DATES** | The program's calendar | — | Rows: "Welcome emails go out" (start − 5 days), "Pre-work opens" (start − 3), **Day 1** (start; highlighted), "Practice lab" (start + 40% of the program's length), "Reflection and action plan" (start + 75%), "Certificates and debrief" (end + 1). Each shows the date and "in N days" / "today" / "N days ago", or "Done" (faded, grey check) once past. A **TODAY** marker sits above the first future row when some rows are past | **[Requires Confirmation]** the offsets are demo assumptions (OQ-PRJ-001) | — |
@@ -182,12 +182,12 @@ The signed-in user's own name is shown as **You** wherever an owner or creator i
 
 | Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
 |---|---|---|---|---|---|
-| Steps panel | The chapter's steps | Click a step | Progress ring around the chapter icon, chapter name, "N of M done", then numbered steps: done = green check, locked = lock, overdue = red, due = amber, open step highlighted. Each step shows its state line (next row; amber / red when due / overdue). Locked steps can still be opened | On medium screens and up the panel stays in view while scrolling (and floats as a card while pinned) | Step opens |
+| Steps panel | The chapter's steps | Click a step | Progress ring around the chapter icon, chapter name, "N of M done", then numbered steps: done = green check, locked = lock, overdue = red, due = amber, open step highlighted. Each step shows its state line (next row; amber / red when due / overdue). Locked steps can still be opened | On medium screens and up the panel stays pinned (sticky) under the header while the step scrolls. It stays flat, as part of the left column — it does not lift into a floating card | Step opens |
 | State line and pill | Step and state | — | The step's line in the panel and the pill beside its name read: "Done" — or, for a done step, "Not needed", "Launched" or "Program closed"; "Not started" for a step with nothing to report; otherwise its note: "Due 28 Nov", "Due tomorrow", "3 days overdue", "Waiting for approval", "PO not uploaded", "Sent back by Audit", "Unlocks after agreement approval", "Waiting on <name>", "<N> of <seats> added", "Starts when a facilitator confirms", "<N> items left" / "Ready to launch", "Opens after launch", "After the last session" (BR-PRJ-016, BR-PRJ-018, BR-PRJ-029, BR-PRJ-030) | — | — |
 | Step header | Step and state | — | Step name and the state pill. Some steps add a button at the right (Add contact, Upload new version, Manage Content) | — | — |
-| Step screen | Do the work | — | Every step has its screen: 5.11–5.26 (shared patterns in 5.16). A step that does not apply shows a calm "not needed" view, and a locked Logistics step shows "Locked" with **Go to the agreement** (5.16) | — | — |
+| Step screen | Do the work | — | Every step has its screen: 5.11–5.28 (shared patterns in 5.16). A step that does not apply shows a calm "not needed" view, and a locked Logistics step shows "Locked" with **Go to the agreement** (5.16) | — | — |
 | Back / Next | Move along | Click | Left: "← <previous step>" ("Back" on phones). Right: "<next step> →", or "Next: <chapter>" when the next step is in another chapter. Moves across chapters | — | — |
-| Chapters and steps | The setup plan | — | **Foundation**: Program basics, Client contacts, Agreement and approval. **Learning journey**: Sessions and schedule, Content and kits, Assessments and check-ins. **People**: Facilitators, Participants. **Logistics**: Venue and room, Trainer travel and stay, Workbooks. **Communication**: Invites and reminders, Feedback and certificate. **Go live**: Readiness check. **After delivery**: Attendance and debrief | Step states: BR-PRJ-016 to BR-PRJ-018 | — |
+| Chapters and steps | The setup plan | — | **Foundation**: Program basics, Client contacts, Agreement and approval. **Learning journey**: Sessions and schedule, Content and kits, Assessments and check-ins. **People**: Facilitators, Participants. **Logistics**: Venue and room, Trainer travel and stay, Workbooks. **Communication**: Invites and reminders, Feedback, Certificate. **Go live**: Readiness check. **After delivery**: Attendance and debrief | Step states: BR-PRJ-016 to BR-PRJ-018 | — |
 
 ### 5.11 Foundation › Program basics
 
@@ -213,9 +213,10 @@ The signed-in user's own name is shown as **You** wherever an owner or creator i
 
 | Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
 |---|---|---|---|---|---|
-| **Purchase order** panel | The client's PO | View / upload | PO number and version ("PO-BYL004-3664 · v1"). With a file: file name, "<size> KB · Valid 2 Nov – 3 Jan 2027" and **View** (file preview). Without: "No PO uploaded yet" and **Upload PDF** | Only PDF files are accepted (BR-PRJ-023) | — |
-| **Upload new version** | Replace the PO | Click (header button) | Shown when a file exists and the agreement is not fully approved | — | — |
-| Upload | Send for approval | Choose a PDF | Version goes up by one, both approvals return to Waiting and any sent-back comment is cleared; toast "Sent for approval" / "Finance and Audit will review it." A non-PDF gives error toast "Upload a PDF" with the file name; a failed upload "Couldn’t upload it" | BR-PRJ-023 | Step shows "Waiting for approval" |
+| **Purchase order** panel | The client's PO | View / upload | PO number and version ("PO-BYL004-3664 · v1"). With a file: file name, "<size> · Valid 2 Nov – 3 Jan 2027" and **View** (file preview). Without: "No PO uploaded yet" and **Upload PDF** | Only PDF files are accepted (BR-PRJ-023). Sizes read in MB from 1 MB ("4.9 MB", one decimal) and in KB below ("820 KB", at least "1 KB") (BR-PRJ-044) | — |
+| **Earlier versions** | Keep and see replaced POs | Click **View** on a row | Under the current file, after a dividing line: heading "Earlier versions" and one quieter row per replaced file, newest first: "v<n>", the file name, "<size> · uploaded <date>" (the date is left out when not known) and **View** (opens the same file preview) | Shown once a file has been replaced. Versions cannot be removed (BR-PRJ-044) | — |
+| **Upload new version** | Replace the PO | Click (header button) | Shown whenever a file exists — also after both approvals are in. Not fully approved: the file picker opens straight away. Fully approved: a confirmation opens first — title "Upload a new agreement?", text "It replaces v<n> and goes to Finance and Audit for approval again. Until they approve it, this step isn’t done.", buttons **Cancel** and **Choose PDF**; **Choose PDF** closes it and opens the file picker | Shows loading while uploading (BR-PRJ-044) | — |
+| Upload | Send for approval | Choose a PDF | The current file moves to Earlier versions with its upload date, the new file becomes current (with today as its upload date) and the version goes up by one (the very first upload stays v1). Both approvals return to Waiting and any sent-back comment is cleared; toast "Sent for approval" / "Finance and Audit will review it." A non-PDF gives error toast "Upload a PDF" with the file name; a failed upload "Couldn’t upload it" | BR-PRJ-023, BR-PRJ-044 | Step shows "Waiting for approval" — also when it was Done before |
 | **Approvals** panel | Who approves | Read | Two rows: Neeraj Gupta (Finance) and Kavita Rao (Audit), each with "<role> · <date>" and a tag "Approved", "Waiting" or "Sent back". A sent-back row shows the comment underneath (for example "The PO is valid till 28 Dec, but the last session is on 3 Jan. Upload an extended PO or a validity extension letter.") | No approve or send-back action exists in the application (OQ-PRJ-011) | — |
 | **What it locks** panel | What approval fixes | Read | Client · Program · Seats · Journey steps · Dates · Business developer | — | — |
 
@@ -247,7 +248,7 @@ The steps from Assessments and check-ins to Attendance and debrief read the same
 | Question card | A decision the step depends on | Choose a tile | A title, an optional help line and 2–3 option tiles (radio). The step's other parts appear once a tile is chosen | — | Saved at once |
 | Setting rows | Program options | Change a control | Label on the left, control (select, switch, segmented choice or chips) on the right; on phones the control drops below the label | — | Saved at once |
 | "Waiting on" note | Someone else holds the next move | **Nudge**; record their reply | Avatar, "Waiting on <name>", a line saying since when / what for, then **Nudge** (some read **Nudge Logistics**) and a button that records the reply when it arrives another way (for example **Enter details**, **Preferences received**, **Bookings received**, **Mark dispatched**). **Nudge** shows the toast "Reminder sent to <name>" / "By WhatsApp and email" | **[Requires Confirmation]** nothing is sent and no other portal exists yet to answer, so every reply is recorded here by hand (BR-PRJ-042, OQ-PRJ-016) | Step state "Waiting on <name>" (BR-PRJ-030) |
-| Done bar | Finish a step that has no natural end | Click the button; **Reopen** | Bottom bar "All set here?" with the step's button (for example "Assessments are set"). Once marked: "Marked done" with **Reopen**, which returns the step to its date-based state | Assessments and check-ins, Invites and reminders, Feedback and certificate (BR-PRJ-031) | Step Done |
+| Done bar | Finish a step that has no natural end | Click the button; **Reopen** | Bottom bar "All set here?" with the step's button (for example "Assessments are set"). Once marked: "Marked done" with **Reopen**, which returns the step to its date-based state | Assessments and check-ins, Invites and reminders, Feedback, Certificate (BR-PRJ-031) | Step Done |
 | Not needed view | A step that does not apply | — / click the view's button | A centred icon, title and line (for example "No venue to arrange" / "Every session is virtual or self-paced."), sometimes with a button to change the answer | BR-PRJ-029 | Step "Not needed" (counts as done) |
 | Locked view (Logistics) | Logistics waits for the agreement | Click **Go to the agreement** | "Locked" / "<Booking the venue / Booking travel and stay / Printing> unlocks once Finance and Audit approve the agreement." with **Go to the agreement** (opens Foundation › Agreement and approval) | Upcoming programs whose agreement is not approved by both (BR-PRJ-018) | — |
 | Save failure | — | — | Error toast "Couldn’t save that" with the reason | — | Nothing changes |
@@ -330,22 +331,52 @@ The steps from Assessments and check-ins to Attendance and debrief read the same
 |---|---|---|---|---|---|
 | **Pause all emails** | Hold every message | Switch | Toasts "All emails paused" / "Emails resumed". While paused: note "Scheduled messages wait until you resume" and the message list is faded | **[Requires Confirmation]** no email is actually sent in the demo | — |
 | **Messages** panel | The automatic messages | Switch one on / off | Rows with a date, name and audience: "Welcome and login details" (day before the first learning step; Participants, or Client contact when invitations go to the client contact), "Pre-work reminder" (2 days after the first learning step; "Participants who haven’t started"), "Reminder with venue and timing for <in-person session>" (day before it; only with an in-person session), "Joining link for <virtual session>" (day before it; only with a virtual session), "Feedback request" ("Auto", "After each live session"), "Certificate" (7 days after the last learning step; "Participants who complete") | Dates follow the journey (assessments and 360s excluded) | Saved at once |
-| **Welcome email** | What participants get | Edit **Subject** | Subject (default "Welcome to <program>"; saved when leaving the box if not empty and changed, toast "Subject saved") and a preview with highlighted merge fields: Participant name, Start date, Username, Activation link, signed "The BYLD team" | — | — |
+| **Welcome email** | What participants get | Edit **Subject** | Subject (default "Welcome to <program>"; saved when leaving the box if not empty and changed, toast "Subject saved"). Below it the message as it will read: paragraphs and line breaks as written, merge fields shown as small blue chips (Participant name, Start date, Username, Activation link) and {Program} replaced by the program's own name in bold. Default text in 7.16, signed "The BYLD team" | — | — |
+| **Edit** (ghost button in the Welcome email panel header) | Change the message | Click | The preview is replaced by a **Message** text box (10 lines) holding the current text, merge fields written {Participant name}, {Program}, {Start date}, {Username}, {Activation link}. Under it "Insert" with a chip per field: a chip puts the field where the cursor is (replacing any selected text) and keeps the cursor after it. Buttons **Save message**, **Cancel** and, only while the text differs from the default, **Reset to default** (puts the default text back in the box; nothing is saved until **Save message**) | **Edit** is hidden while editing. An empty message on **Save message** shows "Write the message" under the box (7.16, BR-PRJ-045) | **Save message**: text trimmed and saved, toast "Welcome email saved" (no toast when nothing changed), preview returns. **Cancel**: changes dropped, preview returns |
 | **Alerts** panel | Who hears about what | Toggle chips | Eight events — Program created, Participants added or removed, Learning journey ready, Facilitator assigned or changed, Travel, stay or venue updated, Workbooks dispatched, Feedback submitted, Program finished — each with chips You, Facilitator, Client, Logistics, Brand head (defaults per event) | — | Saved at once |
 | Done bar | Finish | **Messages and alerts look right** / **Reopen** | Toast "Invites and reminders marked done" | BR-PRJ-031 | Step Done |
 
-### 5.24 Communication › Feedback and certificate
+### 5.24 Communication › Feedback
+
+Until v1.1 this step was "Feedback and certificate"; the certificate is now its own step (5.25). Due 5 days before the start (BR-PRJ-017).
 
 | Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
 |---|---|---|---|---|---|
-| **Feedback** panel | The feedback form | Change | **Feedback form** (BYLD standard / Client’s own), **Facilitators rated** (a chip per confirmed facilitator, or "None confirmed yet"), **Written comments** (switch, on), **Client feedback** (switch, off); with Client feedback on, **Client rating scale** (1 to 5, 1 to 7, 1 to 10) | — | Saved at once |
-| **Certificate** › Template | The certificate's design | Choose a tile | Three tiles drawn as small certificates: **Classic**, **Modern**, **Minimal** (default Classic) | — | Saved at once |
-| **Printed on it** | What the certificate shows | Toggle chips | Certificate ID, Completion date, Designation, Facilitator signature, Author signature, CHO signature (default: Certificate ID, Completion date, Facilitator signature, CHO signature) | — | Tiles and preview follow |
-| **Only after all sessions are complete** | When it is issued | Switch | On by default | — | — |
-| **Preview certificate** | See it full size | Click | Modal "Certificate preview" / "Shown with a sample participant" with the chosen template and fields (sample person "Aditi Sharma", the program, its end date, the confirmed facilitator's name) and **Close preview**; shrunk on phones | — | — |
-| Done bar | Finish | **Feedback and certificate are set** / **Reopen** | Toast "Feedback and certificate marked done" | BR-PRJ-031 | Step Done |
+| **After each live session** panel | The feedback form | Change | **Feedback form** (BYLD standard / Client’s own; default BYLD standard), **Facilitators rated** (a chip with the first name of each confirmed facilitator, or "None confirmed yet"), **Written comments** (switch, on), **Client feedback** (switch, off); with Client feedback on, **Client rating scale** (1 to 5, 1 to 7, 1 to 10; default 1 to 5) | The former "Printed on it" chips are gone (the certificate's content is set in the designer, 5.26) | Saved at once |
+| Done bar | Finish | **The feedback form is set** / **Reopen** | Toast "Feedback marked done" | BR-PRJ-031 | Step Done |
 
-### 5.25 Go live › Readiness check
+### 5.25 Communication › Certificate
+
+Due 3 days before the start (BR-PRJ-017). Demo programs start with Certificate done exactly when their Feedback step starts done.
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| **Design** panel | The certificate's look | — | Header button **Open designer** (opens 5.26). Then the template grid, the hint "Open the designer to move anything, restyle text, add signatures or upload your own design.", and two rows: **Only after all sessions are complete** and **Preview** | — | — |
+| Template grid | Choose a starting design | Click a tile | Tiles drawn as small certificates with the sample participant (two per row on phones, three on small screens, four on wide screens): the 8 built-in templates **Heritage** (default), **Royal emerald**, **Modern**, **Minimal**, **Gold ribbon**, **Ocean waves**, **Burgundy**, **Midnight gold**, then the designs the user uploaded in the designer (named after the file). The chosen tile is tinted and shows the actual saved design (with any changes); its name reads "<name> · customised" once a design has been saved from the designer. Clicking another tile applies it at once (toast "<name> template applied") | Clicking the chosen tile does nothing. After customising, a confirmation asks first: title "Switch to <name>?", text "Your customised <current template> layout is replaced by the new template’s.", buttons **Cancel** and **Switch template** (BR-PRJ-046) | The new template's starting layout replaces the design; "customised" goes away |
+| **Only after all sessions are complete** | When it is issued | Switch | On by default | — | Saved at once |
+| **Preview certificate** | See it full size | Click (button in the Preview row) | Dialog "Certificate preview" / "Shown with a sample participant" showing the current design filled with the sample participant: "Aditi Sharma", Designation "Area Manager", the program, its end date as the completion date, Certificate ID "LN-2026-004812", the first confirmed facilitator (else "Facilitator") and the client's name. The certificate fills the dialog and is sized so that it fits the screen height without scrolling; there is no footer (× or Esc closes it) | — | — |
+| Done bar | Finish | **The certificate is ready** / **Reopen** | Toast "Certificate marked done" | BR-PRJ-031 | Step Done |
+
+### 5.26 Communication › Certificate designer
+
+A full-screen editor opened with **Open designer** on the Certificate step. The certificate is an A4 landscape page (1123 × 794) with a background (a built-in template or an uploaded design) and elements on top (text, signatures, images, seals, lines). Nothing is saved until **Save design** (BR-PRJ-047). Fonts are loaded from Google Fonts the first time a certificate is drawn.
+
+| Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
+|---|---|---|---|---|---|
+| Window | Room to design | Click **Open designer** | Opens over the page, filling the screen (rounded on larger screens). Large screens: three columns — left panel, the page in the middle, right panel. Smaller screens: the page first, then the left panel, then the right panel, scrolling as one. Each opening starts from the saved design | A click outside or Esc does not close it directly (see Esc below) | — |
+| Top bar | Name and main actions | — | "Design certificate" with the program name under it; **Undo** ("Undo (Ctrl + Z)") and **Redo** ("Redo (Ctrl + Y)") icons, disabled when there is nothing to undo / redo; switch **Sample data** (on); **Cancel**; **Save design** | Sample data off shows merge fields as written ("{Participant name}") | — |
+| **Save design** | Keep the design | Click | Shows loading, saves the design and the uploaded designs to the program, closes the designer, toast "Certificate design saved". The step's chosen tile then reads "· customised" | Saved even when nothing changed (BR-PRJ-046) | Design saved |
+| **Cancel** | Leave without saving | Click | With unsaved changes: confirmation "Discard your changes?" / "The certificate goes back to how it was when you opened the designer." with **Keep editing** and **Discard** (red). Without changes it closes at once | Undoing every change counts as no changes | — |
+| Left panel › **Templates** tab | Start from a design | Click a tile | Two-column grid of the 8 built-in templates (current one tinted). Clicking one replaces the page with that template's starting layout — no confirmation — with toast "Template applied" / "Ctrl + Z brings your previous layout back." Below: "YOUR DESIGNS" with the uploaded designs (each with a small × "Remove <name>") and an **Upload design** tile; hint "PNG, JPG or WebP, landscape A4 (e.g. 3508 × 2480). It becomes the background." | Upload rules 7.17. Removing an uploaded design takes it off the list only; a page already using it as background keeps it | Upload: the image becomes the background, the elements stay, toast "Design uploaded" / "It’s the background now — your text and signatures stay on top." |
+| Left panel › **Add** tab | Add elements | Click | **TEXT**: Heading ("Your heading"), Paragraph ("Write something here"), Small caption ("Caption"). **MERGE FIELDS** ("Filled in for each participant"): a chip per field — Participant name, Designation, Program, Completion date, Certificate ID, Facilitator, Client — each adds a text element holding that field. **SIGNATURES**: Facilitator (name {Facilitator}), Program author ("Author name"), CHO ("Rohit Malhotra"), Other ("Name" / "Role"). **GRAPHICS**: Logo / image (choose an image file), Seal ("Certified", gold), Divider line | New elements appear near the middle of the page and are selected | Element added |
+| The page (middle) | Place things | Drag; click; double-click | Clicking an element selects it (blue outline; others show a dashed outline on hover); clicking empty space deselects. Drag moves it; the blue dot at its bottom-right corner drags its width. While moving, the element's centre snaps to the page's vertical and horizontal centre lines (a pink guide line shows); holding Alt places it freely. Double-clicking a text element puts the cursor in its Text box. On large screens a hint under the page reads "Drag to move · corner dot resizes · arrows nudge (Shift = 10) · Delete removes · Ctrl + D duplicates · Alt = no snapping" | Width at least 24 | — |
+| Keyboard | Work fast | Press keys | Arrows nudge the selected element 1 px (with Shift 10 px); Delete or Backspace removes it; Ctrl + D duplicates it (the copy sits 18 px lower right and is selected); Ctrl + Z undoes, Ctrl + Y or Ctrl + Shift + Z redoes; Esc deselects, or with nothing selected asks to close (as **Cancel**) | Ignored while typing in a box (undo / redo too). Up to 100 undo steps; quick repeated changes to one setting (slider drags, typing) count as one step (BR-PRJ-047) | — |
+| Right panel, nothing selected | Overview | Click a layer | "PAGE": "Background: built-in template." or "Background: your uploaded design." and "Click anything on the certificate to move and style it." "LAYERS · N": every element, top-most first, with its text (merge fields filled in), signature name, seal label or type, and its type (Text, Signature, Image, Seal, Line) | — | Element selected |
+| Right panel, element selected | Style it | Change controls | Header with the type and icon buttons **Bring to front**, **Forward**, **Backward**, **Send to back**, **Duplicate (Ctrl + D)**, **Delete**. Then the controls for its type and, for every type, **POSITION**: X / Y, Width (with **Centre**, which centres it across the page), Rotate (−180° to 180°) and Opacity (0–100%). Controls per type in 7.17 | Every change shows on the page at once | — |
+| Signature image | Real signatures | **Upload** / **Replace**, **Remove** | Choosing a photo or scan fades out the near-white paper so only the ink stays and trims it to the ink; toast "Signature added" / "The paper background was faded out." Hint: "A photo or scan of the signature on white paper — the paper is faded out automatically." Before an upload the box reads "No signature yet" | SVG files are used as they are | — |
+| Image errors | Explain a refused file | Choose a file | Error toast "Couldn’t use that image" with the reason: "Use a PNG, JPG, WebP or SVG image", "That image is over 5 MB — pick a smaller one", "Couldn’t read that file" or "That image couldn’t be opened" | Applies to Upload design, Logo / image, Replace image and signatures (7.17) | Nothing changes |
+
+### 5.27 Go live › Readiness check
 
 | Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
 |---|---|---|---|---|---|
@@ -355,7 +386,7 @@ The steps from Assessments and check-ins to Attendance and debrief read the same
 | **Launch program** | Go live | Click | Bottom bar "Finish the items above to launch" (button disabled) or "Ready to go live" | Enabled only with 0 items left | Toast "<program> is live" / "Invitations go out on schedule. Nicely done."; step "Launched"; Attendance and debrief opens |
 | After launch | — | — | Note "Live · invitations and reminders run on schedule" | There is no way to undo a launch (OQ-PRJ-019) | — |
 
-### 5.26 After delivery › Attendance and debrief
+### 5.28 After delivery › Attendance and debrief
 
 | Feature/Element | Purpose | User Action | Expected Behavior | Conditions/Rules | Result |
 |---|---|---|---|---|---|
@@ -452,6 +483,16 @@ The steps from Assessments and check-ins to Attendance and debrief read the same
 | 3 | Click **Launch program** | Toast "<program> is live"; step "Launched" | 0 items left | Attendance and debrief opens ("After the last session") |
 | 4 | After the program: After delivery › Attendance and debrief, **Add answers**, fill in, **Save debrief** | Toast "Debrief saved and sent to <business developer> in CRM" | At least one answer | Debrief "Done" |
 | 5 | Click **Mark program completed** | Toast "Program completed" / "Reports stay open for N months." | Last session date passed | Step "Program closed" |
+
+### 6.10 Design the certificate
+
+| Step | User Action | System Behavior | Validation/Condition | Expected Outcome |
+|---|---|---|---|---|
+| 1 | Communication › Certificate: click a template tile (e.g. **Royal emerald**) | Applied at once; toast "Royal emerald template applied" | Not customised yet (otherwise "Switch to …?" asks first) | Tile tinted |
+| 2 | Click **Open designer** | The full-screen designer opens on the saved design with the sample participant | — | — |
+| 3 | **Templates** › **Upload design**, or **Add** › **Signatures** › CHO and **Upload** a signature image; drag, resize and style elements | Page updates as you work; toasts "Design uploaded" / "Signature added" | Images: PNG, JPG, WebP or SVG, up to 5 MB | — |
+| 4 | Click **Save design** | Designer closes; toast "Certificate design saved"; tile reads "<template> · customised" | — | Design kept for this program |
+| 5 | **Preview certificate**, then **The certificate is ready** | Preview dialog; toast "Certificate marked done" | — | Step Done |
 
 ## 7. Forms and Field-Level Specifications
 
@@ -605,6 +646,31 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | Facilitators needed | Select | Headcount | Optional | 1 | 2 | 1 facilitator, 2 facilitators | 1 facilitator | None | — | N/A |
 | Welcome email Subject | Text | Email subject | Optional | 1 non-space character to save | Requires Confirmation | Any text | "Welcome to <program>" | An empty subject is not saved (the old one stays) | Saved when leaving the box | N/A |
 | Client rating scale | Select | Client feedback | Optional | N/A | N/A | 1 to 5, 1 to 7, 1 to 10 | 1 to 5 | None | Only with Client feedback on | N/A |
+| Feedback form | Segmented choice | Which form | Optional (always set) | N/A | N/A | BYLD standard, Client’s own | BYLD standard | None | — | N/A |
+| Only after all sessions are complete | Switch | When the certificate is issued | Optional | N/A | N/A | On / off | On | None | — | N/A |
+
+### 7.16 Welcome email message
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Message | Text area (10 lines) + "Insert" chips | The welcome email's body | Required | 1 non-space character | Requires Confirmation | Any text; blank lines start a new paragraph; merge fields {Participant name}, {Program}, {Start date}, {Username}, {Activation link} (a chip inserts one at the cursor). Other {words} stay as typed text in the email. Trimmed on save | "Hi {Participant name}, / You’re enrolled in {Program}, starting {Start date}. Your pre-work opens that day in LearnNext. / Username: {Username} / Set your password: {Activation link} / See you there, The BYLD team" (paragraphs and lines as shown in the preview) | Must not be empty when **Save message** is clicked | Shown only after **Edit**; **Reset to default** appears while the text differs from the default | "Write the message" (under the box, after **Save message**) |
+
+### 7.17 Certificate designer
+
+| Field Name | Input Type | Purpose | Required/Optional | Min Length/Value | Max Length/Value | Accepted Format/Values | Default Value | Validation Rules | Conditional Behavior | Error Message |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Upload design / Logo / image / Replace image / signature image | File picker | Background, logo or signature | Optional | N/A | 5 MB | PNG, JPG, WebP or SVG images (the Upload design hint names only PNG, JPG and WebP, OQ-PRJ-022) | None | Type and size checked on choosing; the file must open as an image | Upload design becomes the background and is added under "Your designs"; signatures have the paper faded out and are trimmed (SVG kept as is) | Toast "Couldn’t use that image" with "Use a PNG, JPG, WebP or SVG image" / "That image is over 5 MB — pick a smaller one" / "Couldn’t read that file" / "That image couldn’t be opened" |
+| Text | Text area + merge-field chips | Words on the certificate | Optional | N/A | Requires Confirmation | Any text; merge fields Participant name, Designation, Program, Completion date, Certificate ID, Facilitator, Client written {Like this} (a chip inserts one at the cursor) | The element's text (e.g. "Your heading") | None (an empty text element is allowed) | Text elements only | N/A |
+| Font | Searchable select + ‹ › arrows | Typeface | Optional (always set) | N/A | N/A | 20 fonts, each with its style under the name — Serif: Playfair Display, Cormorant Garamond, Libre Baskerville, Lora, EB Garamond; Display: Cinzel, Cinzel Decorative, Marcellus; Sans: Montserrat, Poppins, Public Sans, Raleway, Josefin Sans; Script: Great Vibes, Pinyon Script, Allura, Dancing Script, Parisienne, Alex Brush, Italianno. Search "Search fonts…" ("No font with that name"). The arrows ("Previous font" / "Next font") step through the list and wrap around, beside a sample "The quick brown fox" | Set by the Add button (Heading: Playfair Display; Paragraph: Lora; Small caption and signatures: Montserrat); templates set their own | None | Text and signature elements (signatures: select only) | N/A |
+| Weight / Size | Select / slider with number box | Text weight and size | Optional | Size 6 px | Size 160 px | Weight: Light, Regular, Medium, Semibold, Bold | Regular / 18 px | Values outside the range are pulled back into it | Text only | N/A |
+| Style / Align | Toggle buttons | Bold, Italic, Underline, Capitals / Align left, Centre, Align right | Optional | N/A | N/A | On / off; one alignment | Off; Centre | Bold switches between Regular and Bold | Text only | N/A |
+| Letter spacing / Line height | Sliders with number boxes | Spacing | Optional | −2 px / 0.8 | 24 px / 2.4 | Steps of 0.5 px / 0.05 | 0 / 1.3 | Pulled into range | Text only | N/A |
+| Colour (Text, Ink, Line & role, Line Colour) | Colour picker + hex box + 12 swatches | Colours | Optional | N/A | N/A | Any colour; hex such as "#1C1917" | Text and ink #1C1917; signature line #A8A29E; divider #B5A46A | None (a hex that is not 6 digits shows black in the picker) | Per type | N/A |
+| Signature Name / Role / Line | Text boxes / switch | Signature caption | Optional | N/A | Requires Confirmation | Any text; may hold merge fields (e.g. {Facilitator}) | From the Add button (e.g. "Rohit Malhotra" / "CHO"); line on | None | Signature only | N/A |
+| Seal Colour / Label | Choice buttons / text box | Seal look | Optional | N/A | Label 14 characters (typing stops) | Gold, silver, emerald, navy, sky, rose; any label | Gold / "Certified" | None | Seal only | N/A |
+| Line Thickness / Style | Slider / select | Divider look | Optional | 0.5 px | 12 px | Solid, Dashed, Dotted, Double | 1.5 px / Solid | Pulled into range | Line only | N/A |
+| Corners | Slider | Image corner rounding | Optional | 0 px | 200 px | Whole numbers | 0 | Pulled into range | Image only | N/A |
+| X / Y, Width, Rotate, Opacity | Number boxes / sliders | Position | Optional | Width 24; Rotate −180°; Opacity 0% | Width 1123; Rotate 180°; Opacity 100% | Whole numbers | Set by where the element was added | Pulled into range; an empty number box is ignored | Every element | N/A |
 
 ## 8. Validation and Business Rules
 
@@ -626,13 +692,13 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | BR-PRJ-014 | Copying a batch [Requires Confirmation] | The helper promises that sessions, content, assessments, facilitator and venue are copied; the created program records the choice but starts with nothing set up | Create | — | — | OQ-PRJ-003 |
 | BR-PRJ-015 | New project | Creating makes a project owned and created by the signed-in user with one program: the chosen program, type and delivery, the first day as start, an end 13 days later, the batch name, 0 participants, no facilitator and no setup items done. It goes to the top of the list | Create | Opens the list on the new project | Client no longer on file | "Couldn’t create the project" / "That client isn’t on file any more." |
 | BR-PRJ-016 | Step states | A setup step is Done (also "Not needed", "Launched", "Program closed"), Not started, Waiting on someone (neutral, BR-PRJ-030), Due (its due date is within 3 days: "Due today", "Due tomorrow", "Due <date>"), Overdue (past its due date: "N day(s) overdue") or Locked. A step that is not started and not yet due may show its own progress note instead of "Not started" ("<N> of <seats> added", "Starts when a facilitator confirms", "<N> items left", "After the last session") | Workspace | — | — | Step notes |
-| BR-PRJ-017 | Due dates [Requires Confirmation] | Each step's due date is a fixed number of days before the program start (Program basics −30, Client contacts −28, Agreement and approval −21, Sessions and schedule −21, Facilitators −21, Content and kits −14, Venue and room −14, Assessments and check-ins −10, Participants −10, Trainer travel and stay −10, Workbooks −7, Invites and reminders −7, Feedback and certificate −3, Readiness check −1) or, for Attendance and debrief, 3 days after the end | Workspace | — | — | OQ-PRJ-001 |
+| BR-PRJ-017 | Due dates [Requires Confirmation] | Each step's due date is a fixed number of days before the program start (Program basics −30, Client contacts −28, Agreement and approval −21, Sessions and schedule −21, Facilitators −21, Content and kits −14, Venue and room −14, Assessments and check-ins −10, Participants −10, Trainer travel and stay −10, Workbooks −7, Invites and reminders −7, Feedback −5, Certificate −3, Readiness check −1) or, for Attendance and debrief, 3 days after the end | Workspace | — | — | OQ-PRJ-001 |
 | BR-PRJ-018 | Special step states | Once a program is running or delivered, every setup step counts as Done. Agreement: Done when both approvals are Approved; "Sent back by <role>" (overdue) when sent back; "Waiting for approval" (due) when a PO is uploaded; otherwise "PO not uploaded". Logistics steps are Locked ("Unlocks after agreement approval") until the agreement is approved. Program basics is always Done. Client contacts is Done when there is at least one contact. Sessions and schedule is Done when the journey has at least one self-learning or live step and every live session has a start time and every virtual session a link. Content and kits is Done when every self-learning and live step gives participants at least one element (or the program was already marked "Content mapped"). Readiness check is Done ("Launched") only after **Launch program**; before that its note is "<N> item(s) left" or "Ready to launch". Attendance and debrief is Locked ("Opens after launch") for an upcoming program that has not been launched; after launch and before the start "After the last session"; once the program is running or delivered it follows its due date (end + 3 days); "Program closed" (Done) after **Mark program completed** (demo programs that ended more than 7 days ago start closed) | Workspace | — | — | — |
 | BR-PRJ-019 | Workspace address | The tab and step are kept in the address; an unknown tab opens Overview, an unknown or missing step opens the chapter's first step that is not Done or Locked (else its first step) | Workspace | — | Unknown program | "Program not found" |
-| BR-PRJ-020 | Setup done % | Done steps ÷ the 13 steps of Foundation, Learning journey, People, Logistics and Communication, rounded. It is separate from the list's set-up % (BR-PRJ-004) | Overview | — | — | "<N>% Setup done" (OQ-PRJ-010) |
+| BR-PRJ-020 | Setup done % | Done steps ÷ the 14 steps of Foundation, Learning journey, People, Logistics and Communication, rounded. It is separate from the list's set-up % (BR-PRJ-004) | Overview | — | — | "<N>% Setup done" (OQ-PRJ-010) |
 | BR-PRJ-021 | Program basics are local [Requires Confirmation] | Saving Program basics shows a toast but does not change the program anywhere else | Program basics | — | — | OQ-PRJ-004 |
 | BR-PRJ-022 | One main contact | The first contact, or one saved with **Main contact** ticked, becomes the program's only main contact; the current main contact cannot be unticked | Client contacts | — | — | "Main contact" tag |
-| BR-PRJ-023 | PO upload | Only PDF files are accepted; each upload is a new version and restarts both approvals | Agreement and approval | — | Non-PDF | "Upload a PDF" |
+| BR-PRJ-023 | PO upload | Only PDF files are accepted; each upload replacing a file is a new version (the first upload stays v1) and restarts both approvals, so an approved agreement is no longer Done until both approve again | Agreement and approval | — | Non-PDF | "Upload a PDF" |
 | BR-PRJ-024 | Step dates follow the module | Pre steps happen before the start; During steps between the start and end; Post steps after the end (other module names: no limit). Changing the module moves the date into range | Step form | Dates outside the range cannot be picked | — | — |
 | BR-PRJ-025 | Journey step issues | In-person steps without a venue show "Venue pending"; live sessions without a start time "Needs a start time"; virtual sessions without a link "Needs a link" | Sessions and schedule | First issue + "+N" | — | — |
 | BR-PRJ-026 | Content per step | A step's materials come from the matching Manage Content stage of the same-named program; the trainer e-kit applies to live sessions only | Content and kits | — | — | — |
@@ -640,7 +706,7 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | BR-PRJ-028 | Session data | Data follows SH-001; workspace data is generated the first time a program is opened, relative to today | Always | — | — | — |
 | BR-PRJ-029 | Not needed | A step that does not apply counts as Done with the note "Not needed": Assessments and check-ins answered No; Facilitators when the client's own trainer or no facilitator delivers; Venue and room when no session is in person; Trainer travel and stay when no one travels (BR-PRJ-036); Workbooks answered No | Workspace | Calm not-needed view; counts towards Setup done and readiness | — | "Not needed" |
 | BR-PRJ-030 | Waiting on someone | A step whose next move belongs to someone else shows "Waiting on <name>" as a neutral state (not due or overdue): Facilitators with a request awaiting a reply ("Waiting on <facilitator's first name>"); Venue and room after asking the client ("Waiting on <main contact's first name>" or "the client"); Trainer travel and stay at Preferences ("Waiting on <facilitator's first name>") or Booking ("Waiting on Priya Nair (Logistics)"); Workbooks after a dispatch request ("Waiting on Priya Nair (Logistics)"). **Continue setup** and **UP NEXT** skip these steps, but they still block launch | Workspace | — | — | "Waiting on …" |
-| BR-PRJ-031 | Marked done | Assessments and check-ins (when answered Yes), Invites and reminders and Feedback and certificate are Done only when marked done on their done bar; **Reopen** undoes it. Changing the Assessments answer clears its done mark | Workspace | — | — | "Assessments marked done", "Invites and reminders marked done", "Feedback and certificate marked done" |
+| BR-PRJ-031 | Marked done | Assessments and check-ins (when answered Yes), Invites and reminders, Feedback and Certificate are Done only when marked done on their done bar; **Reopen** undoes it. Changing the Assessments answer clears its done mark | Workspace | — | — | "Assessments marked done", "Invites and reminders marked done", "Feedback marked done", "Certificate marked done" |
 | BR-PRJ-032 | Facilitator requests | Several facilitators can be asked at once; busy and already-asked people cannot be ticked. Needed = facilitators needed (1 or 2) + 1 with a co-facilitator. Facilitators is Done when a BYLD facilitator is chosen and enough are Confirmed. Confirming the last one needed releases every other open request; **Change** releases a confirmed facilitator; choosing the client's trainer or no facilitator clears all requests | Facilitators | — | — | "<Name> confirmed" / "N others were told the slot is filled." |
 | BR-PRJ-033 | Participant list | A participant needs a name, plus an email and / or mobile when the program's switches require them; an email already on the list is refused. The list is complete when **That’s everyone** is clicked (needs at least one person) or automatically when the list reaches the seats; archiving someone reopens it. Archived people can be restored; none can be edited or deleted | Participants | Errors after the first save attempt | Duplicate email; 9-digit mobile | 7.9 messages |
 | BR-PRJ-034 | CSV import checks | Each row is checked in this order: Missing name; Missing email (when email is required); Email looks wrong; Missing mobile (when mobile is required and the last 10 digits are not a full number); Already on the list (email matches the current list); Twice in the file (a later row repeats an earlier row's email). Only Ready rows are imported; an optional mobile that is not 10 digits is dropped silently | Import CSV | Row statuses; skipped rows counted in the toast | — | Row status; ". N rows skipped." |
@@ -653,6 +719,11 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | BR-PRJ-041 | List follows the workspace | Each save on a later step updates the project list's program: facilitator (the first Confirmed one) and "Facilitator assigned" (also ticked when the client's trainer or no facilitator delivers), participant count and "Participants enrolled" (list complete), and "Venue / joining link" (venue saved, or no in-person session). "Content mapped" and Last updated do not follow (OQ-PRJ-010) | Later steps | Set-up %, Need action and the drawer change accordingly | — | — |
 | BR-PRJ-042 | Replies recorded by hand [Requires Confirmation] | Replies from facilitators, client contacts and Logistics are recorded with buttons (**Mark reply**, **Enter details**, **Preferences received**, **Bookings received**, **Mark dispatched**, **Mark signed off**, **Add answers**); **Nudge**, "Ask …", "Send brief" and "Send for sign-off" send nothing | Later steps | Toasts only | — | OQ-PRJ-016 |
 | BR-PRJ-043 | Sample values [Requires Confirmation] | Facilitator availability (and its source line), live-day chips, travel preferences, itinerary times, the workbook tracking number and attendance figures are generated sample values | Later steps | — | — | OQ-PRJ-017 |
+| BR-PRJ-044 | Agreement versions | Uploading a new PO keeps the replaced file as an earlier version (version number, file, upload date), listed newest first under the current file and viewable; versions cannot be removed. **Upload new version** is offered whenever a file exists; when both approvals are in it asks first ("Upload a new agreement?"). File sizes read "<n.n> MB" from 1 MB and "<n> KB" below (at least 1 KB) | Agreement and approval | Confirmation only for an approved agreement | — | "Upload a new agreement?" / **Choose PDF** |
+| BR-PRJ-045 | Welcome email message | The welcome email's body can be edited per program. Merge fields {Participant name}, {Program}, {Start date}, {Username} and {Activation link} are filled in per participant; in the preview they show as chips and {Program} as the program's name. An empty message cannot be saved; **Reset to default** restores the standard text in the box. Saving an unchanged text saves nothing | Invites and reminders | Toast only when the text changed | Empty message | "Write the message"; "Welcome email saved" |
+| BR-PRJ-046 | Certificate design | Each program has one certificate design: a background (one of 8 built-in templates — Heritage by default — or an uploaded design) plus elements. Choosing a template in the step replaces the design with that template's starting layout; once a design has been saved from the designer it is "customised" and switching asks first. **Save design** always marks the design customised. Uploaded designs are kept with the program and offered as extra tiles | Certificate | — | — | "<name> template applied"; "Switch to <name>?"; "Certificate design saved" |
+| BR-PRJ-047 | Designer editing | Changes in the designer are kept only in the designer until **Save design**; **Cancel**, Esc (with nothing selected) or closing with unsaved changes asks "Discard your changes?". Undo / redo hold up to 100 steps; repeated quick changes to one setting are one step; a template applied inside the designer can be undone. Moving snaps an element's centre to the page's centre lines unless Alt is held; arrows nudge 1 px (Shift 10 px); keyboard shortcuts are ignored while typing in a box | Certificate designer | — | — | "Template applied" / "Ctrl + Z brings your previous layout back." |
+| BR-PRJ-048 | Designer images | Designs, logos and signatures accept PNG, JPG, WebP or SVG images up to 5 MB. An uploaded design becomes the background and keeps the elements on top. A signature image has its near-white paper made transparent and is trimmed to the ink (SVG kept as is) | Certificate designer | Error toast; nothing changes | Other file type; over 5 MB; unreadable file | "Couldn’t use that image" with the reason (7.17) |
 
 ## 9. Success Messages and User Feedback
 
@@ -666,6 +737,7 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | Program basics | Saved | Success toast | "Program basics saved" / "<program> · <batch name>" | On Save | — |
 | Contacts | Added / updated / failed | Success / error toast | "Contact added" / "Contact updated" with the name; "Couldn’t save the contact" | On save | — |
 | PO upload | Uploaded / wrong type / failed | Success / error toast | "Sent for approval" / "Finance and Audit will review it."; "Upload a PDF" / <file name>; "Couldn’t upload it" | On choosing a file | Wait for approval |
+| Replace an approved PO | Both approvals in, **Upload new version** | Confirmation dialog | "Upload a new agreement?" / "It replaces v<n> and goes to Finance and Audit for approval again. Until they approve it, this step isn’t done." with **Cancel** / **Choose PDF** | On click | Choose the PDF |
 | Journey steps | Added / updated / removed / failed | Success / error toast | "Step added", "Step updated", "Step removed" with the name; "Couldn’t save the step", "Couldn’t remove the step" | On save / remove | — |
 | Content | Saved / failed | Success / error toast | "Content saved" / "<step>"; "Couldn’t save the content" | On Save | — |
 | Unsaved Program basics | Something changed | Inline bar | "You have unsaved changes" | While changed | Save or Discard |
@@ -681,8 +753,14 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | Venue | Asked / saved / name missing | Success / error toast | "Request sent to <name>"; "Venue saved and shared" (first time) or "Saved and shared with the facilitator and Logistics"; "Add the venue name to save" | On the action | — |
 | Travel | Stage moves | Success toast | "Brief sent to <first name>"; "<First>’s preferences are in" / "Logistics has been asked to book."; "Bookings received" / "Review and share them."; "Sent back to Logistics"; "Itinerary shared" | On the stage buttons | — |
 | Workbooks | Not needed / requested / dispatched | Success toast | "Workbooks marked not needed"; "Request sent to Logistics"; "Workbooks dispatched" | On the action | — |
-| Invites | Paused / resumed / subject / done | Success toast | "All emails paused"; "Emails resumed"; "Subject saved"; "Invites and reminders marked done" | On the action | — |
-| Feedback and certificate | Done | Success toast | "Feedback and certificate marked done" | On the done bar | — |
+| Invites | Paused / resumed / subject / message / done | Success toast | "All emails paused"; "Emails resumed"; "Subject saved"; "Welcome email saved"; "Invites and reminders marked done" | On the action | — |
+| Welcome email message | Empty on save | Inline field error | "Write the message" | On **Save message** | Type a message or **Reset to default** |
+| Feedback | Done | Success toast | "Feedback marked done" | On the done bar | — |
+| Certificate | Template / done | Success toast | "<name> template applied"; "Certificate marked done" | On a tile / the done bar | — |
+| Certificate – switch template | Design customised | Confirmation dialog | "Switch to <name>?" / "Your customised <template> layout is replaced by the new template’s." with **Cancel** / **Switch template** | On a tile | — |
+| Certificate designer | Saved / template / upload / signature | Success toast | "Certificate design saved"; "Template applied" / "Ctrl + Z brings your previous layout back."; "Design uploaded" / "It’s the background now — your text and signatures stay on top."; "Signature added" / "The paper background was faded out." | On the action | — |
+| Certificate designer – image refused | Wrong type, too big, unreadable | Error toast | "Couldn’t use that image" / "Use a PNG, JPG, WebP or SVG image", "That image is over 5 MB — pick a smaller one", "Couldn’t read that file" or "That image couldn’t be opened" | On choosing a file | Choose another image |
+| Certificate designer – leave | Unsaved changes | Confirmation dialog | "Discard your changes?" / "The certificate goes back to how it was when you opened the designer." with **Keep editing** / **Discard** | **Cancel** or Esc | — |
 | Readiness | Sign-off / launch | Success toast | "Sent for sign-off"; "Client signed off the learning journey"; "<program> is live" / "Invitations go out on schedule. Nicely done." | On the action | Attendance and debrief |
 | Debrief | Saved / media / completed | Success toast | "Debrief saved and sent to <business developer> in CRM" or "Debrief saved"; "N file(s) added to testimonials"; "Program completed" / "Reports stay open for N months." | On the action | — |
 
@@ -708,6 +786,9 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | Add from client list | Reuse people | The client's participants not already in or archived from this program | — | "Everyone is already in this program" |
 | CSV import rows | Preview the import | File order, each with its check | — | File-level errors (7.10) |
 | Invites › Messages | Automatic messages | Fixed order; dates follow the journey | Venue and joining-link rows only when such sessions exist | — |
+| Agreement › Earlier versions | Replaced POs | Newest first | v<n>, file name, size, upload date, **View** | Hidden until a file has been replaced |
+| Certificate templates | Choose a design | 8 built-in templates in a fixed order, then uploaded designs in upload order | Chosen tile shows the saved design ("· customised" once saved from the designer) | — |
+| Designer layers | Every element on the page | Top-most first | Click to select | Empty list when every element was deleted ("Layers · 0") |
 | Readiness launch list | What blocks launch | Chapter order | — | "All steps are done" |
 | Debrief › Sessions | Attendance | Journey order | Self-learning, virtual, in-person | — |
 | Search palette | Find projects anywhere | Result "<project>" with "<code> · <client> · <status>"; opens the project link | Name, code, client, program names | See PRD-SHELL |
@@ -748,6 +829,15 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | Program with no Manage Content entry | Program name not in Manage Content | Content form has no "From …" line; nothing to pick; Manage Content button opens the list | "Nothing in <module> yet" | Add the program in Manage Content |
 | Modules switched off | A module disabled in Settings › Modules | Its panel disappears from Sessions and schedule; steps already in it no longer show | — | OQ-PRJ-015 |
 | Copy fails | Clipboard blocked | Error toast with the link | "Couldn’t copy the link" | Copy the link from the toast |
+| Replacing an approved agreement | **Upload new version** after both approvals | Confirmation first; after the upload the step is "Waiting for approval" again and Logistics steps lock again until both approve | "Upload a new agreement?" | **Cancel** keeps the approved version |
+| Empty welcome email | Message cleared, **Save message** | Not saved; the box stays open | "Write the message" | Type a message or **Reset to default** |
+| Unknown merge field | A {word} that is not one of the five fields | Shown as typed text in the preview (not a chip) | — | Use the **Insert** chips |
+| Template change after customising | A tile clicked on the Certificate step after **Save design** | Asks first; confirming loses the customised layout | "Switch to <name>?" | **Cancel** |
+| Save design without changes | **Save design** clicked straight away | Saved anyway; the tile reads "· customised" and later template changes ask first | "Certificate design saved" | — |
+| Leaving the designer with changes | **Cancel** or Esc with nothing selected | Confirmation | "Discard your changes?" | **Keep editing** |
+| Refused image in the designer | Not PNG / JPG / WebP / SVG, over 5 MB, or unreadable | Nothing changes | "Couldn’t use that image" with the reason | Choose another image |
+| Removed uploaded design still in use | × on a design under "Your designs" while it is the background | The background stays; only the tile is removed (and, after **Save design**, the tile on the step) | — | Apply a template to change the background |
+| Fonts not loaded | Google Fonts cannot be reached (offline, blocked) | Text falls back to a standard serif, sans or cursive font | — | — (OQ-PRJ-022) |
 
 ## 12. Cross-Module Dependencies
 
@@ -767,6 +857,7 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | Dashboard ([dashboard-prd.md](dashboard-prd.md)) | **Review queue** on To approve opens the Projects list | Click | Opens unfiltered | OQ-DASH-004 |
 | App shell ([app-shell-navigation-prd.md](app-shell-navigation-prd.md)) | Sidebar item, breadcrumbs, leave guard, search palette (projects and "Add project") | — | — | SH-009 |
 | CRM portal [Requires Confirmation] | Opportunity look-up and Check for changes | Fetch / check | Simulated in the demo | OQ-PRJ-009 |
+| Google Fonts (external) | The certificate designer and certificate pictures load their 20 fonts from Google Fonts | Open the Certificate step or designer | Without a connection the fonts fall back to standard ones | OQ-PRJ-022 |
 
 ## 13. Acceptance Criteria
 
@@ -959,9 +1050,10 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 - And **Reopen** returns the step to its date-based state
 
 **AC-PRJ-035: Certificate preview**
-- Given Feedback and certificate
-- When the user chooses **Modern**, switches off "Certificate ID" and clicks **Preview certificate**
-- Then "Certificate preview" shows the Modern design with the sample participant and no certificate ID
+- Given Communication › Certificate with the default **Heritage** design
+- When the user clicks the **Modern** tile and then **Preview certificate**
+- Then the toast "Modern template applied" appears
+- And "Certificate preview" / "Shown with a sample participant" shows the Modern design with "Aditi Sharma", fitting the screen without scrolling and with no footer buttons
 
 **AC-PRJ-036: Launch blocked (negative)**
 - Given at least one setup step not done
@@ -978,6 +1070,63 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 - When the user saves the debrief with all three answers empty
 - Then "Answer at least one question" appears
 - And with one answer and "Send to CRM as leads" on, "Debrief saved and sent to <business developer> in CRM" appears; **Mark program completed** shows "Program completed" and the step reads "Program closed"
+
+**AC-PRJ-039: Replace an approved agreement**
+- Given Agreement and approval with v1 approved by Finance and Audit
+- When the user clicks **Upload new version**
+- Then "Upload a new agreement?" asks with "It replaces v1 and goes to Finance and Audit for approval again. Until they approve it, this step isn’t done."
+- When the user clicks **Choose PDF** and picks a PDF
+- Then the PO reads v2, both approvals read Waiting, "Sent for approval" appears and the step reads "Waiting for approval"
+- And **Cancel** in the dialog leaves the approved v1 unchanged
+
+**AC-PRJ-040: Earlier versions**
+- Given a PO at v1 that is not approved
+- When the user clicks **Upload new version** (no dialog opens) and picks a 4.9 MB PDF
+- Then the current file shows "4.9 MB · Valid …" and "Earlier versions" lists "v1", its file name, its size and "uploaded <date>"
+- And **View** on the v1 row opens that file's preview
+
+**AC-PRJ-041: Edit the welcome email**
+- Given Communication › Invites and reminders
+- When the user clicks **Edit**, places the cursor after "Hi " and clicks the **Program** chip, then **Save message**
+- Then "Welcome email saved" appears and the preview shows the program's name in bold where {Program} was inserted
+- And **Reset to default** is offered the next time the message is edited
+
+**AC-PRJ-042: Empty welcome email (negative)**
+- Given the Message box is open
+- When the user clears it and clicks **Save message**
+- Then "Write the message" appears under the box, nothing is saved and the box stays open
+- And **Cancel** returns the previous message unchanged
+
+**AC-PRJ-043: Feedback and Certificate are separate steps**
+- Given an upcoming program
+- When the user opens the Communication tab
+- Then it lists three steps: Invites and reminders, Feedback, Certificate
+- And **The feedback form is set** shows "Feedback marked done" and marks only Feedback done; Setup done counts 14 steps
+
+**AC-PRJ-044: Switch template after customising**
+- Given the user has saved a design from the designer (the tile reads "Heritage · customised")
+- When the user clicks the **Burgundy** tile
+- Then "Switch to Burgundy?" asks with **Cancel** and **Switch template**
+- And **Switch template** applies Burgundy's starting layout, "· customised" disappears and "Burgundy template applied" shows
+
+**AC-PRJ-045: Design and save a certificate**
+- Given the certificate designer is open
+- When the user adds a **Heading**, drags it near the page centre (it snaps, a guide line shows), presses Shift + → once, changes its font with the › arrow and clicks **Save design**
+- Then the designer closes, "Certificate design saved" appears and the chosen tile shows the new heading with "· customised"
+- And **Preview certificate** shows the same design
+
+**AC-PRJ-046: Discard designer changes**
+- Given the designer is open and the user has moved an element
+- When the user clicks **Cancel** (or presses Esc with nothing selected)
+- Then "Discard your changes?" asks with **Keep editing** and **Discard**
+- And **Discard** closes the designer with the saved design unchanged; with no changes **Cancel** closes at once
+
+**AC-PRJ-047: Designer image rules (negative)**
+- Given the designer's **Upload design** tile
+- When the user picks a 6 MB PNG, then a PDF
+- Then "Couldn’t use that image" appears with "That image is over 5 MB — pick a smaller one", then "Use a PNG, JPG, WebP or SVG image", and the page is unchanged
+- When the user picks a 1 MB JPG
+- Then it becomes the background, the text stays on top and "Design uploaded" appears; the design is listed under "Your designs"
 
 ## 14. QA Test Scenarios
 
@@ -1025,7 +1174,7 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | TC-PRJ-040 | AC-PRJ-016 | Continue setup order | Program with overdue and due steps | Continue setup | Overdue step opens | P2 |
 | TC-PRJ-041 | 5.8 | Tab due dot | A chapter with a due step | Hover the dot | "Something here is due" | P3 |
 | TC-PRJ-042 | AC-PRJ-017 | KPI links | Upcoming program | Click each figure | First chapter with open work, People, Learning journey, Go live | P2 |
-| TC-PRJ-043 | BR-PRJ-020 | Setup done % | Program with known states | — | Done steps ÷ 13 | P2 |
+| TC-PRJ-043 | BR-PRJ-020 | Setup done % | Program with known states | — | Done steps ÷ 14 | P2 |
 | TC-PRJ-044 | 5.9 | Key dates and TODAY | Running program | — | Past rows faded with "Done"; TODAY marker above the first future row | P3 |
 | TC-PRJ-045 | BR-PRJ-018 | Running program steps | Running program | Open chapters | All setup steps Done; Attendance and debrief by date | P2 |
 | TC-PRJ-046 | AC-PRJ-018 | Locked logistics | Upcoming, agreement not approved | Open Logistics | Lock icons and "Unlocks after agreement approval" | P2 |
@@ -1044,7 +1193,7 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | TC-PRJ-059 | 7.7 | Pass score bounds | Assessment form | 150; -5 | 100; 0 | P3 |
 | TC-PRJ-060 | AC-PRJ-022 | Content and kits | — | As AC-PRJ-022 | "1 material", "1 e-kit" | P2 |
 | TC-PRJ-061 | 5.15 | Self-learning has no e-kit | Self-learning step | Open content | Only "Give to participants" switches | P3 |
-| TC-PRJ-062 | AC-PRJ-023 | Every step has a screen | Upcoming program | Open each of the 15 steps | A setup screen, Locked view or not-needed view; never "is on its way" | P2 |
+| TC-PRJ-062 | AC-PRJ-023 | Every step has a screen | Upcoming program | Open each of the 16 steps | A setup screen, Locked view or not-needed view; never "is on its way" | P2 |
 | TC-PRJ-063 | 5.8 | Program not found | — | /projects/x/programs/y | "Program not found" + **All projects** | P3 |
 | TC-PRJ-064 | 5.2 | Phone layout | 375 px | Projects | Pills visible (scrolling); cards; Progress, Owner, Last updated hidden | P3 |
 | TC-PRJ-065 | BR-PRJ-018 | Program basics always done | Upcoming program | Open Foundation | Program basics shows "Done" | P3 |
@@ -1081,16 +1230,38 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | TC-PRJ-096 | 5.23 | Message rows follow the journey | Journey without virtual sessions | Open Invites | No "Joining link" row; dates relative to the journey | P3 |
 | TC-PRJ-097 | 7.15 | Subject save | — | Clear subject and leave; then type a new one and leave | Old subject kept, no toast; "Subject saved" | P3 |
 | TC-PRJ-098 | AC-PRJ-034 | Done bars | Invites; Feedback | Mark done, Reopen | Toasts; "Marked done"; state reverts | P2 |
-| TC-PRJ-099 | AC-PRJ-035 | Certificate templates | — | Each template; toggle Designation and signatures | Tiles and preview follow the choices | P3 |
+| TC-PRJ-099 | AC-PRJ-035 | Certificate templates | Design not customised | Click each of the 8 template tiles; then **Preview certificate** | Each applies at once with "<name> template applied"; the chosen tile is tinted; the preview shows the last one with the sample participant | P3 |
 | TC-PRJ-100 | 5.24 | Client rating scale | — | Client feedback on | "Client rating scale" appears (1 to 5 default) | P3 |
 | TC-PRJ-101 | AC-PRJ-036 | Launch blocked | Steps open | Open Readiness check; click **Go** on an item | Disabled Launch; Go opens that step | P1 |
-| TC-PRJ-102 | 5.25 | Client sign-off | Program basics sign-off Yes | **Send for sign-off**, **Mark signed off** | "Sent for sign-off"; "Waiting on <contact>"; "Client signed off the learning journey"; item count drops by 1 | P2 |
+| TC-PRJ-102 | 5.27 | Client sign-off | Program basics sign-off Yes | **Send for sign-off**, **Mark signed off** | "Sent for sign-off"; "Waiting on <contact>"; "Client signed off the learning journey"; item count drops by 1 | P2 |
 | TC-PRJ-103 | AC-PRJ-037 | Launch | All done | **Launch program** | "<program> is live"; "Launched"; participants read "Invited"; debrief step unlocked ("After the last session") | P1 |
-| TC-PRJ-104 | 5.26 | Debrief before launch | Upcoming, not launched | Open Attendance and debrief | "Opens once the program is live" | P3 |
+| TC-PRJ-104 | 5.28 | Debrief before launch | Upcoming, not launched | Open Attendance and debrief | "Opens once the program is live" | P3 |
 | TC-PRJ-105 | AC-PRJ-038 | Debrief and close | Delivered program, not closed | Empty save; one answer; Mark program completed | "Answer at least one question"; CRM toast; "Program completed"; "Program closed" | P1 |
-| TC-PRJ-106 | 5.26 | Testimonials | Launched | Choose 2 images and 1 PDF | "2 files added to testimonials"; count shows | P3 |
+| TC-PRJ-106 | 5.28 | Testimonials | Launched | Choose 2 images and 1 PDF | "2 files added to testimonials"; count shows | P3 |
 | TC-PRJ-107 | BR-PRJ-041 | List follows the workspace | Upcoming program 0/4 ready | Confirm a facilitator, complete participants, save a venue; open the list | 3/4 ready; facilitator and participant count shown; Last updated unchanged | P2 |
 | TC-PRJ-108 | BR-PRJ-042 | Nudge | Any waiting note | **Nudge** | "Reminder sent to <name>" / "By WhatsApp and email"; nothing else changes | P3 |
+| TC-PRJ-109 | AC-PRJ-039 | Replace an approved agreement | Agreement approved by both | **Upload new version** → **Choose PDF** → a PDF; repeat with **Cancel** | Dialog text names the current version; after the upload v+1, approvals Waiting, step "Waiting for approval", Logistics locked again; Cancel changes nothing | P1 |
+| TC-PRJ-110 | BR-PRJ-044 | Upload without confirmation | PO uploaded, approvals Waiting | **Upload new version** | File picker opens directly; no dialog | P2 |
+| TC-PRJ-111 | AC-PRJ-040 | Earlier versions list | PO at v1 | Upload twice | "Earlier versions" lists v2 then v1 with name, size and "uploaded <date>"; each **View** opens its own file | P2 |
+| TC-PRJ-112 | BR-PRJ-044 | File size format | — | Upload a 5,100,000-byte PDF; then a 300,000-byte PDF | "4.9 MB"; "293 KB" | P3 |
+| TC-PRJ-113 | AC-PRJ-041 | Insert merge fields | Invites, **Edit** | Select a word, click **Start date**; **Save message** | The word is replaced by {Start date}; the cursor sits after it; preview shows a "Start date" chip; "Welcome email saved" | P2 |
+| TC-PRJ-114 | AC-PRJ-042 | Empty message | Message box open | Clear, **Save message**; then type, **Save message** | "Write the message"; then saved and the error gone | P2 |
+| TC-PRJ-115 | BR-PRJ-045 | Reset and Cancel | Message box open with the default text | Type a word; **Reset to default**; **Cancel**; **Edit**, **Save message** without changes | **Reset to default** appears only after typing and restores the text; Cancel drops edits; unchanged save shows no toast | P3 |
+| TC-PRJ-116 | AC-PRJ-043 | Feedback step | Upcoming program | Open Communication › Feedback; change each setting; **The feedback form is set**; **Reopen** | Panel "After each live session" with five settings (rating scale only with Client feedback on); no "Printed on it"; "Feedback marked done"; Reopen reverts | P2 |
+| TC-PRJ-117 | BR-PRJ-017 | Communication due dates and counts | Upcoming program | Open Communication; Overview | Three steps; Feedback due 5 days and Certificate due 3 days before the start; SETUP BY CHAPTER shows "N/3" for Communication; Setup done counts 14 steps | P2 |
+| TC-PRJ-118 | AC-PRJ-044 | Switch after customising | Design saved from the designer | Click another tile → **Cancel**; again → **Switch template** | Cancel keeps the customised design; Switch applies the new template and drops "· customised" | P2 |
+| TC-PRJ-119 | AC-PRJ-045 | Designer save | Designer open | Add a Heading, move it, **Save design** | "Certificate design saved"; tile "· customised" with the heading; reopening the designer shows it | P1 |
+| TC-PRJ-120 | AC-PRJ-046 | Designer discard | Designer open | Move an element; **Cancel** → **Keep editing**; Esc (nothing selected) → **Discard**; reopen, **Cancel** with no changes | Dialog twice; saved design unchanged; the last Cancel closes at once | P2 |
+| TC-PRJ-121 | AC-PRJ-047 | Designer image errors | Designer open | Upload design: 6 MB PNG; a PDF; Logo / image: a GIF | "Couldn’t use that image" with the 5 MB reason, then the type reason (twice); nothing changes | P2 |
+| TC-PRJ-122 | BR-PRJ-047 | Designer keyboard | An element selected | → ; Shift + ↓ ; Ctrl + D ; Delete ; Ctrl + Z ; Ctrl + Y ; Esc ; type in the Text box and press Delete | X +1; Y +10; copy 18 px lower right and selected; copy removed; undo brings it back; redo removes it; Esc deselects; Delete while typing edits the text only | P2 |
+| TC-PRJ-123 | BR-PRJ-047 | Centre snapping | Element selected | Drag its centre close to the page's centre; repeat holding Alt | Snaps with a pink guide line; with Alt no snap | P3 |
+| TC-PRJ-124 | 5.26 | Uploaded design | Designer open | **Upload design** with a 1 MB JPG; × on it under "Your designs"; **Save design** | Becomes the background, elements stay; tile removed; background kept after saving; step grid has no tile for it | P3 |
+| TC-PRJ-125 | BR-PRJ-048 | Signature upload | A signature selected | **Upload** a photo of a signature on white paper | The paper disappears, the ink is trimmed; "Signature added"; **Remove** clears it ("No signature yet") | P3 |
+| TC-PRJ-126 | 7.17 | Font picker | A text element selected | Search "vibes"; then click › repeatedly from Italianno | "Great Vibes" offered with "Script"; › wraps from Italianno to Playfair Display; the page updates each time | P3 |
+| TC-PRJ-127 | 5.26 | Sample data switch | Design with merge fields | Switch **Sample data** off, then on | Off: "{Participant name}" etc. as written; on: "Aditi Sharma" etc. | P3 |
+| TC-PRJ-128 | 5.26 | Template inside the designer | Designer open, elements moved | Click another template; Ctrl + Z | "Template applied" / "Ctrl + Z brings your previous layout back."; undo restores the earlier layout | P3 |
+| TC-PRJ-129 | 5.10 | Steps panel pinned | Medium screen or wider, a long step (e.g. Facilitators) | Scroll the step | The steps panel stays in view under the header, flat inside the left column (no floating card or shadow) | P3 |
+| TC-PRJ-130 | 5.25 | Preview fits the screen | Window 1280 × 720 | **Preview certificate** | Whole certificate visible without scrolling; no footer; × closes it | P3 |
 
 ## 15. Open Questions and Gaps
 
@@ -1100,13 +1271,13 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | OQ-PRJ-002 | Projects vs Client details | Projects created in Projects do not appear on the client's Projects tab, its Overview count or the SPOC access matrix; archived projects stay there | Two views of the same projects disagree | Confirm that both pages show one set of projects and how archive affects the client page | Open |
 | OQ-PRJ-003 | Add project – Copy an earlier program | The helper says sessions, content, assessments, facilitator and venue come across, but the created program starts empty: nothing is copied | The promise is not kept | Confirm exactly what is copied (and from which program) and implement it, or change the wording | Open |
 | OQ-PRJ-004 | Program basics | **Save** is local only: the batch name and choices are not stored, the hero / drawer / list keep the old batch name, and the values reset when the step is reopened; program dates cannot be changed anywhere | Users believe their changes are saved | Confirm what Program basics saves, where it shows, and who may change program dates | Open |
-| OQ-PRJ-005 | Placeholder steps | Resolved 2026-11-30: all ten steps that showed "<Step> is on its way" are built (5.16–5.26), each with its rule for Done, Not needed and Waiting on. Follow-ups are tracked in OQ-PRJ-016 to OQ-PRJ-021 | — | — | Resolved |
+| OQ-PRJ-005 | Placeholder steps | Resolved 2026-11-30: all ten steps that showed "<Step> is on its way" are built (5.16–5.26 at the time; 5.16–5.28 since v1.2, when Feedback and Certificate became separate steps), each with its rule for Done, Not needed and Waiting on. Follow-ups are tracked in OQ-PRJ-016 to OQ-PRJ-021 | — | — | Resolved |
 | OQ-PRJ-006 | Add a program | "Add a program" (row menu) and "Add program" (drawer) show a coming-soon toast; a project can only ever have the program it was created with | Multi-batch projects cannot be built | Define adding, editing and removing programs within a project (cohort naming, dates, delivery) | Open |
 | OQ-PRJ-007 | Archive | Archived projects disappear completely: no archived view, no restore, no rule on archiving live projects or projects with participants | Mistakes cannot be undone; history is lost | Define who may archive what, whether an archived list and restore exist, and what happens to the programs | Open |
 | OQ-PRJ-008 | Project type | Coaching, ICF Program and Assessment Center can be chosen, but the helper says their setups are "coming soon"; the workspace is the same for every type; project type and program type can differ | Users may set up the wrong flow | Confirm how each type's setup differs and whether project type must match the program type | Open |
 | OQ-PRJ-009 | CRM portal | The opportunity look-up and **Check for changes** are simulated (any 4 digits; IDs ending in 0 not found; the helper text "Demo: …" is shown to users); the opportunity format and what "won" means are not defined | A real CRM connection needs these rules | Define the opportunity ID format, which opportunities can be used (won, not already used), the fields brought in and how changes are synced | Open |
-| OQ-PRJ-010 | Set-up measures | The list's set-up % (4 items) and Need action do not follow the workspace's 13 steps. Since v1.1 three of the four list ticks follow the workspace (facilitator, participants, venue — BR-PRJ-041), but "Content mapped" does not, and no workspace action changes Last updated | The list and the workspace can still disagree (for example content picked for every session but "Content mapped" unticked) | Define one readiness measure and which actions update Last updated | Open |
-| OQ-PRJ-011 | Agreement approvals | Approvers are fixed (Neeraj Gupta, Finance; Kavita Rao, Audit); there is no approve / send back action in the application; PO file size, number and validity checks (for example validity against program dates) are not defined | The approval flow cannot complete in the application | Define approvers per entity, the approval actions and where they happen, and PO file rules | Open |
+| OQ-PRJ-010 | Set-up measures | The list's set-up % (4 items) and Need action do not follow the workspace's 14 counted steps (13 before v1.2). Since v1.1 three of the four list ticks follow the workspace (facilitator, participants, venue — BR-PRJ-041), but "Content mapped" does not, and no workspace action changes Last updated | The list and the workspace can still disagree (for example content picked for every session but "Content mapped" unticked) | Define one readiness measure and which actions update Last updated | Open |
+| OQ-PRJ-011 | Agreement approvals | Approvers are fixed (Neeraj Gupta, Finance; Kavita Rao, Audit); there is no approve / send back action in the application; PO file size, number and validity checks (for example validity against program dates) are not defined. Since v1.2 an approved agreement can be replaced by anyone after a confirmation, which restarts both approvals (and locks Logistics again); earlier versions are kept but cannot be removed, and the PO number and validity dates do not change with a new version | The approval flow cannot complete in the application; a late replacement can reopen work already under way | Define approvers per entity, the approval actions and where they happen, who may replace an approved agreement, and PO file and version rules | Open |
 | OQ-PRJ-012 | Field rules | Contact mobile numbers are Indian only (+91); contact emails and names are not checked for duplicates; meeting links have no format check; "Delivered by" offers a fixed three sub-entities; the Remove step action and the contact / step forms close without confirmation | Data quality and accidental loss | Confirm international numbers, duplicate rules, link format, the source of delivery organisations, and confirmation rules | Open |
 | OQ-PRJ-013 | Add project – wording and start date | The note "the program opens with every setup step listed — nothing is locked" does not match: the list opens (not the program) and Logistics steps are locked; "First day" says "When pre-work opens" but pre-work steps are scheduled before it; a first day of today makes the program Running at once | Misleading guidance | Confirm the wording, where Create should land, and whether the first day must be in the future | Open |
 | OQ-PRJ-014 | Owner and access | The owner is always the creator and cannot be changed; the owner has no special rights; Roles & Access lists Export for Projects but there is no export | Accountability and permissions | Define ownership changes, owner rights and the export | Open |
@@ -1117,18 +1288,20 @@ Each change is saved at once; the fields can be changed only at the Brief stage.
 | OQ-PRJ-019 | Readiness and launch | The client sign-off uses the original "Client signs off the learning journey" value (Program basics saves are local, OQ-PRJ-004); launching cannot be undone and does not send anything; a launched program stays "In setup" until its start date; recommendations (brief, assessments) never block | Launch rules and their effects are unclear | Confirm who may launch, whether launch can be withdrawn, what it triggers, and how sign-off is captured | Open |
 | OQ-PRJ-020 | Later steps – field rules | Participants: Indian mobile numbers only; names and employee codes not checked for duplicates; participants cannot be edited or deleted, only archived; CSV only (no Excel) with no row or size limit; an optional mobile that is not 10 digits is dropped silently; the import toast reads "1 participants imported". Venue: pincode not checked for 6 digits, phone not checked. Travel: Return on is not checked against Arrive by and past dates are allowed. Spare copies limited to 50 | Data quality and wording | Confirm each limit and the wording | Open |
 | OQ-PRJ-021 | Attendance and debrief | Closing does not require the debrief; testimonials keep only a count (files cannot be viewed or removed); "Send to CRM as leads" is simulated; the debrief panel is hidden when no facilitator is confirmed (client's trainer, no facilitator) | Leads and evidence may be lost | Confirm closing conditions, where testimonials are stored, and the CRM hand-off | Open |
+| OQ-PRJ-022 | Certificate and designer | Designs (and uploaded backgrounds) belong to one program only: they cannot be reused for another program or kept as a Training Partner template library, and like all demo data they are lost on reload (SH-001). No certificate file (PDF) is produced or sent — only the on-screen preview exists; "Only after all sessions are complete" and the "Certificate" message are not connected to anything. The Upload design hint names PNG, JPG and WebP while SVG is also accepted; there is no check on the uploaded design's shape (A4 landscape) or resolution; **Save design** marks a design "customised" even without changes. Fonts come from Google Fonts (an outside service) | Certificates are the participants' proof of completion; brand teams will expect reusable designs and real files | Define where designs are kept (per program, per client, per Training Partner), how and when certificates are generated and delivered (format, numbering of Certificate IDs, signatures' approval), accepted upload formats and sizes, and whether fonts must be served from LearnNext | Open |
+| OQ-PRJ-023 | Invites – Welcome email message | Only the welcome email can be edited (the other messages cannot); a {word} that is not one of the five merge fields is sent as typed with no warning; there is no length limit, formatting, test send or per-language version; nothing is actually sent (OQ-PRJ-016) | Participants could receive broken or unbranded text | Confirm which messages are editable, the merge-field list and its validation, limits, and a test-send option | Open |
 
 ## 16. PRD Completeness Checklist
 
 - [x] Page purpose and objective: Complete
 - [x] Pages and key actions: Complete
 - [x] User roles and access: Complete (no role enforcement, SH-002)
-- [x] Fields and forms: Complete for every setup step (including Add participant, CSV import, venue, travel brief, workbooks and debrief)
+- [x] Fields and forms: Complete for every setup step (including Add participant, CSV import, venue, travel brief, workbooks, debrief, the welcome email message and the certificate designer)
 - [ ] Minimum and maximum constraints, where known: Incomplete (several limits exist in the forms only, see OQ-PRJ-012, OQ-PRJ-020)
 - [ ] Validation and business rules: Incomplete (due-date offsets, copy behaviour and launch rules unconfirmed, see OQ-PRJ-001, OQ-PRJ-003, OQ-PRJ-019)
 - [x] Success, error and empty messages: Complete
 - [x] Search, filters, tables and listings: Complete
 - [ ] Cross-module data links: Incomplete (client page not updated, module source unclear, venue not linked to the journey, replies recorded by hand, see OQ-PRJ-002, OQ-PRJ-015, OQ-PRJ-016, OQ-PRJ-018)
 - [ ] Requirements for Add a program: Incomplete (see OQ-PRJ-006). Setup steps: Complete (OQ-PRJ-005 resolved)
-- [ ] Real data behind the later steps: Incomplete (availability, attendance, itinerary and tracking are sample data, see OQ-PRJ-017)
+- [ ] Real data behind the later steps: Incomplete (availability, attendance, itinerary and tracking are sample data, see OQ-PRJ-017; no certificate file is produced and designs are per program only, see OQ-PRJ-022)
 - [x] Acceptance criteria and QA scenarios: Complete

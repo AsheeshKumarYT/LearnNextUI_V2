@@ -193,8 +193,11 @@ function PlatformStack({ className }) {
         />
       ))}
 
-      {/* Nudged down: the tiers rise up off the plane, so its middle sits low — this centres what you see */}
-      <div className="translate-y-10 motion-safe:animate-float">
+      {/* Nudged down: the tiers rise up off the plane, so its middle sits low — this centres what you see. The nudge and
+          the bob are on separate boxes: an element with both a `translate` and a transform animation can't be animated
+          on the GPU (PageSpeed: "non-composited animation") */}
+      <div className="translate-y-10">
+      <div className="motion-safe:animate-float">
         {/* Isometric plane: the tiers lift off it along Z */}
         <div className="relative size-[150px] [transform-style:preserve-3d] [transform:rotateX(58deg)_rotateZ(-45deg)] xl:size-[170px]">
           {TIERS.map(([z, look], i) => (
@@ -212,6 +215,7 @@ function PlatformStack({ className }) {
             </div>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );

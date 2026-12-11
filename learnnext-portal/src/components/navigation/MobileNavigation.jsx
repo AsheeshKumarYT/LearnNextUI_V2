@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom';
-import { ChevronRight, X } from 'lucide-react';
+import { ChevronRight, Share, X } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { usePortal } from '@/hooks/usePortal';
 import { interceptLeave } from '@/utils/leaveGuard';
@@ -7,6 +7,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { Overlay } from '@/components/ui/Overlay';
 import { Avatar } from '@/components/ui/Avatar';
 import { IconButton } from '@/components/ui/IconButton';
+import { Button } from '@/components/ui/Button';
+import { LogoMark } from '@/components/brand/Logo';
+import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 
 /**
  * "More" for screens below md — an app launcher in a bottom sheet rising from the tab bar (picked from previews: "App
@@ -73,8 +76,46 @@ export function MobileNavigation({ open, onClose }) {
             <Launcher items={finance.children} onPick={go} />
           </>
         )}
+
+        <GetTheApp />
       </div>
     </Overlay>
+  );
+}
+
+/**
+ * Get the app (phones — this sheet only opens there): LearnNext installs from the browser as an app on the home screen.
+ * Chrome / Android: Install opens the browser's own install dialog. iPhone (no install API) and other browsers: the row
+ * says how, instead of a button that couldn't do it. Gone once it's installed (or opened as the installed app).
+ */
+function GetTheApp() {
+  const { installed, canPrompt, ios, promptInstall } = useInstallPrompt();
+  if (installed) return null;
+  return (
+    <div className="mx-2 mt-5 flex items-center gap-3 border-t border-dashed border-border-strong pt-4">
+      <LogoMark className="size-10 shrink-0 rounded-xl" />
+      <div className="min-w-0 flex-1">
+        <p className="text-[13px] font-semibold text-text">Get the LearnNext app</p>
+        <p className="text-xs leading-snug text-text-secondary">
+          {canPrompt ? (
+            'Opens from your home screen, like any app'
+          ) : ios ? (
+            <>
+              Tap <Share className="mx-0.5 inline size-3.5 -translate-y-px" aria-label="Share" /> then <span className="font-medium text-text">Add to Home Screen</span>
+            </>
+          ) : (
+            <>
+              In your browser menu, tap <span className="font-medium text-text">Install app</span> or <span className="font-medium text-text">Add to Home screen</span>
+            </>
+          )}
+        </p>
+      </div>
+      {canPrompt && (
+        <Button size="sm" onClick={promptInstall} className="shrink-0">
+          Install
+        </Button>
+      )}
+    </div>
   );
 }
 

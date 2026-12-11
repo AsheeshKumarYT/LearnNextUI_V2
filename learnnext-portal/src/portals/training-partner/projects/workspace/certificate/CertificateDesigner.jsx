@@ -23,6 +23,7 @@ import {
   Plus,
   Redo2,
   Signature as SignatureIcon,
+  SlidersHorizontal,
   Trash2,
   Type,
   Underline,
@@ -279,7 +280,15 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
   const { doc, set, live, commitFrom, undo, redo, canUndo, canRedo } = useHistory(initial);
   const [uploads, setUploads] = useState(initialUploads);
   const [selectedId, setSelectedId] = useState(null);
+  // 'templates' | 'add' — and 'edit' (below lg the three panels share one tab strip under the page)
   const [tab, setTab] = useState('templates');
+  /** Select an element; below lg also bring up its style panel (on desktop the right column always shows it) */
+  const pick = useCallback((id) => {
+    setSelectedId(id);
+    if (id && window.matchMedia('(max-width: 1023.98px)').matches) setTab('edit');
+  }, []);
+  // Touch screens get a bigger resize dot (a 12px one is hard to hit with a finger)
+  const coarse = useMemo(() => window.matchMedia('(pointer: coarse)').matches, []);
   const [sample, setSample] = useState(true);
   const [guides, setGuides] = useState({ v: false, h: false });
   const [confirmClose, setConfirmClose] = useState(false);
@@ -294,7 +303,7 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
   );
   const addEl = (el) => {
     set((d) => ({ ...d, elements: [...d.elements, el] }));
-    setSelectedId(el.id);
+    pick(el.id);
   };
   const removeEl = useCallback(
     (id) => {
@@ -312,9 +321,9 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
         const i = d.elements.findIndex((e) => e.id === id);
         return { ...d, elements: [...d.elements.slice(0, i + 1), copy, ...d.elements.slice(i + 1)] };
       });
-      setSelectedId(copy.id);
+      pick(copy.id);
     },
-    [doc.elements, set],
+    [doc.elements, set, pick],
   );
   const restack = (id, to) =>
     set((d) => {
@@ -339,7 +348,8 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
     if (!el) return undefined;
     const ro = new ResizeObserver(([e]) => {
       const { width, height } = e.contentRect;
-      setScale(Math.max(0.15, Math.min((width - 48) / CERT_W, (height - 48) / CERT_H)));
+      const pad = width < 640 ? 20 : 48; // phones: use the width, little margin
+      setScale(Math.max(0.15, Math.min((width - pad) / CERT_W, (height - pad) / CERT_H)));
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -351,7 +361,7 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
   const startDrag = (e, el, mode = 'move') => {
     if (e.button !== 0) return;
     e.stopPropagation();
-    setSelectedId(el.id);
+    pick(el.id);
     const node = nodes.current[el.id];
     drag.current = { mode, id: el.id, sx: e.clientX, sy: e.clientY, x: el.x, y: el.y, w: el.w, nw: node?.offsetWidth ?? el.w, nh: node?.offsetHeight ?? 40, base: doc, moved: false };
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -467,24 +477,27 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
   return (
     <div className="flex h-full min-h-0 flex-col bg-surface">
       {/* Top bar */}
-      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3 sm:px-5">
+      <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border px-4 py-3 max-sm:flex-nowrap max-sm:gap-x-1.5 max-sm:px-2 max-sm:py-2 sm:px-5">
+        {/* Phones: × instead of the Cancel button (same discard check) */}
+        <IconButton icon={X} label="Close designer" tooltip={false} onClick={() => requestClose()} className="sm:hidden" />
         <div className="min-w-0 flex-1">
           <h2 id="cert-designer-title" className="text-[15px] font-semibold text-text">
             Design certificate
           </h2>
-          <p className="truncate text-xs text-text-muted">{programName}</p>
+          <p className="truncate text-xs text-text-muted max-sm:hidden">{programName}</p>
         </div>
         <div className="flex items-center gap-1">
           <IconButton icon={Undo2} label="Undo (Ctrl + Z)" size="sm" onClick={undo} disabled={!canUndo} />
           <IconButton icon={Redo2} label="Redo (Ctrl + Y)" size="sm" onClick={redo} disabled={!canRedo} />
         </div>
-        <Switch size="sm" label="Sample data" checked={sample} onChange={setSample} className="gap-3" />
+        <Switch size="sm" label="Sample data" checked={sample} onChange={setSample} className="gap-3 max-sm:hidden" />
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={requestClose}>
+          <Button variant="secondary" size="sm" onClick={requestClose} className="max-sm:hidden">
             Cancel
           </Button>
           <Button size="sm" loading={saving} onClick={() => onSave({ ...doc, edited: true }, uploads)}>
-            Save design
+            <span className="sm:hidden">Save</span>
+            <span className="max-sm:hidden">Save design</span>
           </Button>
         </div>
       </header>
@@ -492,8 +505,8 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-[264px_minmax(0,1fr)_300px] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
         {/* Left: templates / add */}
         {/* Stable gutter: the scrollbar coming and going used to resize the thumbnails, which brought it back again (loop) */}
-        <aside className="order-2 border-border [scrollbar-gutter:stable] lg:order-none lg:overflow-y-auto lg:border-r">
-          <div className="flex gap-1 border-b border-border p-2" role="tablist" aria-label="Designer panels">
+        <aside className={cn('order-2 border-border [scrollbar-gutter:stable] lg:order-none lg:overflow-y-auto lg:border-r', tab === 'edit' && 'max-lg:hidden')}>
+          <div className="flex gap-1 border-b border-border p-2 max-lg:hidden" role="tablist" aria-label="Designer panels">
             {[
               ['templates', 'Templates', LayoutTemplate],
               ['add', 'Add', Plus],
@@ -502,11 +515,11 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
                 key={id}
                 type="button"
                 role="tab"
-                aria-selected={tab === id}
+                aria-selected={tab === id || (id === 'templates' && tab === 'edit')}
                 onClick={() => setTab(id)}
                 className={cn(
                   'inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
-                  tab === id ? 'bg-primary-soft text-primary-text' : 'text-text-secondary hover:bg-surface-sunken hover:text-text',
+                  tab === id || (id === 'templates' && tab === 'edit') ? 'bg-primary-soft text-primary-text' : 'text-text-secondary hover:bg-surface-sunken hover:text-text',
                 )}
               >
                 <Icon className="size-3.5" aria-hidden="true" />
@@ -515,9 +528,9 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
             ))}
           </div>
 
-          {tab === 'templates' ? (
+          {tab !== 'add' ? (
             <div className="space-y-4 p-3">
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:max-lg:grid-cols-4">
                 {thumbs.map((t) => (
                   <TemplateTile key={t.id} label={t.label} on={doc.base === t.id} onClick={() => applyTemplate(t.id)}>
                     <FitCertificate design={t.design} data={data} plain className="w-full" />
@@ -526,7 +539,7 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
               </div>
               <div>
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-text-muted">Your designs</p>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 sm:max-lg:grid-cols-4">
                   {uploads.map((u) => (
                     <div key={u.id} className="relative">
                       <TemplateTile label={u.label} on={doc.base === u.id} onClick={() => applyTemplate(u)}>
@@ -589,10 +602,12 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
           )}
         </aside>
 
-        {/* Middle: the page */}
+        {/* Middle: the page. Below lg it stays pinned at the top (with the panel tabs under it) while the panels scroll;
+            on desktop the wrapper disappears (display: contents) and the page is the grid's middle column */}
+        <div className="order-1 shrink-0 max-lg:sticky max-lg:top-0 max-lg:z-10 max-lg:bg-surface lg:contents">
         <div
           ref={stageRef}
-          className="relative order-1 h-[58vh] shrink-0 overflow-hidden bg-surface-sunken [background-image:radial-gradient(var(--ln-border)_1px,transparent_1px)] [background-size:18px_18px] lg:order-none lg:h-auto dark:bg-black/30"
+          className="relative order-1 h-[58vh] shrink-0 overflow-hidden bg-surface-sunken [background-image:radial-gradient(var(--ln-border)_1px,transparent_1px)] [background-size:18px_18px] max-lg:h-[min(58vh,calc(100vw*0.707+28px))] lg:order-none lg:h-auto dark:bg-black/30"
           onPointerDown={() => setSelectedId(null)}
         >
           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 shadow-[0_6px_30px_rgb(0_0_0/0.18)]" style={{ width: CERT_W * scale, height: CERT_H * scale }}>
@@ -624,7 +639,7 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
                         title="Drag to resize"
                         onPointerDown={(e) => startDrag(e, el, 'resize')}
                         className="absolute rounded-full border-white bg-[#2f7de1] shadow"
-                        style={{ width: 12 / scale, height: 12 / scale, right: -9 / scale, bottom: -9 / scale, borderWidth: 2 / scale, cursor: 'nwse-resize', touchAction: 'none' }}
+                        style={{ width: (coarse ? 22 : 12) / scale, height: (coarse ? 22 : 12) / scale, right: -(coarse ? 14 : 9) / scale, bottom: -(coarse ? 14 : 9) / scale, borderWidth: 2 / scale, cursor: 'nwse-resize', touchAction: 'none' }}
                       />
                     )}
                   </div>
@@ -638,9 +653,33 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
             Drag to move · corner dot resizes · arrows nudge (Shift = 10) · Delete removes · Ctrl + D duplicates · Alt = no snapping
           </p>
         </div>
+        {/* Below lg: one tab strip for the three panels */}
+        <div className="flex gap-1 border-y border-border p-2 lg:hidden" role="tablist" aria-label="Designer panels">
+          {[
+            ['templates', 'Templates', LayoutTemplate],
+            ['add', 'Add', Plus],
+            ['edit', 'Edit', SlidersHorizontal],
+          ].map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+              className={cn(
+                'inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                tab === id ? 'bg-primary-soft text-primary-text' : 'text-text-secondary hover:bg-surface-sunken hover:text-text',
+              )}
+            >
+              <Icon className="size-3.5" aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
+        </div>
 
         {/* Right: style the selected element, or the layer list */}
-        <aside className="order-3 border-t border-border lg:overflow-y-auto lg:border-l lg:border-t-0">
+        <aside className={cn('order-3 border-border lg:overflow-y-auto lg:border-l', tab !== 'edit' && 'max-lg:hidden')}>
           {selected ? (
             <Inspector
               key={selected.id}
@@ -653,7 +692,7 @@ function DesignerBody({ onClose, initial, uploads: initialUploads = [], data, pr
               toast={toast}
             />
           ) : (
-            <LayerList elements={doc.elements} data={data} onSelect={setSelectedId} background={doc.background} />
+            <LayerList elements={doc.elements} data={data} onSelect={pick} background={doc.background} sample={sample} onSample={setSample} />
           )}
         </aside>
       </div>
@@ -718,13 +757,15 @@ function AddButton({ icon: Icon, label, onClick }) {
 
 /* ---------------------------------------------------------------- right panel */
 
-function LayerList({ elements, data, onSelect, background }) {
+function LayerList({ elements, data, onSelect, background, sample, onSample }) {
   return (
     <div>
       <Section title="Page">
         <p className="text-xs leading-5 text-text-secondary">
-          {background?.kind === 'image' ? 'Background: your uploaded design.' : 'Background: built-in template.'} Click anything on the certificate to move and style it.
+          {background?.kind === 'image' ? 'Background: your uploaded design.' : 'Background: built-in template.'} Tap or click anything on the certificate to move and style it.
         </p>
+        {/* Phones: the Sample data switch lives here (no room in the top bar) */}
+        <Switch size="sm" label="Sample data" checked={sample} onChange={onSample} className="gap-3 sm:hidden" />
       </Section>
       <Section title={`Layers · ${elements.length}`}>
         <ul className="-mx-2 space-y-0.5">

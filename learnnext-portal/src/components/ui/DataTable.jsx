@@ -41,6 +41,7 @@ import { ErrorState } from '@/components/feedback/ErrorState';
  *   hiddenColumns: string[]  (pair with <ColumnVisibility/>)
  *   toolbar: node rendered inside the frame above the table
  *   mobileCards: render stacked cards below md instead of horizontal scroll
+ *   mobileFacts(row) => node: with mobileCards, replaces the labelled facts grid under the card's dashed line
  *   embedded: no frame of its own (use inside a Card so glass surfaces don't stack)
  *   stickyHeader: from lg up, the column headings stay pinned under the app header while the page scrolls — frosted,
  *     with a soft shadow. Any frame around the table must not clip with overflow-hidden (use overflow-clip), or the
@@ -88,6 +89,7 @@ export function DataTable({
   hiddenColumns = [],
   toolbar,
   mobileCards = false,
+  mobileFacts,
   embedded = false,
   stickyHeader = false,
   rowHover = true,
@@ -319,14 +321,19 @@ export function DataTable({
                     ))}
                   </div>
                   {/* The facts under a dashed line (as the list pages' cards), quiet sentence-case labels, room between rows */}
-                  <dl className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-dashed border-border-strong pt-4">
-                    {rest.map((c) => (
-                      <div key={c.key} className="min-w-0">
-                        <dt className="text-xs text-text-muted">{c.header}</dt>
-                        <dd className="mt-1 min-w-0 truncate text-[13px] text-text">{c.cell ? c.cell(row) : row[c.key]}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                  {mobileFacts ? (
+                    // A page that lays the card's lower part out itself (e.g. Projects: one row, no labels)
+                    <div className="mt-3.5 border-t border-dashed border-border-strong pt-3.5">{mobileFacts(row)}</div>
+                  ) : (
+                    <dl className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 border-t border-dashed border-border-strong pt-4">
+                      {rest.map((c) => (
+                        <div key={c.key} className="min-w-0">
+                          <dt className="text-xs text-text-muted">{c.header}</dt>
+                          <dd className="mt-1 min-w-0 truncate text-[13px] text-text">{c.cell ? c.cell(row) : row[c.key]}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
                 </div>
                 {rowActions && <TableActions items={rowActions(row)} />}
               </li>

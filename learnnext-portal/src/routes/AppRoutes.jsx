@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AdminLayout } from '@/layouts/AdminLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { LoadingState } from '@/components/feedback/LoadingState';
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary';
@@ -9,6 +8,9 @@ import { NAV_PATHS } from '@/portals/training-partner/navigation';
 import PageCrash from '@/pages/errors/PageCrash';
 import Offline from '@/pages/errors/Offline';
 import { PreviewFrame } from '@/pages/errors/components/ErrorScreen';
+// Eager: the sign-in page paints together with its frame — loaded separately, the phone layout's white sheet started
+// small and jumped up when the form arrived (PageSpeed layout shift 0.43)
+import Login from '@/pages/auth/Login';
 import { ProtectedRoute, SignedInRoute } from './ProtectedRoute';
 import { PublicOnlyRoute } from './AuthRoutes';
 import { OfflineGate } from './OfflineGate';
@@ -20,7 +22,19 @@ import { ByRole } from './ByRole';
  *   2. add a lazy import + <Route> below inside the AdminLayout block
  *   3. add a nav item in src/config/navigation.js (gives sidebar entry, breadcrumb and title)
  */
-const Login = lazy(() => import('@/pages/auth/Login'));
+// The signed-in shell (sidebar, header, search, notifications…) loads after sign-in, not with the sign-in page
+const loadShell = () => import('@/layouts/AdminLayout');
+const AdminLayout = lazy(() => loadShell().then((m) => ({ default: m.AdminLayout })));
+// …but it starts downloading at the first tap or key press on the sign-in page, so it's ready by the time you're in
+if (typeof window !== 'undefined') {
+  const warm = () => {
+    loadShell();
+    window.removeEventListener('pointerdown', warm);
+    window.removeEventListener('keydown', warm);
+  };
+  window.addEventListener('pointerdown', warm, { passive: true });
+  window.addEventListener('keydown', warm);
+}
 const ForgotPassword = lazy(() => import('@/pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/auth/ResetPassword'));
 const ResetSuccess = lazy(() => import('@/pages/auth/ResetSuccess'));
@@ -53,6 +67,9 @@ const SuperClientForm = lazy(() => import('@/portals/super-admin/SuperClientForm
 const SuperClientDetail = lazy(() => import('@/portals/super-admin/SuperClientDetail'));
 // Participant's pages (its portal lives in src/portals/participant) — empty for now
 const ParticipantPage = lazy(() => import('@/portals/participant/EmptyPage'));
+const MyLearnings = lazy(() => import('@/portals/participant/learnings/MyLearnings'));
+const LearnerProject = lazy(() => import('@/portals/participant/learnings/LearnerProject'));
+const LearnerProgram = lazy(() => import('@/portals/participant/learnings/LearnerProgram'));
 
 // The facilitator's KYC form, opened from the emailed link — public (no sign-in), outside the app shell
 const FacilitatorKyc = lazy(() => import('@/portals/facilitator/kyc/FacilitatorKyc'));
@@ -104,7 +121,9 @@ export function AppRoutes() {
             <Route element={<ProtectedRoute />}>
               <Route element={<AdminLayout />}>
                 <Route path="/dashboard" element={<ByRole byRole={{ participant: <ParticipantPage /> }}><Dashboard /></ByRole>} />
-                <Route path="/my-learnings" element={<ByRole byRole={{ participant: <ParticipantPage /> }}><Navigate to="/dashboard" replace /></ByRole>} />
+                <Route path="/my-learnings" element={<ByRole byRole={{ participant: <MyLearnings /> }}><Navigate to="/dashboard" replace /></ByRole>} />
+                <Route path="/my-learnings/:projectId" element={<ByRole byRole={{ participant: <LearnerProject /> }}><Navigate to="/dashboard" replace /></ByRole>} />
+                <Route path="/my-learnings/:projectId/:programId" element={<ByRole byRole={{ participant: <LearnerProgram /> }}><Navigate to="/dashboard" replace /></ByRole>} />
                 <Route path="/profile" element={<Profile />} />
                 {/* Super Admin sees its own clients (training partners) here; every other role the Training Partner pages */}
                 <Route path="/clients" element={<ByRole byRole={{ 'super-admin': <SuperClients /> }}><Clients /></ByRole>} />

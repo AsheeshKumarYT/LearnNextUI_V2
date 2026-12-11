@@ -31,7 +31,25 @@ export function ProgramHero({ ws, tabs, tab, onTab, onBack, onContinue }) {
             <ClientLogo client={client} size="lg" className="size-14 rounded-2xl text-lg sm:size-16" />
             <div className="min-w-0">
               <h1 className="text-lg font-bold leading-6 text-text max-sm:pr-8 sm:text-2xl sm:leading-8">{pg.program}</h1>
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-text-secondary">
+              {/* Phones: the wrapping "·" line scattered (dots starting lines), so it's two tidy lines instead —
+                  client · project as one wrapping text, then the cohort chip and the status */}
+              <div className="sm:hidden">
+                <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-text-secondary">
+                  {client.name}
+                  <span className="mx-1.5 text-text-muted/60" aria-hidden="true">
+                    ·
+                  </span>
+                  {project.name}
+                </p>
+                <div className="mt-2 flex items-center gap-2.5 text-[13px]">
+                  <span className="inline-flex h-6 items-center rounded-md bg-surface-sunken px-2 text-xs font-semibold text-text-secondary ring-1 ring-inset ring-border-strong">{pg.cohort}</span>
+                  <span className={cn('inline-flex items-center gap-1.5 font-medium', status.text)}>
+                    <span className={cn('size-1.5 rounded-full', status.dot)} aria-hidden="true" />
+                    {status.label}
+                  </span>
+                </div>
+              </div>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-text-secondary max-sm:hidden">
                 <span className="inline-flex h-6 items-center rounded-md bg-surface-sunken px-2 text-xs font-semibold text-text-secondary ring-1 ring-inset ring-border-strong">{pg.cohort}</span>
                 {meta.map((m) => (
                   <span key={m.text} className={cn('inline-flex items-center gap-x-2.5', m.className)}>
