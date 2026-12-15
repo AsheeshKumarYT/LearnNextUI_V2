@@ -201,7 +201,7 @@ function Player({ s, g, viewed, onOpen, inline }) {
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h2 className="text-xl font-semibold leading-snug tracking-[-0.01em] text-text">{s.name}</h2>
               {s.state !== 'upcoming' && !(s.state === 'done' && s.type !== 'inperson') && (
-                <span className={cn('inline-flex items-center gap-1.5 text-xs font-medium', s.state === 'done' ? 'text-success' : 'text-primary-text')}>
+                <span className={cn('inline-flex translate-y-px items-center gap-1.5 text-xs font-medium', s.state === 'done' ? 'text-success' : 'text-primary-text')}>
                   <span className={cn('size-1.5 rounded-full', s.state === 'done' ? 'bg-success-main' : 'bg-primary')} aria-hidden="true" />
                   {s.state === 'done' ? 'Done' : s.state === 'open' ? 'Open now' : 'Today'}
                 </span>
@@ -279,10 +279,21 @@ function Player({ s, g, viewed, onOpen, inline }) {
                       <span className="block text-[13.5px] leading-snug text-text group-hover:text-primary-text">{baseName(f.name)}</span>
                       <span className="block text-[11.5px] text-text-muted">{[look.label, f.kind === 'url' ? null : f.size ? formatFileSize(f.size) : null].filter(Boolean).join(' · ')}</span>
                     </span>
-                    {opened && <Check className="size-4 shrink-0 text-success" strokeWidth={2.75} aria-label="Opened" />}
+                    {/* Right end: what a click does (Play / Visit / Open), or a green tick + "Opened" once done */}
+                    {opened ? (
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-success">
+                        <Check className="size-3.5" strokeWidth={2.75} aria-hidden="true" />
+                        Opened
+                      </span>
+                    ) : (
+                      <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-text-muted transition-colors group-hover:text-primary-text">
+                        {f.kind === 'video' ? <Play className="size-3.5" aria-hidden="true" /> : f.kind === 'url' ? <ExternalLink className="size-3.5" aria-hidden="true" /> : <ArrowUpRight className="size-3.5" aria-hidden="true" />}
+                        {f.kind === 'video' ? 'Play' : f.kind === 'url' ? 'Visit' : 'Open'}
+                      </span>
+                    )}
                   </>
                 );
-                const cls = 'group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-surface-sunken/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
+                const cls = 'group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-primary/[0.04] dark:hover:bg-primary/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus';
                 return (
                   <li key={`${item.id}-${f.id}`}>
                     {f.kind === 'url' ? (

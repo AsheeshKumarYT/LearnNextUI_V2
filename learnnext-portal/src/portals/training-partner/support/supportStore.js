@@ -52,6 +52,25 @@ const SEED = [
       admin('Training Partner', 'Uploaded to Manage Content › Leadership Coaching (v3). You should see it now.', 28),
     ],
   },
+  // The demo trainer's own tickets (the Facilitator portal's "My tickets")
+  {
+    number: 'T/14/552019', from: 'facilitator', name: 'Lakshmi Narayanan', email: 'lakshmi.narayanan@gmail.com', photo: photo('1592621385612-4d7129426394'),
+    category: 'Travel and stay', subCategory: 'Booking change', subject: 'Earlier flight for the Mumbai program',
+    messages: [
+      user('Could my flight to Mumbai on 14 Dec be moved to the morning? I’d like to see the room the evening before.', 20),
+      admin('Training Partner', 'Asked Logistics — they’ll update the booking and you’ll see it under Travel.', 18),
+    ],
+  },
+  {
+    number: 'P/14/552144', from: 'facilitator', name: 'Lakshmi Narayanan', email: 'lakshmi.narayanan@gmail.com', photo: photo('1592621385612-4d7129426394'),
+    category: 'Payments', subCategory: 'Invoice', subject: 'Invoice for the Women in Leadership program',
+    status: 'closed', closedBy: 'Training Partner',
+    messages: [
+      user('When should I raise the invoice for the Women in Leadership program that ended on 13 Dec?', 50),
+      admin('Training Partner', 'Any time after the debrief is in — Finance pays within 30 days.', 47),
+      user('Thanks, done.', 46),
+    ],
+  },
   {
     number: 'L/166/627503', from: 'facilitator', name: 'Vipin Singh', email: 'vipin.singh@gmail.com', photo: photo('1506794778202-cad84cf45f1d'),
     category: 'Leadership coaching', subCategory: 'Decision making', subject: 'Payment for May sessions',
@@ -186,6 +205,34 @@ export const awaitingReply = (t) => t.status === 'open' && lastMessage(t).by ===
 export const ticketFiles = (t, by) => t.messages.filter((m) => !by || m.by === by).flatMap((m) => m.files ?? []);
 
 export const supportActions = {
+  /**
+   * A requester raises a ticket (the Facilitator portal's "Raise a ticket"): it lands on the Support desk like any other.
+   * { from, name, email, photo, category, subCategory, subject, description } → the new ticket
+   */
+  raise(t) {
+    const at = new Date().toISOString();
+    const stamp = Date.now();
+    const prefix = (t.category?.[0] ?? 'G').toUpperCase();
+    const ticket = {
+      status: 'open',
+      closedBy: null,
+      closedAt: null,
+      org: null,
+      ...t,
+      id: `tk-${stamp}`,
+      number: `${prefix}/14/${String(stamp).slice(-6)}`,
+      createdAt: at,
+      messages: [{ id: `m-${stamp}`, by: 'user', author: t.name, text: t.description, at, files: [] }],
+    };
+    tickets = [ticket, ...tickets];
+    emit();
+    return ticket;
+  },
+  /** The requester writes back on their ticket */
+  userReply(id, author, text) {
+    const stamp = Date.now();
+    update(id, (t) => ({ ...t, messages: [...t.messages, { id: `m-${stamp}`, by: 'user', author, text, at: new Date().toISOString(), files: [] }] }));
+  },
   /** A reply from us: text and/or files ({ name, type, size, url }) */
   reply(id, author, text, files = []) {
     const at = new Date().toISOString();

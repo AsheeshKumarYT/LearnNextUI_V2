@@ -42,8 +42,12 @@ export function SidebarSubmenu({ item, collapsed, onNavigate }) {
         }
       />
       {open && (
-        // Children are indented under a guide line
-        <ul id={listId} className="ml-[1.35rem] mt-0.5 flex animate-fade-in flex-col gap-0.5 border-l border-border-strong pl-2">
+        // Children are indented under a guide line that stops level with the last child (half a 36px row from the bottom),
+        // not past it
+        <ul
+          id={listId}
+          className="relative ml-[1.35rem] mt-0.5 flex animate-fade-in flex-col gap-0.5 pl-2 before:absolute before:bottom-[1.125rem] before:left-0 before:top-0 before:w-px before:bg-border-strong"
+        >
           {item.children.map((child) => (
             <SidebarItem key={child.to} {...child} nested onClick={onNavigate} />
           ))}

@@ -52,14 +52,14 @@ export function MobileNavigation({ open, onClose }) {
       {/* You */}
       <div className="mx-5 flex items-center gap-3 border-b border-dashed border-border-strong pb-4 pt-3">
         <Avatar name={user?.name} src={user?.avatar} size="md" />
-        <Link to="/profile" onClick={go('/profile')} className="group min-w-0 flex-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+        <Link to={portal.profile?.to ?? '/profile'} onClick={go(portal.profile?.to ?? '/profile')} className="group min-w-0 flex-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
           <p className="truncate text-[15px] font-semibold text-text">{user?.name}</p>
           <p className="flex items-center gap-1 text-xs text-text-secondary">
             {portal.label}
             <span className="text-text-muted" aria-hidden="true">
               ·
             </span>
-            <span className="font-medium text-primary-text">View profile</span>
+            <span className="font-medium text-primary-text">{portal.profile?.label ?? 'View profile'}</span>
             <ChevronRight className="size-3.5 text-primary-text transition-transform group-active:translate-x-0.5" aria-hidden="true" />
           </p>
         </Link>

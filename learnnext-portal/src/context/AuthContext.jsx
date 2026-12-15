@@ -2,6 +2,7 @@ import { createContext, useCallback, useEffect, useMemo, useState } from 'react'
 import { authApi } from '@/services/api';
 import { STORAGE_KEYS } from '@/config/app';
 import { rolesOf } from '@/config/roles';
+import { personaFor } from '@/services/personas';
 
 export const AuthContext = createContext(null);
 
@@ -101,10 +102,24 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => commit(null), [commit]);
 
+  /** Saves profile changes onto the account — or, in a role with its own persona (Facilitator), onto that persona */
   const updateUser = useCallback(
     (patch) => setSession((s) => {
       if (!s) return s;
-      const next = { ...s, user: { ...s.user, ...patch } };
+      const role = s.role === undefined ? 'admin' : s.role;
+      const next = personaFor(role)
+        ? { ...s, personaEdits: { ...s.personaEdits, [role]: { ...s.personaEdits?.[role], ...patch } } }
+        : { ...s, user: { ...s.user, ...patch } };
+      writeSession(next);
+      return next;
+    }),
+    [],
+  );
+  /** The account itself, refreshed from the API (never the persona) */
+  const refreshAccount = useCallback(
+    (account) => setSession((s) => {
+      if (!s) return s;
+      const next = { ...s, user: { ...s.user, ...account } };
       writeSession(next);
       return next;
     }),
@@ -115,16 +130,20 @@ export function AuthProvider({ children }) {
   const hasSession = Boolean(session?.token);
   useEffect(() => {
     if (!hasSession) return;
-    authApi.me().then(updateUser).catch(() => {});
-  }, [hasSession, updateUser]);
+    authApi.me().then(refreshAccount).catch(() => {});
+  }, [hasSession, refreshAccount]);
 
-  const value = useMemo(
-    () => ({
-      user: session?.user ?? null,
+  const value = useMemo(() => {
+    // Sessions from before roles existed have no `role` key — they were admins
+    const role = session ? (session.role === undefined ? 'admin' : session.role) : null;
+    // A role that is its own person (Facilitator = the demo trainer): their name, photo and contact over the account's
+    const persona = session?.user ? personaFor(role) : null;
+    return {
+      user: session?.user ? (persona ? { ...session.user, ...persona, ...session.personaEdits?.[role] } : session.user) : null,
+      persona: Boolean(persona),
       token: session?.token ?? null,
       isAuthenticated: Boolean(session?.token),
-      // Sessions from before roles existed have no `role` key — they were admins
-      role: session ? (session.role === undefined ? 'admin' : session.role) : null,
+      role,
       roles: rolesOf(session?.user),
       switching: Boolean(session?.switching),
       login,
@@ -132,9 +151,8 @@ export function AuthProvider({ children }) {
       switchRole,
       logout,
       updateUser,
-    }),
-    [session, login, chooseRole, switchRole, logout, updateUser],
-  );
+    };
+  }, [session, login, chooseRole, switchRole, logout, updateUser]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

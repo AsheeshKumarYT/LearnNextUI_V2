@@ -21,7 +21,7 @@ const FAC_PEOPLE = ['Neha Verma', 'Atul Kumar', 'Priya Sharma', 'Rohan Kapoor'];
 // in turn so neighbours differ; a real photo comes in with the KYC
 const FAC_WOMEN = new Set(['Archana', 'Nandita', 'Preeti', 'Rumi', 'Shreya', 'Maya', 'Kavita', 'Ritu', 'Sunita', 'Pooja', 'Lakshmi', 'Farah', 'Ishita', 'Kiran', 'Neha', 'Priyanka', 'Sanjana', 'Uma', 'Yamini', 'Anjali', 'Chitra']);
 const FAC_PHOTOS = {
-  women: ['1494790108377-be9c29b29330', '1438761681033-6461ffad8d80', '1544005313-94ddf0286df2', '1534528741775-53994a69daeb', '1531123897727-8f129e1688ce', '1580489944761-15a19d654956', '1488426862026-3ee34a7d66df', '1573496359142-b8d87734a5a2', '1573497019940-1c28c88b4f3e', '1508214751196-bcfd4ca60f91', '1554151228-14d9def656e4', '1567532939604-b6b5b0db2604', '1607746882042-944635dfe10e', '1601412436009-d964bd02edbc', '1619895862022-09114b41f16f', '1614644147724-2d4785d69962', '1609505848912-b7c3b8b4beda'],
+  women: ['1494790108377-be9c29b29330', '1438761681033-6461ffad8d80', '1544005313-94ddf0286df2', '1534528741775-53994a69daeb', '1531123897727-8f129e1688ce', '1580489944761-15a19d654956', '1488426862026-3ee34a7d66df', '1573496359142-b8d87734a5a2', '1573497019940-1c28c88b4f3e', '1508214751196-bcfd4ca60f91', '1592621385612-4d7129426394', '1567532939604-b6b5b0db2604', '1607746882042-944635dfe10e', '1601412436009-d964bd02edbc', '1619895862022-09114b41f16f', '1614644147724-2d4785d69962', '1609505848912-b7c3b8b4beda'],
   men: ['1507003211169-0a1dd7228f2d', '1500648767791-00dcc994a43e', '1472099645785-5658abf4ff4e', '1506794778202-cad84cf45f1d', '1539571696357-5a69c17a67c6', '1570295999919-56ceb5ecca61', '1633332755192-727a05c4013d', '1557862921-37829c790f19', '1560250097-0b93528c311a', '1564564321837-a57b7070ac4f', '1618077360395-f3068be8e001', '1600486913747-55e5470d6f40', '1590086782957-93c06ef21604', '1612349317150-e413f6a5b16d', '1581803118522-7b72a50f7e9f', '1519085360753-af0119f7cbe7'],
 };
 const facPhotoTurn = { women: 0, men: 0 };
@@ -208,6 +208,7 @@ function kycDetailsFor(f) {
     comment: `LinkedIn: https://www.linkedin.com/in/${slug.replace(/\./g, '-')}/`,
     personal: {
       dob: new Date(year - 30 - n(25), n(12), 1 + n(27)).toISOString(),
+      country: f.address.country ?? 'India',
       mobile: f.mobile,
       altMobile: r() < 0.4 ? `9${String(100000000 + n(899999999)).slice(0, 9)}` : null,
       email: f.email,
@@ -241,14 +242,18 @@ function kycDetailsFor(f) {
       secondary: r() < 0.3 ? [{ bank: 'HDFC Bank', account: `${50100000000 + n(899999999)}`, ifsc: `HDFC000${1000 + n(8999)}`, holder: f.name, branchCode: null, branchName: f.address.city, cheque: file('Cancelled-cheque-2.pdf'), passbook: null }] : [],
     },
     qualifications: [
-      { type: 'Degree', course: pick(['MBA', 'PGDM (HR)', 'M.A. Psychology', 'B.Tech']), start: year - Math.ceil(experience) - 3, end: year - Math.ceil(experience) - 1, college: pick(KYC_COLLEGES), doc: file('Degree.pdf') },
+      // The degree, typed as the KYC form names education types (so the facilitator can edit it from Account details)
+      (() => {
+        const course = pick(['MBA', 'PGDM (HR)', 'M.A. Psychology', 'B.Tech']);
+        return { type: course === 'B.Tech' ? 'Graduation' : 'Post Graduation', course, start: year - Math.ceil(experience) - 3, end: year - Math.ceil(experience) - 1, college: pick(KYC_COLLEGES), doc: file('Degree.pdf') };
+      })(),
       ...f.certifications.map((c, i) => ({ type: 'Certification', course: c, start: year - 4 + i, end: year - 3 + i, college: pick(KYC_COLLEGES), doc: file(`${c.replace(/[^a-z0-9]+/gi, '-')}.pdf`) })),
     ],
     experience: f.industries.map((ind, i) => ({ industry: ind, type: 'Experienced', years: i === 0 ? experience : Math.max(1, Math.round(experience / (i + 2))) })),
     certifications: f.entities.map((eid) => {
       const sub = subEntityStore.find((s) => s.entity === eid);
       const program = programStore.find((p) => p.entity === eid) ?? programStore[n(programStore.length)];
-      return { entity: entityStore.find((e) => e.id === eid)?.name ?? '—', subEntity: sub?.name ?? '—', program: program?.name ?? '—', certificate: r() < 0.5 ? file('Program-certificate.pdf') : null };
+      return { entityId: eid, entity: entityStore.find((e) => e.id === eid)?.name ?? '—', subEntity: sub?.name ?? '—', program: program?.name ?? '—', certificate: r() < 0.5 ? file('Program-certificate.pdf') : null };
     }),
     firm: firm
       ? {
@@ -335,6 +340,28 @@ export const facilitatorsApi = {
       Object.assign(f, { status: 'payment', kycDoneAt: at, kycApprovedBy: by });
     }
     return mock({ approved: !issues.length }, 700);
+  },
+
+  /**
+   * An active facilitator changes part of their approved KYC from Account details (the old portal's edit icons) —
+   * `patch` = whole sections in the shape kyc() returns ({ address }, { banks }, { qualifications }…). The rest stays as
+   * it was; what's also on their record (mobile, city, industries, experience) follows.
+   */
+  async updateKyc(id, patch) {
+    const f = facilitatorStore.find((x) => x.id === id);
+    if (!f) throw new Error('This facilitator no longer exists.');
+    const p = structuredClone(patch);
+    f.kycForm = { ...(f.kycForm ?? kycDetailsFor(f)), ...p };
+    if (p.personal) f.mobile = p.personal.mobile;
+    if (p.address) {
+      const c = p.address.current;
+      f.address = { line1: c.line1, line2: c.line2, country: c.country, state: c.state, city: c.city };
+    }
+    if (p.experience) {
+      f.industries = [...new Set(p.experience.map((e) => e.industry))];
+      f.experience = Math.max(0, ...p.experience.map((e) => e.years));
+    }
+    return mock(true, 600);
   },
 
   /** Every facilitator, newest first */

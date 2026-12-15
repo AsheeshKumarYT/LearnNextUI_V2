@@ -11,12 +11,12 @@ import { PROGRAM_STATUS } from '../components/projectMeta';
  * client · project · status) and the actions, with the section tabs joined to its bottom edge (sticky).
  * Returns two siblings — render it straight in the page's column.
  */
-export function ProgramHero({ ws, tabs, tab, onTab, onBack, onContinue }) {
+export function ProgramHero({ ws, tabs, tab, onTab, onBack, onContinue, backLabel = 'Back to project', continueLabel = 'Continue setup', statuses = PROGRAM_STATUS }) {
   const { project, program: pg } = ws;
   const client = project.client;
   const imageColor = useLogoColor(client.logo);
   const tintColor = client.logo ? imageColor : monogramColor(client.code);
-  const status = PROGRAM_STATUS[pg.status];
+  const status = statuses[pg.status];
   const meta = [
     { text: pg.type, className: 'hidden sm:inline-flex' },
     { text: client.name },
@@ -71,14 +71,14 @@ export function ProgramHero({ ws, tabs, tab, onTab, onBack, onContinue }) {
               </p>
             </div>
           </div>
-          <HeroMobileActions onBack={onBack} backLabel="Back to project" actions={onContinue ? [{ icon: ArrowRight, label: 'Continue setup', onClick: onContinue, primary: true }] : []} />
+          <HeroMobileActions onBack={onBack} backLabel={backLabel} actions={onContinue ? [{ icon: ArrowRight, label: continueLabel, onClick: onContinue, primary: true }] : []} />
           <div className="flex shrink-0 gap-2 max-sm:hidden">
             <Button variant="secondary" leftIcon={ArrowLeft} onClick={onBack}>
-              Back to project
+              {backLabel}
             </Button>
             {onContinue && (
               <Button rightIcon={ArrowRight} onClick={onContinue}>
-                Continue setup
+                {continueLabel}
               </Button>
             )}
           </div>

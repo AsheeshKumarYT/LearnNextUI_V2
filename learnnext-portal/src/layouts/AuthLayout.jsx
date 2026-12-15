@@ -37,15 +37,16 @@ const delay = (ms) => ({ animationDelay: `${ms}ms` });
 export function AuthLayout() {
   return (
     // minmax(0,1fr) on mobile keeps the single column at the viewport width (an implicit grid track grows to fit content).
-    // Desktop: brand panel gets a fixed width sized to its content; the form side takes the rest.
-    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] bg-surface lg:h-dvh lg:overflow-hidden lg:grid-cols-[440px_minmax(0,1fr)] xl:grid-cols-[540px_minmax(0,1fr)] 2xl:grid-cols-[600px_minmax(0,1fr)]">
+    // Desktop: brand panel gets a fixed width sized to its content; the form side takes the rest. At least one screen tall;
+    // when the card needs more (zoomed in, short windows) the page grows and scrolls normally — the brand panel stays put.
+    <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] bg-surface lg:grid-cols-[440px_minmax(0,1fr)] xl:grid-cols-[540px_minmax(0,1fr)] 2xl:grid-cols-[600px_minmax(0,1fr)]">
       {/* Form stays first in the DOM (reading/tab order, mobile), but sits on the right on desktop */}
       {/* Below lg (picked from previews: "Navy hero + sheet"): the desktop's navy panel becomes a hero on top — logo,
           the brand line and a small glass-tier stack — and the form rises over it as a white sheet with rounded top
           corners. The hero takes whatever room the sheet leaves, so the page never scrolls. */}
       {/* overflow-clip, not hidden: a hidden box can still be scrolled sideways by focus (e.g. opening the theme menu
           slid the whole form under the navy panel); clip can't scroll at all */}
-      <div className="relative flex min-h-dvh min-w-0 flex-col overflow-clip max-lg:bg-brand-navy lg:order-2 lg:min-h-0 lg:bg-page lg:px-14 lg:py-6">
+      <div className="relative flex min-h-dvh min-w-0 flex-col overflow-clip max-lg:bg-brand-navy lg:order-2 lg:bg-page lg:px-14 lg:py-6">
         <FormBackdrop />
         <MobileHeroBackdrop />
         <div className="relative flex animate-fade-in items-center justify-between max-lg:px-5 max-lg:pt-5 sm:max-lg:px-10">
@@ -59,11 +60,11 @@ export function AuthLayout() {
         {/* One white sheet holds the form and the footer on phones (two separately painted blocks left a hairline seam
             of navy between them); on desktop the wrapper dissolves (`contents`) and the column works as before */}
         <div className="relative max-lg:-mt-2 max-lg:rounded-t-[28px] max-lg:bg-surface max-lg:shadow-[0_-16px_40px_-20px_rgb(0_0_0/0.5)] lg:contents">
-        <main className="relative flex lg:flex-1 items-center justify-center max-lg:px-5 max-lg:pb-4 max-lg:pt-8 short:max-lg:pb-3 short:max-lg:pt-6 sm:max-lg:px-10 lg:min-h-0 lg:py-4">
+        <main className="relative flex lg:flex-1 items-center justify-center lg:items-start max-lg:px-5 max-lg:pb-4 max-lg:pt-8 short:max-lg:pb-3 short:max-lg:pt-6 sm:max-lg:px-10 lg:min-h-0 lg:py-4">
           {/* Flat on phones; on desktop the form sits in a frosted-glass card over the glow and rings (they show through,
               softly blurred), with a thin light along its top edge */}
           <div
-            className="relative w-full max-w-[400px] animate-rise lg:max-w-[460px] lg:overflow-hidden lg:rounded-2xl lg:border lg:border-white/70 lg:bg-surface/55 lg:p-8 lg:shadow-[0_24px_60px_-28px_rgb(30_58_138/0.45)] lg:backdrop-blur-xl lg:backdrop-saturate-150 tall:lg:p-10 dark:lg:border-white/[0.14] dark:lg:bg-[#1f2b3a]/85 dark:lg:shadow-[0_30px_70px_-20px_rgb(0_0_0/0.75),0_0_0_1px_rgb(255_255_255/0.03)]"
+            className="relative w-full max-w-[400px] animate-rise lg:my-auto lg:max-w-[460px] lg:overflow-hidden lg:rounded-2xl lg:border lg:border-white/70 lg:bg-surface/55 lg:p-8 lg:shadow-[0_24px_60px_-28px_rgb(30_58_138/0.45)] lg:backdrop-blur-xl lg:backdrop-saturate-150 tall:lg:p-10 dark:lg:border-white/[0.14] dark:lg:bg-[#1f2b3a]/85 dark:lg:shadow-[0_30px_70px_-20px_rgb(0_0_0/0.75),0_0_0_1px_rgb(255_255_255/0.03)]"
             style={delay(150)}
           >
             <span
@@ -134,7 +135,7 @@ function MobileHero() {
 function BrandPanel() {
   return (
     <aside
-      className="relative hidden overflow-hidden bg-brand-navy lg:order-1 lg:flex lg:min-h-0 lg:flex-col lg:justify-between lg:p-10 xl:px-14 tall:xl:py-14"
+      className="relative hidden overflow-hidden bg-brand-navy lg:sticky lg:top-0 lg:order-1 lg:flex lg:h-dvh lg:min-h-0 lg:flex-col lg:justify-between lg:p-10 xl:px-14 tall:xl:py-14"
       aria-hidden="true"
     >
       <div className="absolute inset-0 bg-grid opacity-60" />

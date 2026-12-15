@@ -15,7 +15,11 @@ import { StageMeter } from './ProgramCard';
 import { ProjectSchedule } from './ProjectSchedule';
 
 const programLink = (project, g) => `/my-learnings/${project.id}/${g.id}`;
-const STATUS_WORD = { 'in-progress': 'Live', upcoming: 'Coming up', completed: 'Completed' };
+const STATUS_WORD = {
+  'in-progress': 'Live',
+  upcoming: 'Coming up',
+  completed: 'Completed',
+};
 
 /** A program's one line: what's next, when it starts, or when it finished */
 function programWhen(g) {
@@ -35,7 +39,9 @@ function RowLogo({ program }) {
   return (
     <span
       className="flex size-10 shrink-0 rounded-lg max-sm:hidden"
-      style={{ boxShadow: `0 0 0 1px color-mix(in srgb, ${color ?? 'var(--color-text-muted)'} ${color ? 30 : 22}%, transparent)` }}
+      style={{
+        boxShadow: `0 0 0 1px color-mix(in srgb, ${color ?? 'var(--color-text-muted)'} ${color ? 30 : 22}%, transparent)`,
+      }}
     >
       <ProgramLogo program={program} className="size-10 rounded-lg text-[9px] ring-0" />
     </span>
@@ -58,7 +64,7 @@ function ProjectPath({ p }) {
   const list = [...p.programs].sort((a, b) => RANK[a.status] - RANK[b.status] || new Date(a.start) - new Date(b.start));
   const currentIdx = list.findIndex((g) => g.status !== 'completed');
   return (
-    <Card as="section" padding="none" flatOnMobile aria-label={p.name} className={cn('relative isolate overflow-hidden', open && 'xl:col-span-2')}>
+    <Card as="section" padding="none" flatOnMobile aria-label={p.name} className="relative isolate overflow-hidden">
       <button
         type="button"
         aria-expanded={open}
@@ -79,13 +85,9 @@ function ProjectPath({ p }) {
               <span className={cn('size-1.5 rounded-full', STATUS_DOT[p.status])} aria-hidden="true" />
               {STATUS_WORD[p.status]}
             </span>
-            <span aria-hidden="true">
-              ·
-            </span>
+            <span aria-hidden="true">·</span>
             <span>{p.start ? rangeLabel(p.start, p.end, true) : 'Dates to be shared'}</span>
-            <span aria-hidden="true">
-              ·
-            </span>
+            <span aria-hidden="true">·</span>
             <span>
               {list.length} program{list.length === 1 ? '' : 's'}
             </span>
@@ -116,7 +118,7 @@ function ProjectPath({ p }) {
                 <Link
                   to={programLink(p, g)}
                   className={cn(
-                    'group relative -mx-2 flex items-center gap-3.5 rounded-xl px-2 py-4 transition-colors hover:bg-surface-sunken/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                    'group relative -mx-2 flex items-center gap-3.5 rounded-xl px-2 py-4 transition-colors hover:bg-primary/[0.04] dark:hover:bg-primary/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
                   )}
                 >
                   {/* The stop */}
@@ -135,7 +137,14 @@ function ProjectPath({ p }) {
                   </span>
                   <RowLogo program={g.brand} />
                   <span className="min-w-0 flex-1">
-                    <span className={cn('block truncate text-sm font-semibold transition-colors group-hover:text-primary-text', done && !current ? 'text-text-secondary' : 'text-text')}>{g.name}</span>
+                    <span
+                      className={cn(
+                        'block truncate text-sm font-semibold transition-colors group-hover:text-primary-text',
+                        done && !current ? 'text-text-secondary' : 'text-text',
+                      )}
+                    >
+                      {g.name}
+                    </span>
                     <span className="mt-1 block truncate text-xs text-text-muted">
                       {rangeLabel(g.start, g.end)} · <span className={cn(current && 'font-medium text-primary-text')}>{programWhen(g)}</span>
                     </span>
@@ -158,8 +167,18 @@ function ProjectPath({ p }) {
 /* ------------------------------------------------------------------ The page */
 
 const VIEWS = [
-  { value: 'steps', label: 'Step-wise', icon: ListOrdered, tooltip: 'Projects, step by step' },
-  { value: 'timeline', label: 'Timeline', icon: ChartGantt, tooltip: 'Programs on their dates' },
+  {
+    value: 'steps',
+    label: 'Step-wise',
+    icon: ListOrdered,
+    tooltip: 'Projects, step by step',
+  },
+  {
+    value: 'timeline',
+    label: 'Timeline',
+    icon: ChartGantt,
+    tooltip: 'Programs on their dates',
+  },
 ];
 
 /**
@@ -194,17 +213,72 @@ export default function MyLearnings() {
     <div className={cn('flex flex-col gap-3', view === 'timeline' && 'lg:flex-1')}>
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-text">Your projects</h2>
-        <SegmentedControl size="sm" ariaLabel="View" value={view} onChange={setView} tabs={VIEWS.map((v) => ({ ...v, label: <span className="max-sm:sr-only">{v.label}</span> }))} />
+        <SegmentedControl
+          size="sm"
+          ariaLabel="View"
+          value={view}
+          onChange={setView}
+          tabs={VIEWS.map((v) => ({
+            ...v,
+            label: <span className="max-sm:sr-only">{v.label}</span>,
+          }))}
+        />
       </div>
       {view === 'timeline' ? (
         <ProjectSchedule data={data} />
       ) : (
-        // Wide screens: folded projects sit two to a row (full-width cards read as too wide); an open one takes the whole row
-        <div className="grid items-start gap-3 xl:grid-cols-2">
-          {data.map((p) => (
-            <ProjectPath key={p.id} p={p} />
-          ))}
-        </div>
+        // One column: every project card full width, open or folded, so opening one never reshuffles the others.
+        // Timeline spine, "walked path" (picked from previews): each project's start month beside a stop — blue = live,
+        // green = completed, hollow = coming up. The line between stops is solid green up to the live one, dashed ahead,
+        // with a small gap at each stop. The year shows only where it changes. Phones drop the spine.
+        <ol className="relative flex flex-col gap-3 pl-[76px] max-sm:pl-0" aria-label="Your projects">
+          {/* In start-date order (oldest first) so the months down the spine run in order; undated projects go last */}
+          {[...data]
+            .sort((a, b) => (a.start ? new Date(a.start) : Infinity) - (b.start ? new Date(b.start) : Infinity))
+            .map((p, i, list) => {
+              const year = p.start ? new Date(p.start).getFullYear() : null;
+              const prevYear = i > 0 && list[i - 1].start ? new Date(list[i - 1].start).getFullYear() : null;
+              const next = list[i + 1];
+              const walked = next && next.status !== 'upcoming'; // the stretch into a completed or live stop
+              return (
+                <li key={p.id} className="relative">
+                  {next && (
+                    <span
+                      className={cn(
+                        'pointer-events-none absolute -left-[18px] top-[45px] h-[calc(100%-6px)] max-sm:hidden',
+                        walked ? 'w-0.5 rounded-full bg-success-main/50' : 'border-l-2 border-dashed border-text-muted/35',
+                      )}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="absolute -left-[76px] top-9 w-12 -translate-y-1/2 text-right leading-tight max-sm:hidden" aria-hidden="true">
+                    <span className="block text-xs font-semibold text-text">
+                      {p.start
+                        ? new Date(p.start).toLocaleString('en-GB', {
+                            month: 'short',
+                          })
+                        : 'TBC'}
+                    </span>
+                    {year && year !== prevYear && <span className="block text-[11px] text-text-muted">{year}</span>}
+                  </span>
+                  <span className="absolute -left-[23px] top-[30px] flex size-3 items-center justify-center max-sm:hidden" aria-hidden="true">
+                    {p.status === 'in-progress' && <span className="absolute -inset-[3px] rounded-full bg-primary/15 motion-safe:animate-breathe" />}
+                    <span
+                      className={cn(
+                        'relative size-3 rounded-full',
+                        p.status === 'in-progress'
+                          ? 'bg-primary'
+                          : p.status === 'completed'
+                            ? 'bg-success-main'
+                            : 'border-[1.5px] border-text-muted/55 bg-surface',
+                      )}
+                    />
+                  </span>
+                  <ProjectPath p={p} />
+                </li>
+              );
+            })}
+        </ol>
       )}
     </div>
   );

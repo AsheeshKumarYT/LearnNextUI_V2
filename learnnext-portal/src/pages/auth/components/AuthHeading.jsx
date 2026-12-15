@@ -1,7 +1,7 @@
 import { cn } from '@/utils/cn';
 import { phoneShort } from '@/utils/phoneCopy';
 
-export function AuthHeading({ icon: Icon, title, description, tone = 'primary', className }) {
+export function AuthHeading({ icon: Icon, title, description, tone = 'primary', className, descriptionClassName }) {
   return (
     <div className={cn('mb-8 max-lg:mb-6 short:max-lg:mb-5', className)}>
       {Icon && (
@@ -15,7 +15,7 @@ export function AuthHeading({ icon: Icon, title, description, tone = 'primary', 
         </span>
       )}
       <h1 className="text-2xl font-semibold tracking-[-0.025em] text-text">{title}</h1>
-      {description && <p className="mt-2 text-sm leading-6 text-text-secondary max-lg:mt-1.5">{phoneShort(description)}</p>}
+      {description && <p className={cn('mt-2 text-sm leading-6 text-text-secondary max-lg:mt-1.5', descriptionClassName)}>{phoneShort(description)}</p>}
     </div>
   );
 }

@@ -183,7 +183,7 @@ export default function FacilitatorDetail() {
  * View portfolio — in the app's own blue (a soft primary wash + hairline ring, like the open tab), file icon, and an arrow
  * that lifts on hover. `sm` for the tab bar's end, default size beside the hero's buttons.
  */
-function PortfolioButton({ size = 'md', onClick }) {
+export function PortfolioButton({ size = 'md', onClick }) {
   return (
     <button
       type="button"

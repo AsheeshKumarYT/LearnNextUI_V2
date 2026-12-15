@@ -295,6 +295,11 @@
   --animate-rise: ln-rise 700ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
   --animate-bar: ln-bar 900ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
   --animate-breathe: ln-breathe 9s ease-in-out infinite;
+  /* Map pin (Logistics venue): drops in with a small bounce, then bobs gently; a ripple pulses from its tip (motion-safe:) */
+  --animate-pin: ln-pin-drop 750ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both, ln-pin-bob 2.8s 900ms ease-in-out infinite;
+  --animate-pin-ripple: ln-pin-ripple 2.2s 800ms ease-out infinite both;
+  /* …and on hover, radar rings pulse fast from where the pin stands */
+  --animate-radar: ln-radar 1.3s ease-out infinite both;
   /* Data viz: bars grow from the left (pair with origin-left + an animation-delay for stagger) */
   --animate-grow-x: ln-grow-x 900ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
   /* Profile cover: twinkling sparkles + endlessly flowing waves (element is 200% wide; pair with motion-safe:) */
@@ -448,6 +453,10 @@
 }
 /* The toast's time line: drains from full width (its duration is set inline from the toast's own duration) */
 @keyframes ln-toast-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes ln-pin-drop { 0% { opacity: 0; transform: translateY(-28px); } 55% { opacity: 1; transform: translateY(2px); } 75% { transform: translateY(-4px); } 100% { opacity: 1; transform: none; } }
+@keyframes ln-pin-bob { 0%, 100% { transform: none; } 50% { transform: translateY(-3px); } }
+@keyframes ln-pin-ripple { 0% { opacity: 0.7; transform: scale(0.3); } 100% { opacity: 0; transform: scale(2.4); } }
+@keyframes ln-radar { 0% { opacity: 0.85; transform: scale(0.4); } 100% { opacity: 0; transform: scale(3.6); } }
 @keyframes ln-slide-in-left { from { transform: translateX(-100%); } to { transform: none; } }
 @keyframes ln-slide-in-right { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes ln-slide-in-bottom { from { transform: translateY(100%); } to { transform: none; } }

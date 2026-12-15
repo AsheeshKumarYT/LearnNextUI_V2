@@ -22,7 +22,7 @@ export const demoUser = {
   phone: '+91 98200 41120',
   role: 'Training Partner',
   // Every role this login can sign in as (picked after sign-in; see src/config/roles.js)
-  roles: ['admin', 'super-admin', 'facilitator', 'participant'],
+  roles: ['admin', 'super-admin', 'participant', 'spoc', 'finance', 'audit', 'logistics', 'facilitator'],
   department: 'Learning Operations',
   designation: 'Head of Learning Operations',
   employeeId: 'LN-0142',

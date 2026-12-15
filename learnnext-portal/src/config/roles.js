@@ -1,4 +1,5 @@
-import { Building2, Crown, GraduationCap, Presentation, ShieldCheck } from 'lucide-react';
+import { Building2, ClipboardCheck, Crown, GraduationCap, Presentation, ShieldCheck, Truck, Wallet } from 'lucide-react';
+import { isLegalPath } from './legal';
 
 /**
  * The roles a person can sign in as. One email + password can carry several (e.g. Training Partner and Super Admin);
@@ -38,8 +39,11 @@ export const PORTAL_ROLES = {
     description: 'Run your sessions',
     icon: Presentation,
     tint: 'bg-success-soft text-success',
-    ready: false,
-    coming: 'Your sessions, attendance and session content — all in one place.',
+    ready: true,
+    home: '/projects',
+    // Dashboard (empty for now), Projects (+ each program's workspace, the trainer's side), Program kit, Account details
+    // (+ their own portfolio page), My Tickets, My Profile
+    allow: ['/dashboard', '/projects', '/program-kit', '/account', /^\/facilitators\/[^/]+\/portfolio$/, '/tickets', '/profile'],
   },
   participant: {
     label: 'Participant',
@@ -50,16 +54,47 @@ export const PORTAL_ROLES = {
     ready: true,
     home: '/dashboard',
     // + their facilitator's portfolio (opened from a program's header) — only that page, not the Facilitators list
-    allow: ['/dashboard', '/my-learnings', '/profile', /^\/facilitators\/[^/]+\/portfolio$/],
+    allow: ['/dashboard', '/my-learnings', '/events', '/certificates', '/manual', '/faqs', '/tickets', '/profile', /^\/facilitators\/[^/]+\/portfolio$/],
   },
+  // The client's own people (their SPOCs) — named just "Client" in the role picker
   spoc: {
-    label: 'Client SPOC',
-    slug: 'client-spoc',
+    label: 'Client',
+    slug: 'client',
     description: 'Your company’s programs',
     icon: Building2,
     tint: 'bg-[#e8f4f1] text-[#2f7f72] dark:bg-[#2f7f72]/20 dark:text-[#9fd8cc]',
     ready: false,
     coming: 'Your company’s projects, participants and reports at a glance.',
+  },
+  finance: {
+    label: 'Finance',
+    slug: 'finance',
+    description: 'Invoices and payments',
+    icon: Wallet,
+    tint: 'bg-[#eaf3de] text-[#3b6d11] dark:bg-[#3b6d11]/20 dark:text-[#c0dd97]',
+    ready: false,
+    coming: 'Invoices, facilitator payments and expenses — all in one place.',
+  },
+  audit: {
+    label: 'Audit',
+    slug: 'audit',
+    description: 'Review records',
+    icon: ClipboardCheck,
+    tint: 'bg-[#fbeaf0] text-[#993556] dark:bg-[#993556]/20 dark:text-[#f4c0d1]',
+    ready: false,
+    coming: 'Read-only access to projects, payments and activity for review.',
+  },
+  logistics: {
+    label: 'Logistics',
+    slug: 'logistics',
+    description: 'Venues, travel and kits',
+    icon: Truck,
+    tint: 'bg-[#faeeda] text-[#854f0b] dark:bg-[#854f0b]/20 dark:text-[#fac775]',
+    ready: true,
+    home: '/programs',
+    // Dashboard (empty for now), Programs (list + each program's venue, travel, stay, workbooks, charges), Trips,
+    // This week (agenda) and My Profile
+    allow: ['/dashboard', '/programs', '/trips', '/this-week', '/profile'],
   },
 };
 
@@ -71,5 +106,6 @@ export function roleCanOpen(role, path) {
   const allow = PORTAL_ROLES[role]?.allow;
   if (!allow) return true;
   const p = path.split(/[?#]/)[0];
+  if (isLegalPath(p)) return true; // Privacy / Cookie Policy: open to every role
   return allow.some((a) => (a instanceof RegExp ? a.test(p) : p === a || p.startsWith(`${a}/`)));
 }

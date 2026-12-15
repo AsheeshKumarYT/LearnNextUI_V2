@@ -32,7 +32,7 @@ const TABS = [
  * The hero replaces PageHeader. Saves go through profileApi and refresh the signed-in user everywhere (sidebar, header).
  */
 export default function Profile() {
-  const { user: account, role, updateUser } = useAuth();
+  const { user: account, role, updateUser, persona } = useAuth();
   // The role shown (hero badge + Access level) is the one this visit continues as — e.g. Super Admin in the Super Admin
   // portal — not the fixed label stored on the account
   const user = useMemo(() => (account ? { ...account, role: PORTAL_ROLES[role]?.label ?? account.role } : account), [account, role]);
@@ -47,6 +47,12 @@ export default function Profile() {
   const openTab = (value) => setParams(value === 'details' ? {} : { tab: value }, { replace: true });
 
   const save = async (patch, message) => {
+    // A role that is its own person (Facilitator = the demo trainer): changes stay theirs, never the account's
+    if (persona) {
+      updateUser(patch);
+      toast.success(message);
+      return;
+    }
     try {
       const next = await profileApi.update(patch);
       updateUser(next);

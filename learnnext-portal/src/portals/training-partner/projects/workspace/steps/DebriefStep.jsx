@@ -7,7 +7,8 @@ import { STEP_TYPES } from '../workspaceMeta';
 import { Panel } from './Panel';
 import { Note, NotNeeded, StepBody, first, useStepSave } from './stepKit';
 
-const QUESTIONS = ['What challenge is the client facing that came up in the room?', 'Did anyone show interest in other BYLD programs or services?', 'Who should Sales follow up with, and why?'];
+/** The trainer's three questions (the Facilitator portal asks the same ones) */
+export const DEBRIEF_QUESTIONS = ['What challenge is the client facing that came up in the room?', 'Did anyone show interest in other BYLD programs or services?', 'Who should Sales follow up with, and why?'];
 
 /** Enter (or edit) the facilitator's debrief — e.g. given on a call */
 function DebriefModal({ open, name, answers, busy, onClose, onSave }) {
@@ -39,7 +40,7 @@ function DebriefModal({ open, name, answers, busy, onClose, onSave }) {
       }
     >
       <div className="flex flex-col gap-4">
-        {QUESTIONS.map((q, i) => (
+        {DEBRIEF_QUESTIONS.map((q, i) => (
           <FormField key={q} label={q} error={tried && empty && i === 0 ? 'Answer at least one question' : undefined}>
             <Textarea rows={2} value={v[i]} onChange={(e) => setV((s) => s.map((x, k) => (k === i ? e.target.value : x)))} />
           </FormField>
@@ -132,7 +133,7 @@ export function DebriefStep({ ws, onChange }) {
             }
           >
             <ol className="flex flex-col gap-3">
-              {QUESTIONS.map((q, i) => (
+              {DEBRIEF_QUESTIONS.map((q, i) => (
                 <li key={q}>
                   <p className="text-xs font-medium text-text-secondary">{q}</p>
                   <p className={cn('mt-0.5 text-[13px]', d.answers?.[i] ? 'text-text' : 'italic text-text-muted')}>{d.answers?.[i] || 'Not answered yet'}</p>

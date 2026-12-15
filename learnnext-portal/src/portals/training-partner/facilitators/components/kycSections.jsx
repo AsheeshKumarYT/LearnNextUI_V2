@@ -53,12 +53,13 @@ export function renderSection(key, k, f, view) {
           <Field label="Facilitator code" value={k.code} />
           <Field label="Name" value={f.name} />
           <Field label="Date of birth" value={formatDate(k.personal.dob)} />
+          {k.personal.country && <Field label="Country" value={k.personal.country} />}
           <Field label="Mobile" value={`+91 ${k.personal.mobile}`} />
           <Field label="Alternate mobile" value={k.personal.altMobile && `+91 ${k.personal.altMobile}`} />
           <Field label="Email" value={k.personal.email} />
           <Field label="Alternate email" value={k.personal.altEmail} />
           <Field label="Signature">
-            <span className="inline-flex h-10 items-center rounded-lg border border-border bg-surface px-3 text-xl text-text dark:bg-surface-secondary" style={{ fontFamily: '"Segoe Script", "Brush Script MT", cursive' }}>
+            <span className="inline-flex h-10 items-center whitespace-nowrap rounded-lg border border-border bg-surface px-3 text-xl text-text dark:bg-surface-secondary" style={{ fontFamily: '"Segoe Script", "Brush Script MT", cursive' }}>
               {k.personal.signature}
             </span>
           </Field>

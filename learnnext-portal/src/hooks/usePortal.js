@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { PORTAL_ROLES, roleCanOpen } from '@/config/roles';
 import { portalFor } from '@/portals';
+import { legalMeta } from '@/config/legal';
 
 /**
  * The signed-in role's portal, for the app's shell (sidebar, phone menus, header, search, tab title): its shell
@@ -13,8 +14,11 @@ export function usePortal() {
   const { role } = useAuth();
   return useMemo(() => {
     const r = PORTAL_ROLES[role] ?? PORTAL_ROLES.admin;
+    const portal = portalFor(role);
     return {
-      ...portalFor(role),
+      ...portal,
+      // The legal pages (footer links) are named the same in every portal
+      routeMeta: (pathname) => legalMeta(pathname) ?? portal.routeMeta(pathname),
       role,
       label: r.label,
       home: r.home ?? '/dashboard',

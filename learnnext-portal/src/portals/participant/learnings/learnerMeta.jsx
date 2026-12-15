@@ -49,6 +49,9 @@ export function programLine(p) {
   return `Next: ${p.next.name} · ${when}`;
 }
 
+/** A solid dot / bar colour per session type — the same hues as the Program page's soft type tiles */
+export const TYPE_DOT = { self: 'bg-chart-1', virtual: 'bg-chart-2', inperson: 'bg-chart-4', assessment: 'bg-chart-3', feedback: 'bg-chart-5' };
+
 /** Dot colour per program status */
 export const STATUS_DOT = { 'in-progress': 'bg-primary', upcoming: 'bg-info-main', completed: 'bg-success-main' };
 

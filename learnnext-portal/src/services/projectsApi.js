@@ -438,6 +438,43 @@ function seedWorkspace(project, pg, modules, library) {
 
 /* ---- The later setup steps (Assessments → Attendance and debrief), from docs/program-workspace-reimagined-spec.md ---- */
 export const LOGISTICS_DESK = 'Priya Nair';
+/** The travel brief's "Who books" choice where the trainer books their own travel and stay (Logistics books nothing) */
+export const TRAINER_BOOKS = 'Facilitator books, BYLD reimburses';
+/**
+ * A trainer's travel preferences. The trainer shares them from their own portal (trip.prefs = { going, back, seat, meal,
+ * airline, arrival, departure, hotel }); older demo trips only have `prefs: true`, which reads as these sample answers.
+ */
+export const DEFAULT_PREFS = { going: 'Morning', back: 'Evening', airline: 'IndiGo or Vistara', seat: 'Aisle', meal: 'Vegetarian', arrival: 'Cab from the airport', departure: 'Cab to the airport', hotel: 'Close to the venue' };
+const prefsOf = (trip) => ({ ...DEFAULT_PREFS, ...(trip.prefs && typeof trip.prefs === 'object' ? trip.prefs : {}) });
+/** All of them as label / answer pairs — shown to the TP and Logistics */
+export const travelPrefs = (trip) => {
+  const p = prefsOf(trip);
+  return [
+    ['Flight', `${p.going}, ${p.airline}`],
+    ['Seat', p.seat],
+    ['Meal', p.meal],
+    ['Return', `${p.back} flight`],
+    ['Hotel', trip.hotel ? p.hotel : 'Not needed'],
+    ['Ground travel', p.arrival],
+  ];
+};
+/** The same answers split per journey, as the old portal's Departure / Return "Trainer" section (shown to Logistics) */
+export const legPrefs = (trip, leg) => {
+  const p = prefsOf(trip);
+  return leg === 'going'
+    ? [
+        ['Flight', `${p.going}, ${p.airline}`],
+        ['Seat', p.seat],
+        ['Meal', p.meal],
+        ['On arrival', p.arrival],
+      ]
+    : [
+        ['Flight', `${p.back}, ${p.airline}`],
+        ['Seat', p.seat],
+        ['Meal', p.meal],
+        ['To the airport', p.departure],
+      ];
+};
 export const COMMS = [
   ['welcome', 'Welcome and login details'],
   ['prework', 'Pre-work reminder'],
@@ -733,6 +770,10 @@ function compose(project, pg, st, modules, library) {
     travel: travellers(st, venueCity).map((p) => ({ person: facilitatorCard(p.id, st), trip: st.travel[p.id] ?? newTravel(start) })),
     travelSkip: travelSkip(st, venueCity),
     workbooks: st.workbooks,
+    // Extra charges Logistics logs (cabs, courier, meals…) — see logisticsApi
+    charges: st.charges ?? [],
+    // Per trainer: who reimburses their expenses, and when the list was last shared with them
+    chargesMeta: st.chargesMeta ?? {},
     invites: st.invites,
     feedback: st.feedback,
     certificate: st.certificate,
@@ -806,6 +847,78 @@ export const programWorkspaceApi = {
   /** Everything a program's workspace page shows (null if the project or program is gone) */
   get: load,
 
+  /**
+   * Demo only: make a program show every part of the Logistics page — venue details, a trainer travelling in from
+   * another city with their preferences in, a hotel, workbooks to dispatch and an extra charge. With `someBooked`, the
+   * onward ticket and the hotel are already booked (so both the open and the booked looks are on show). Runs once.
+   */
+  async showcaseLogistics(projectId, programId, { someBooked = false, skip = [] } = {}) {
+    const found = find(projectId, programId);
+    if (!found) return;
+    await load(projectId, programId);
+    const st = workspaces.get(found.pg.id);
+    if (st.showcased) return;
+    st.showcased = true;
+    const { project, pg } = found;
+    const client = clientStore.find((c) => c.id === project.client.id);
+    const city = st.venue.details?.city || client?.city || 'Gurugram';
+    st.venue.details ??= { name: `${project.client.name}, Tower B`, room: 'Training room 3', address: '4th Floor, Business Park', city, pin: '400051', phone: '022 4455 2210', contact: 'Reception, Tower B', readyBy: '08:45' };
+    // A BYLD trainer from another city (the confirmed one if they travel, else the first active one with a photo)
+    const f = st.facilitators;
+    f.who = 'byld';
+    const current = f.trainers.find((x) => x.state === 'confirmed');
+    const travels = (p) => p && p.photo && p.address.city !== city && !skip.includes(p.id);
+    let trainer = current && facilitatorStore.find((p) => p.id === current.id);
+    if (!travels(trainer)) {
+      trainer = activeFacilitators().find(travels);
+      f.trainers = [{ id: trainer.id, state: 'confirmed', at: addDays(today(), -8).toISOString() }];
+    }
+    const start = new Date(pg.start);
+    // The part-booked showcase also has a co-trainer (programs can have several trainers), travelling from another city
+    // too — fully booked, so one trainer shows everything done
+    const co = someBooked ? activeFacilitators().find((x) => travels(x) && x.id !== trainer.id && x.address.city !== trainer.address.city) : null;
+    if (co) {
+      f.trainers = [...f.trainers.filter((x) => x.id !== co.id), { id: co.id, state: 'confirmed', at: addDays(today(), -6).toISOString() }];
+      f.count = 2;
+      f.co = true;
+    }
+    st.travel = {
+      ...(co && {
+        [co.id]: {
+          ...newTravel(start),
+          stage: 3, // everything booked → with the Training Partner to review, as after Logistics books it all
+          booking: true,
+          askedAt: addDays(today(), -4).toISOString(),
+          prefs: true,
+          travelBooked: { ref: 'Air India AI 657 · Q8ZK2L' },
+          returnBooked: { ref: 'Air India AI 864 · W3NB7T' },
+          stayBooked: { ref: 'Trident BKC · 48219' },
+        },
+      }),
+      [trainer.id]: {
+        ...newTravel(start),
+        stage: 2,
+        askedAt: addDays(today(), -5).toISOString(),
+        prefs: true,
+        // Even the "to do" one shows a finished journey: its onward ticket is booked, the return still open
+        travelBooked: { ref: someBooked ? 'IndiGo 6E 512 · K7QX2M' : 'IndiGo 6E 5318 · M4TR9Q' },
+        ...(someBooked && { stayBooked: { ref: 'Trident BKC · 48213' } }),
+      },
+    };
+    st.workbooks = { ...st.workbooks, need: 'yes', status: someBooked ? 'done' : 'todo' };
+    st.charges = [
+      { id: `ch-${pg.id}-1`, trainerId: trainer.id, what: 'Airport cab', amount: 1800 },
+      { id: `ch-${pg.id}-2`, trainerId: trainer.id, what: 'Meals on travel days', amount: 950 },
+      ...(co ? [{ id: `ch-${pg.id}-3`, trainerId: co.id, what: 'Airport cab', amount: 1450 }] : []),
+    ];
+    st.chargesMeta = {
+      [trainer.id]: { reimburseBy: 'BYLD', shared: someBooked ? { at: addDays(today(), -1).toISOString(), via: ['email'] } : null },
+      ...(co && { [co.id]: { reimburseBy: 'Client', shared: null } }),
+    };
+    syncSetup(projectId, programId, st);
+    return trainer.id;
+  },
+
   /** Adds a client contact (no id) or saves one; the first contact, or one ticked as main, is the only main contact */
   async saveContact(projectId, programId, contact) {
     const st = stateOf(programId);
@@ -862,9 +975,16 @@ export const programWorkspaceApi = {
    * own setup ticks (facilitator, participants, venue) in step.
    */
   async update(projectId, programId, section, patch) {
+    return programWorkspaceApi.updateMany(projectId, programId, { [section]: patch });
+  },
+
+  /** Several sections at once ({ section: patch, … }, same rules as `update`), then one reload — for demo set-ups */
+  async updateMany(projectId, programId, patches) {
     const st = stateOf(programId);
-    const cur = st[section];
-    st[section] = cur && typeof cur === 'object' && !Array.isArray(cur) ? { ...cur, ...patch } : patch;
+    for (const [section, patch] of Object.entries(patches)) {
+      const cur = st[section];
+      st[section] = cur && typeof cur === 'object' && !Array.isArray(cur) ? { ...cur, ...patch } : patch;
+    }
     syncSetup(projectId, programId, st);
     return load(projectId, programId);
   },

@@ -109,3 +109,30 @@ test('Super Admin: only Manage Clients and My Profile, every page opens', async 
   await expect(page).toHaveURL(/\/clients$/);
   await visitAll(page, SUPER_ADMIN_PAGES);
 });
+
+const LOGISTICS_PAGES = ['/dashboard', '/programs', '/trips', '/this-week', '/programs/cl-1-pr1/cl-1-pr1-g2', '/privacy', '/cookies', '/profile'];
+
+test('Logistics: Dashboard, Programs, Trips and This week, every page opens', async ({ page }) => {
+  await signIn(page, 'logistics');
+  await expect(page).toHaveURL(/\/programs$/);
+  const menu = page.locator('aside nav a');
+  await expect(menu).toHaveText(['Dashboard', 'Programs', 'Trips', 'This week']);
+  // Pages outside its menu send it back home (Programs)
+  await page.goto('/clients');
+  await expect(page).toHaveURL(/\/programs$/);
+  await visitAll(page, LOGISTICS_PAGES);
+});
+
+// The demo trainer (Lakshmi Narayanan) is confirmed on the Hindalco program and asked on an Infosys one
+const FACILITATOR_PAGES = ['/dashboard', '/projects', '/projects/cl-1-pr1/programs/cl-1-pr1-g2', '/projects/cl-1-pr1/programs/cl-1-pr1-g2?tab=logistics&step=travel', '/program-kit', '/account', '/account?tab=security', '/account?tab=activity', '/tickets', '/privacy', '/cookies', '/profile'];
+
+test('Facilitator: Dashboard, Projects and Program kit, every page opens', async ({ page }) => {
+  await signIn(page, 'facilitator');
+  await expect(page).toHaveURL(/\/projects$/);
+  const menu = page.locator('aside nav a');
+  await expect(menu).toHaveText(['Dashboard', 'Projects', 'Program kit', 'Account details']);
+  // Training Partner pages outside its menu send it back home (Projects)
+  await page.goto('/clients');
+  await expect(page).toHaveURL(/\/projects$/);
+  await visitAll(page, FACILITATOR_PAGES);
+});

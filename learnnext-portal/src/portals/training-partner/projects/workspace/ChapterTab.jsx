@@ -104,7 +104,7 @@ function Bubble({ step, index, active }) {
  * One chapter (Foundation … After delivery): its steps on the left (progress ring, numbered list), the open step on
  * the right — its title and state, the step's own screen (or "on its way"), and Back / Next that move across chapters.
  */
-export function ChapterTab({ ws, chapterKey, stepKey, onOpen, onChange }) {
+export function ChapterTab({ ws, chapterKey, stepKey, onOpen, onChange, bodies = BUILT }) {
   const chapter = ws.chapters.find((c) => c.key === chapterKey);
   const step = chapter.steps.find((s) => s.key === stepKey) ?? chapter.steps[0];
   const Icon = CHAPTER_ICONS[chapter.key];
@@ -114,7 +114,8 @@ export function ChapterTab({ ws, chapterKey, stepKey, onOpen, onChange }) {
   const prev = flat[at - 1];
   const next = flat[at + 1];
   const [slot, setSlot] = useState(null); // the header's action area — a step puts its button there
-  const Body = BUILT[step.key];
+  // The step's screen — the Training Partner's by default; other portals (the Facilitator's) pass their own
+  const Body = bodies[step.key];
 
   return (
     <Card padding="none" flatOnMobile className="grid md:grid-cols-[272px_minmax(0,1fr)] lg:flex-1">

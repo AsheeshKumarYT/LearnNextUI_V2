@@ -10,10 +10,12 @@ import { Avatar } from '@/components/ui/Avatar';
 import { THEME_OPTIONS } from './ThemeToggle';
 import { roleCanOpen } from '@/config/roles';
 import { LogoutDialog } from './LogoutDialog';
+import { usePortal } from '@/hooks/usePortal';
 
 export function UserMenu() {
   const { user, role, roles, logout, switchRole } = useAuth();
   const { theme, setTheme } = useTheme();
+  const portal = usePortal();
   const toast = useToast();
   const navigate = useNavigate();
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -39,7 +41,8 @@ export function UserMenu() {
           </div>
         }
         items={[
-          { label: 'My Profile', icon: UserRound, onSelect: () => go('/profile') },
+          // A portal can point "you" at its own page (Facilitator → Account details)
+          { label: portal.profile?.label ?? 'My Profile', icon: portal.profile?.icon ?? UserRound, onSelect: () => go(portal.profile?.to ?? '/profile') },
           // Only roles that may open Settings (not Super Admin)
           ...(roleCanOpen(role, '/settings') ? [{ label: 'Settings', icon: Settings, onSelect: () => go('/settings') }] : []),
           // Accounts with several roles (e.g. Admin + Participant): back to the "Continue as" picker

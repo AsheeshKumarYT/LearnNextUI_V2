@@ -1,6 +1,6 @@
 import { Bed, Car, Check, Plane, Send, Users } from 'lucide-react';
 import { cn } from '@/utils/cn';
-import { LOGISTICS_DESK } from '@/services/api';
+import { LOGISTICS_DESK, travelPrefs } from '@/services/api';
 import { Avatar, Button, DatePicker, FormField, Select, Switch, TimePicker } from '@/components/ui';
 import { longDate, shortDate } from '../../components/projectMeta';
 import { LockedView, Note, NotNeeded, StepBody, WaitNote, first, useStepSave } from './stepKit';
@@ -130,14 +130,7 @@ function Trip({ ws, person, trip, save, nudge }) {
         {trip.stage === 2 && (
           <>
             <dl className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3">
-              {[
-                ['Flight', 'Morning, IndiGo or Vistara'],
-                ['Seat', 'Aisle'],
-                ['Meal', 'Vegetarian'],
-                ['Return', 'Evening flight'],
-                ['Hotel', trip.hotel ? 'Close to the venue' : 'Not needed'],
-                ['Ground travel', 'Cab from the airport'],
-              ].map(([k, val]) => (
+              {travelPrefs(trip).map(([k, val]) => (
                 <div key={k}>
                   <dt className="text-text-muted">{k}</dt>
                   <dd className="font-medium text-text">{val}</dd>
@@ -160,10 +153,11 @@ function Trip({ ws, person, trip, save, nudge }) {
           <>
             <ul className="divide-y divide-border rounded-lg border border-border">
               {[
-                [Plane, `Flight to ${ws.venueCity}`, `${longDate(trip.arrive)} · 07:10`, 'E-ticket'],
+                // Logistics' own references once they've booked (from the Logistics portal), else the usual labels
+                [Plane, `Flight to ${ws.venueCity}`, `${longDate(trip.arrive)} · 07:10`, trip.travelBooked?.ref ?? 'E-ticket'],
                 [Car, 'Airport cab to the hotel', `${shortDate(trip.arrive)} · on arrival`, 'Voucher'],
-                ...(trip.hotel ? [[Bed, `Hotel near ${ws.venue.details?.name ?? 'the venue'}`, `Check-in ${trip.checkIn} · check-out ${trip.checkOut}`, 'Voucher']] : []),
-                [Plane, `Return to ${person.city}`, `${longDate(trip.ret)} · 19:40`, 'E-ticket'],
+                ...(trip.hotel ? [[Bed, `Hotel near ${ws.venue.details?.name ?? 'the venue'}`, `Check-in ${trip.checkIn} · check-out ${trip.checkOut}`, trip.stayBy === 'client' ? 'Client books' : trip.stayBooked?.ref ?? 'Voucher']] : []),
+                [Plane, `Return to ${person.city}`, `${longDate(trip.ret)} · 19:40`, trip.returnBooked?.ref ?? 'E-ticket'],
               ].map(([Icon, title, when, tag]) => (
                 <li key={title} className="flex items-center gap-3 px-3 py-2.5">
                   <Icon className="size-4 shrink-0 text-text-muted" aria-hidden="true" />
@@ -171,7 +165,7 @@ function Trip({ ws, person, trip, save, nudge }) {
                     <p className="truncate text-[13px] font-medium text-text">{title}</p>
                     <p className="text-xs text-text-muted">{when}</p>
                   </div>
-                  <span className="text-[11px] font-medium text-text-muted">{tag}</span>
+                  <span className="max-w-[14rem] text-right text-[11px] font-medium text-text-muted">{tag}</span>
                 </li>
               ))}
             </ul>

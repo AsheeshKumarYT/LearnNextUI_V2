@@ -6,6 +6,8 @@ import { Avatar, Badge, Button, IconButton, Modal } from '@/components/ui';
 import { CoverScene, DEFAULT_COVER } from './coverScenes';
 
 const delay = (ms) => ({ animationDelay: `${ms}ms` });
+/** A sized photo URL (…?w=160&h=160) asked for at 900px instead; other pictures (uploads, drawn avatars) as they are */
+const largeSrc = (src) => (src && /^https?:/.test(src) ? src.replace(/([?&])w=\d+/, '$1w=900').replace(/([?&])h=\d+/, '$1h=900') : src);
 
 /**
  * Profile banner: animated cover (user-selectable scene), a large avatar in a slowly turning
@@ -136,11 +138,12 @@ function Cover({ user, onChangeCover }) {
  * Avatar in its turning gradient ring. Clicking the photo opens it large (or the picker, when there's no photo
  * yet). Changing it: the "Change avatar" button, or "Change photo" in the large view.
  */
-function AvatarButton({ user, onClick }) {
+export function AvatarButton({ user, onClick, size = '2xl', className, avatarClassName }) {
   const [viewing, setViewing] = useState(false);
   const hasPhoto = Boolean(user.avatar);
   return (
-    <div className="relative -mt-14 w-fit shrink-0 animate-rise sm:-mt-16">
+    // className: where it sits (default: overlapping the profile cover); also used in the Facilitator's Account details hero
+    <div className={cn('relative w-fit shrink-0', className ?? '-mt-14 animate-rise sm:-mt-16')}>
       <button
         type="button"
         onClick={hasPhoto ? () => setViewing(true) : onClick}
@@ -158,8 +161,8 @@ function AvatarButton({ user, onClick }) {
         <Avatar
           name={user.name}
           src={user.avatar}
-          size="2xl"
-          className="relative overflow-hidden rounded-full [&_img]:transition-transform [&_img]:duration-700 [&_img]:ease-out group-hover:[&_img]:scale-110"
+          size={size}
+          className={cn('relative overflow-hidden rounded-full [&_img]:transition-transform [&_img]:duration-700 [&_img]:ease-out group-hover:[&_img]:scale-110', avatarClassName)}
         />
         <span
           className="pointer-events-none absolute inset-0 rounded-full bg-[radial-gradient(circle,transparent_45%,rgb(0_0_0/0.45))] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
@@ -192,7 +195,8 @@ function AvatarButton({ user, onClick }) {
         }
       >
         <div className="flex justify-center rounded-xl bg-surface-sunken/60 p-4">
-          <img src={user.avatar} alt={user.name} className="max-h-[65dvh] w-auto max-w-full rounded-xl object-contain shadow-card" />
+          {/* Large: a high-res copy of a sized photo (avatars come as 160px thumbnails), filling the frame */}
+          <img src={largeSrc(user.avatar)} alt={user.name} className="aspect-square max-h-[65dvh] w-full max-w-md rounded-xl object-cover shadow-card" />
         </div>
       </Modal>
     </div>

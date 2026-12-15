@@ -4,7 +4,7 @@ import { usePortal } from '@/hooks/usePortal';
 import { Card } from '@/components/ui';
 import { EmptyState } from '@/components/feedback';
 
-/** The Participant's pages are empty for now — name and icon come from its portal (Dashboard, My Learnings). */
+/** Pages still empty for now — the Participant's (all but My Learnings, Events and My Profile) and every role's legal pages; name and icon come from the portal. */
 export default function EmptyPage() {
   const { pathname } = useLocation();
   const meta = usePortal().routeMeta(pathname) ?? { title: 'This page' };

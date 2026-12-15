@@ -195,7 +195,8 @@ export function ActivityTimeline({
       ) : !data ? (
         <ActivitySkeleton />
       ) : (
-        <div className={cn('grid gap-6 px-5 pb-6 sm:px-6 lg:grid-cols-[minmax(0,17.5rem)_minmax(0,1fr)] lg:gap-10', hideHeaderOnMobile && 'max-sm:pt-5')}>
+        // A little room under the header before the summary and timeline start
+        <div className={cn('grid gap-6 px-5 pb-6 pt-2 sm:px-6 sm:pt-3 lg:grid-cols-[minmax(0,17.5rem)_minmax(0,1fr)] lg:gap-10', hideHeaderOnMobile && 'max-sm:pt-5')}>
           {showHeatmap ? (
             <Summary heat={data.heat} entries={entries} modules={MODULES} stickyClassName={summaryStickyClassName} lightTint={lightTint} showHeat />
           ) : (

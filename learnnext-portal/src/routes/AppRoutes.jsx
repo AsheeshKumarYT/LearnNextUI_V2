@@ -67,9 +67,24 @@ const SuperClientForm = lazy(() => import('@/portals/super-admin/SuperClientForm
 const SuperClientDetail = lazy(() => import('@/portals/super-admin/SuperClientDetail'));
 // Participant's pages (its portal lives in src/portals/participant) — empty for now
 const ParticipantPage = lazy(() => import('@/portals/participant/EmptyPage'));
+const EventsCalendar = lazy(() => import('@/portals/participant/events/EventsCalendar'));
 const MyLearnings = lazy(() => import('@/portals/participant/learnings/MyLearnings'));
 const LearnerProject = lazy(() => import('@/portals/participant/learnings/LearnerProject'));
 const LearnerProgram = lazy(() => import('@/portals/participant/learnings/LearnerProgram'));
+// Logistics' pages (its portal lives in src/portals/logistics)
+const LogisticsPrograms = lazy(() => import('@/portals/logistics/LogisticsPrograms'));
+const LogisticsProgram = lazy(() => import('@/portals/logistics/LogisticsProgram'));
+const LogisticsWeek = lazy(() => import('@/portals/logistics/LogisticsWeek'));
+const LogisticsDashboard = lazy(() => import('@/portals/logistics/LogisticsDashboard'));
+const LogisticsTrips = lazy(() => import('@/portals/logistics/LogisticsTrips'));
+
+// Facilitator's (trainer's) pages (its portal lives in src/portals/facilitator)
+const TrainerDashboard = lazy(() => import('@/portals/facilitator/TrainerDashboard'));
+const TrainerProjects = lazy(() => import('@/portals/facilitator/TrainerProjects'));
+const TrainerProgram = lazy(() => import('@/portals/facilitator/TrainerProgram'));
+const ProgramKit = lazy(() => import('@/portals/facilitator/ProgramKit'));
+const TrainerTickets = lazy(() => import('@/portals/facilitator/TrainerTickets'));
+const AccountDetails = lazy(() => import('@/portals/facilitator/AccountDetails'));
 
 // The facilitator's KYC form, opened from the emailed link — public (no sign-in), outside the app shell
 const FacilitatorKyc = lazy(() => import('@/portals/facilitator/kyc/FacilitatorKyc'));
@@ -120,19 +135,39 @@ export function AppRoutes() {
 
             <Route element={<ProtectedRoute />}>
               <Route element={<AdminLayout />}>
-                <Route path="/dashboard" element={<ByRole byRole={{ participant: <ParticipantPage /> }}><Dashboard /></ByRole>} />
+                <Route path="/dashboard" element={<ByRole byRole={{ participant: <ParticipantPage />, logistics: <LogisticsDashboard />, facilitator: <TrainerDashboard /> }}><Dashboard /></ByRole>} />
                 <Route path="/my-learnings" element={<ByRole byRole={{ participant: <MyLearnings /> }}><Navigate to="/dashboard" replace /></ByRole>} />
                 <Route path="/my-learnings/:projectId" element={<ByRole byRole={{ participant: <LearnerProject /> }}><Navigate to="/dashboard" replace /></ByRole>} />
                 <Route path="/my-learnings/:projectId/:programId" element={<ByRole byRole={{ participant: <LearnerProgram /> }}><Navigate to="/dashboard" replace /></ByRole>} />
-                <Route path="/profile" element={<Profile />} />
+                {/* Participant's other pages (menu + My Tickets in the sidebar footer) — empty for now */}
+                <Route path="/events" element={<ByRole byRole={{ participant: <EventsCalendar /> }}><Navigate to="/dashboard" replace /></ByRole>} />
+                {['/certificates', '/manual', '/faqs'].map((path) => (
+                  <Route key={path} path={path} element={<ByRole byRole={{ participant: <ParticipantPage /> }}><Navigate to="/dashboard" replace /></ByRole>} />
+                ))}
+                <Route path="/tickets" element={<ByRole byRole={{ participant: <ParticipantPage />, facilitator: <TrainerTickets /> }}><Navigate to="/dashboard" replace /></ByRole>} />
+                {/* Facilitator: what they're certified for and deliver */}
+                <Route path="/program-kit" element={<ByRole byRole={{ facilitator: <ProgramKit /> }}><Navigate to="/dashboard" replace /></ByRole>} />
+                <Route path="/account" element={<ByRole byRole={{ facilitator: <AccountDetails /> }}><Navigate to="/dashboard" replace /></ByRole>} />
+                {/* Logistics: every upcoming program and what's left to arrange */}
+                <Route path="/programs" element={<ByRole byRole={{ logistics: <LogisticsPrograms /> }}><Navigate to="/dashboard" replace /></ByRole>} />
+                <Route path="/programs/:projectId/:programId" element={<ByRole byRole={{ logistics: <LogisticsProgram /> }}><Navigate to="/dashboard" replace /></ByRole>} />
+                <Route path="/this-week" element={<ByRole byRole={{ logistics: <LogisticsWeek /> }}><Navigate to="/dashboard" replace /></ByRole>} />
+                <Route path="/trips" element={<ByRole byRole={{ logistics: <LogisticsTrips /> }}><Navigate to="/dashboard" replace /></ByRole>} />
+                {/* Legal pages (footer links), for every role — empty until the real text is added */}
+                {['/privacy', '/cookies'].map((path) => (
+                  <Route key={path} path={path} element={<ParticipantPage />} />
+                ))}
+                {/* The Facilitator's profile IS Account details (one page, with its own Security tab) */}
+                <Route path="/profile" element={<ByRole byRole={{ facilitator: <Navigate to="/account" replace /> }}><Profile /></ByRole>} />
                 {/* Super Admin sees its own clients (training partners) here; every other role the Training Partner pages */}
                 <Route path="/clients" element={<ByRole byRole={{ 'super-admin': <SuperClients /> }}><Clients /></ByRole>} />
                 <Route path="/clients/new" element={<ByRole byRole={{ 'super-admin': <SuperClientForm /> }}><AddClient /></ByRole>} />
                 <Route path="/clients/:id" element={<ByRole byRole={{ 'super-admin': <SuperClientDetail /> }}><ClientDetail /></ByRole>} />
                 <Route path="/clients/:id/edit" element={<ByRole byRole={{ 'super-admin': <SuperClientForm /> }}><AddClient /></ByRole>} />
-                <Route path="/projects" element={<Projects />} />
+                {/* The facilitator sees the same projects / workspaces, from the trainer's side */}
+                <Route path="/projects" element={<ByRole byRole={{ facilitator: <TrainerProjects /> }}><Projects /></ByRole>} />
                 <Route path="/projects/new" element={<AddProject />} />
-                <Route path="/projects/:projectId/programs/:programId" element={<ProgramWorkspace />} />
+                <Route path="/projects/:projectId/programs/:programId" element={<ByRole byRole={{ facilitator: <TrainerProgram /> }}><ProgramWorkspace /></ByRole>} />
                 <Route path="/content" element={<ManageContent />} />
                 <Route path="/content/:id" element={<ProgramContent />} />
                 <Route path="/facilitators" element={<Facilitators />} />

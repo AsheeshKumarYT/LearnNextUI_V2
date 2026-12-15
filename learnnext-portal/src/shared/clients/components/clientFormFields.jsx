@@ -231,18 +231,20 @@ const DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
  * `imagesOnly` = JPG / PNG only (e.g. a signature); `maxMb` = size limit (default 5); `disabled` = not uploadable yet
  * (e.g. a GST certificate before the GST number is entered) — `disabledHint` says why.
  */
-export function DocUpload({ value, onChange, label = 'supporting document', required, error, onError, imagesOnly, maxMb, disabled, disabledHint }) {
+export function DocUpload({ value, onChange, label = 'supporting document', required, error, onError, imagesOnly, pdfOnly, maxMb, disabled, disabledHint }) {
   const id = useId();
   const [over, setOver] = useState(false);
   const [localError, setLocalError] = useState('');
   const [preview, setPreview] = useState(false);
-  const types = imagesOnly ? DOC_TYPES.slice(1) : DOC_TYPES;
+  // pdfOnly = PDF files only (e.g. a coach profile)
+  const types = imagesOnly ? DOC_TYPES.slice(1) : pdfOnly ? DOC_TYPES.slice(0, 1) : DOC_TYPES;
   const max = maxMb ? maxMb * 1024 * 1024 : DOC_MAX;
-  const hint = `${imagesOnly ? 'JPG or PNG' : 'PDF, JPG or PNG'} · max ${maxMb ?? 5} MB`;
+  const kinds = imagesOnly ? 'JPG or PNG' : pdfOnly ? 'PDF only' : 'PDF, JPG or PNG';
+  const hint = `${kinds} · max ${maxMb ?? 5} MB`;
 
   const take = (f) => {
     if (!f || disabled) return;
-    if (!types.includes(f.type)) return fail(imagesOnly ? 'Use a JPG or PNG image.' : 'Use a PDF, JPG or PNG file.');
+    if (!types.includes(f.type)) return fail(imagesOnly ? 'Use a JPG or PNG image.' : pdfOnly ? 'Use a PDF file.' : 'Use a PDF, JPG or PNG file.');
     if (f.size > max) return fail(`File must be under ${maxMb ?? 5} MB.`);
     setLocalError('');
     // url: an in-memory link to the file so it can be previewed full size
@@ -256,7 +258,7 @@ export function DocUpload({ value, onChange, label = 'supporting document', requ
     <input
       id={id}
       type="file"
-      accept={imagesOnly ? '.jpg,.jpeg,.png' : '.pdf,.jpg,.jpeg,.png'}
+      accept={imagesOnly ? '.jpg,.jpeg,.png' : pdfOnly ? '.pdf' : '.pdf,.jpg,.jpeg,.png'}
       disabled={disabled}
       className="sr-only"
       onChange={(e) => {

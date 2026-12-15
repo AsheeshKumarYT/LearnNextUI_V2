@@ -43,7 +43,7 @@ const DOT = {
  * Overview: four numbers (each opens its section), then one card — what's up next, the program's details, its key dates
  * and the setup by chapter.
  */
-export function OverviewTab({ ws, onOpen }) {
+export function OverviewTab({ ws, onOpen, nothingNext = 'Every setup step is done — this program is ready.' }) {
   const { program: pg, project, chapters, progress, next, timeline, journey } = ws;
   const firstWork = chapters.find((c) => c.key !== 'after' && c.steps.some((s) => s.state !== 'done' && s.state !== 'locked')) ?? chapters[0];
   const toGo = daysFromToday(pg.start);
@@ -138,7 +138,7 @@ export function OverviewTab({ ws, onOpen }) {
           ) : (
             <p className="mt-3 flex items-center gap-2.5 text-sm font-medium text-text">
               <CircleCheck className="size-5 text-success" aria-hidden="true" />
-              Every setup step is done — this program is ready.
+              {nothingNext}
             </p>
           )}
         </section>
